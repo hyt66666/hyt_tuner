@@ -361,7 +361,21 @@ int main(int argc, char *argv[])
 
     // ── Single instance check ───────────────────────────────────────────
     QSharedMemory singleLock("romHEX14_SingleInstance_Lock");
-    bool lockAcquired = singleLock.create(1);
+    const auto tryLock = [&singleLock] {
+        if (singleLock.create(1))
+            return true;
+#ifndef Q_OS_WIN
+        // On Unix the segment outlives a crashed or force-quit instance.
+        // Attaching and detaching frees it when nobody else is attached;
+        // with a live instance it stays, and the second create() fails too.
+        if (singleLock.attach())
+            singleLock.detach();
+        return singleLock.create(1);
+#else
+        return false;
+#endif
+    };
+    bool lockAcquired = tryLock();
     if (!lockAcquired && qEnvironmentVariableIsSet("RX14_RESTART")) {
         // Self-relaunch (e.g. UI-scale change): the old instance may still be
         // shutting down and holding the lock — wait for it to release.
@@ -369,7 +383,7 @@ int main(int argc, char *argv[])
         t.start();
         while (!lockAcquired && t.elapsed() < 10000) {
             QThread::msleep(150);
-            lockAcquired = singleLock.create(1);
+            lockAcquired = tryLock();
         }
     }
     if (!lockAcquired) {
