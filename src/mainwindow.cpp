@@ -7,6 +7,7 @@
 #include "annotations/AnnotationStore.h"
 #include "io/MapListExporter.h"
 #include "io/TuneReport.h"
+#include "io/TuneReportPdf.h"
 #include "io/XdfIo.h"
 #include "io/OlsMapJson.h"
 #include "edit/FindSimilarMapsDlg.h"
@@ -119,6 +120,7 @@
 #include <QMimeData>
 #include <QFile>
 #include <QFileInfo>
+#include <QSaveFile>
 #include <QMessageBox>
 #include <QInputDialog>
 #include <QCloseEvent>
@@ -10647,10 +10649,12 @@ void MainWindow::exportTuningReport()
     opt.ecuName = QStringList{ p->ecuProducer, p->ecuType }
                       .join(QLatin1Char(' ')).simplified();
     opt.softwareVersion = p->ecuSwVersion.isEmpty() ? p->ecuNrProd : p->ecuSwVersion;
-    opt.author = p->clientName;
+    opt.customer = p->clientName;
+    opt.plate = p->clientLicence;
+    opt.vin = p->vin;
     opt.generatedAt = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm"));
 
-    const auto changes = tunereport::analyze(p->maps, stock, tuned);
+    const auto changes = tunereport::analyze(p->maps, stock, tuned, p->byteOrder);
     int changedMaps = 0;
     for (const auto &c : changes) if (c.changed) changedMaps++;
     if (changedMaps == 0) {
@@ -10660,21 +10664,46 @@ void MainWindow::exportTuningReport()
         return;
     }
 
-    const QString html = tunereport::renderHtml(changes, opt);
     const QString suggested = QDir::homePath() + "/" + p->displayName()
-                              + tr("-tuning-report") + ".html";
-    const QString path = QFileDialog::getSaveFileName(this,
-        tr("Save Tuning Report"), suggested, tr("HTML report (*.html)"));
+                              + tr("-tuning-report") + ".pdf";
+    const QString pdfFilter = tr("PDF report (*.pdf)");
+    QString filter = pdfFilter;
+    QString path = QFileDialog::getSaveFileName(this, tr("Save Tuning Report"), suggested,
+        pdfFilter + QStringLiteral(";;") + tr("HTML report (*.html)"), &filter);
     if (path.isEmpty()) return;
-
-    QFile out(path);
-    if (!out.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        QMessageBox::warning(this, tr("Tuning Report"),
-            tr("Could not write %1").arg(path));
-        return;
+    // The file name decides; the chosen type only fills in a missing suffix.
+    const QString suffix = QFileInfo(path).suffix().toLower();
+    const bool isHtml = suffix == QLatin1String("html") || suffix == QLatin1String("htm");
+    const bool asPdf = suffix == QLatin1String("pdf") || (!isHtml && filter == pdfFilter);
+    if (!isHtml && suffix != QLatin1String("pdf")) {
+        path += asPdf ? QStringLiteral(".pdf") : QStringLiteral(".html");
+        // The file dialog only asked about the name without the suffix.
+        if (QFileInfo::exists(path) && QMessageBox::question(this, tr("Tuning Report"),
+                tr("%1 already exists. Replace it?").arg(QFileInfo(path).fileName()))
+                != QMessageBox::Yes)
+            return;
     }
-    out.write(html.toUtf8());
-    out.close();
+
+    if (asPdf) {
+        const bool values = QMessageBox::question(this, tr("Tuning Report"),
+            tr("Add the new values of all changed maps?\n\nChoose No for a customer: with the "
+               "tables, anyone can copy your tune."),
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+        QString err;
+        if (!TuneReportPdf::write(path, {p->maps, stock, tuned, p->byteOrder}, opt, values, &err)) {
+            QMessageBox::warning(this, tr("Tuning Report"),
+                tr("Could not write %1").arg(path) + QLatin1Char('\n') + err);
+            return;
+        }
+    } else {
+        QSaveFile out(path);
+        if (!out.open(QIODevice::WriteOnly)
+            || out.write(tunereport::renderHtml(changes, opt).toUtf8()) < 0 || !out.commit()) {
+            QMessageBox::warning(this, tr("Tuning Report"),
+                tr("Could not write %1").arg(path));
+            return;
+        }
+    }
 
     statusBar()->showMessage(
         tr("Tuning report: %1 changed maps written to %2").arg(changedMaps).arg(path), 8000);

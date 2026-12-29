@@ -22,6 +22,9 @@ struct Options {
     QString ecuName;
     QString vehicle;
     QString author;
+    QString customer;
+    QString plate;             // licence plate
+    QString vin;
     QString softwareVersion;   // ROM SW version / part number if known
     QString generatedAt;       // caller-supplied timestamp string (may be empty)
     QString stockLabel = QStringLiteral("Original");
@@ -48,7 +51,8 @@ struct MapChange {
 // Compute the per-map change set (also used directly by tests).
 QVector<MapChange> analyze(const QVector<MapInfo> &maps,
                            const QByteArray &stock,
-                           const QByteArray &tuned);
+                           const QByteArray &tuned,
+                           ByteOrder projectByteOrder);
 
 // Render the change set + metadata as a full HTML document.
 QString renderHtml(const QVector<MapChange> &changes, const Options &opt);
@@ -57,6 +61,7 @@ QString renderHtml(const QVector<MapChange> &changes, const Options &opt);
 QString generateHtml(const QVector<MapInfo> &maps,
                      const QByteArray &stock,
                      const QByteArray &tuned,
+                     ByteOrder projectByteOrder,
                      const Options &opt);
 
 } // namespace tunereport

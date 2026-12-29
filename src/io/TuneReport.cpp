@@ -5,6 +5,7 @@
  */
 
 #include "TuneReport.h"
+#include "edit/MapGrid.h"
 
 #include <QLocale>
 #include <cmath>
@@ -13,41 +14,6 @@
 namespace tunereport {
 
 namespace {
-
-double applyScale(const MapInfo &m, double raw)
-{
-    if (!m.hasScaling) return raw;
-    const CompuMethod &cm = m.scaling;
-    switch (cm.type) {
-    case CompuMethod::Type::Linear:
-        return cm.linA * raw + cm.linB;
-    case CompuMethod::Type::RationalFunction: {
-        // Stored coeffs describe phys->raw; invert the common linear case
-        // (a==d==0) so the report shows physical units.
-        const double a = cm.rfA, b = cm.rfB, c = cm.rfC,
-                     d = cm.rfD, e = cm.rfE, f = cm.rfF;
-        if (a == 0 && d == 0 && b != 0)
-            return (raw * f - c) / (b - raw * e);
-        return raw;
-    }
-    default:
-        return raw;
-    }
-}
-
-long readCell(const QByteArray &rom, int pos, int sz, bool bigEndian, bool sgn)
-{
-    if (pos < 0 || pos + sz > rom.size() || sz <= 0) return 0;
-    const auto *p = reinterpret_cast<const unsigned char *>(rom.constData()) + pos;
-    unsigned long v = 0;
-    if (bigEndian) for (int i = 0; i < sz; i++)      v = (v << 8) | p[i];
-    else           for (int i = sz - 1; i >= 0; i--) v = (v << 8) | p[i];
-    if (sgn) {
-        const unsigned long signBit = 1UL << (sz * 8 - 1);
-        if (v & signBit) return static_cast<long>(v) - static_cast<long>(signBit << 1);
-    }
-    return static_cast<long>(v);
-}
 
 QString fmt(double v)
 {
@@ -68,17 +34,18 @@ QString esc(const QString &s)
 
 QVector<MapChange> analyze(const QVector<MapInfo> &maps,
                            const QByteArray &stock,
-                           const QByteArray &tuned)
+                           const QByteArray &tuned,
+                           ByteOrder bo)
 {
     QVector<MapChange> out;
     out.reserve(maps.size());
 
     for (const auto &m : maps) {
-        const int ds = m.dataSize > 0 ? m.dataSize : 1;
-        const int cols = qMax(1, m.dimensions.x);
-        const int rows = qMax(1, m.dimensions.y);
-        const int cells = cols * rows;
-        const int base = static_cast<int>(m.address) + static_cast<int>(m.mapDataOffset);
+        if (!mapgrid::fits(stock, m) || !mapgrid::fits(tuned, m)) continue;
+        // Same decoding as the map editor: byte order, sign, floats and scaling.
+        const mapgrid::Grid before = mapgrid::load(stock, m, bo);
+        const mapgrid::Grid after  = mapgrid::load(tuned, m, bo);
+        const int width = mapgrid::cellWidth(m);
 
         MapChange c;
         c.name       = m.name;
@@ -86,33 +53,24 @@ QVector<MapChange> analyze(const QVector<MapInfo> &maps,
         c.type       = m.type;
         c.unit       = m.hasScaling ? m.scaling.unit : QString();
         c.address    = m.address;
-        c.cols       = cols;
-        c.rows       = rows;
-        c.totalCells = cells;
+        c.cols       = before.cols;
+        c.rows       = before.rows;
+        c.totalCells = int(before.v.size());
 
-        double sMin =  std::numeric_limits<double>::infinity();
-        double sMax = -std::numeric_limits<double>::infinity();
-        double tMin =  std::numeric_limits<double>::infinity();
-        double tMax = -std::numeric_limits<double>::infinity();
-        double sSum = 0, tSum = 0;
-        int counted = 0, changed = 0;
-
-        for (int i = 0; i < cells; i++) {
-            const int pos = base + i * ds;
-            if (pos + ds > stock.size() || pos + ds > tuned.size()) break;
-            const long rs = readCell(stock, pos, ds, m.cellBigEndian, m.dataSigned);
-            const long rt = readCell(tuned, pos, ds, m.cellBigEndian, m.dataSigned);
-            const double ps = applyScale(m, static_cast<double>(rs));
-            const double pt = applyScale(m, static_cast<double>(rt));
+        double sMin =  std::numeric_limits<double>::infinity(), sMax = -sMin, sSum = 0;
+        double tMin = sMin, tMax = sMax, tSum = 0;
+        int counted = 0;
+        for (int i = 0; i < c.totalCells; i++) {
+            const int pos = int(m.cellDataStart()) + i * width;
+            if (stock.mid(pos, width) != tuned.mid(pos, width)) c.changedCells++;
+            const double ps = before.v[i], pt = after.v[i];
+            if (!std::isfinite(ps) || !std::isfinite(pt)) continue;
             sMin = qMin(sMin, ps); sMax = qMax(sMax, ps); sSum += ps;
             tMin = qMin(tMin, pt); tMax = qMax(tMax, pt); tSum += pt;
-            if (rs != rt) changed++;
             counted++;
         }
-
+        c.changed = c.changedCells > 0;
         if (counted == 0) continue;
-        c.changedCells = changed;
-        c.changed      = changed > 0;
         c.stockMin = sMin; c.stockMax = sMax; c.stockMean = sSum / counted;
         c.tunedMin = tMin; c.tunedMax = tMax; c.tunedMean = tSum / counted;
         out.append(c);
@@ -164,7 +122,10 @@ QString renderHtml(const QVector<MapChange> &changes, const Options &opt)
 
     QString head;
     head += metaRow(QStringLiteral("Project"),  opt.projectName);
+    head += metaRow(QStringLiteral("Customer"), opt.customer);
     head += metaRow(QStringLiteral("Vehicle"),  opt.vehicle);
+    head += metaRow(QStringLiteral("Plate"),    opt.plate);
+    head += metaRow(QStringLiteral("VIN"),      opt.vin);
     head += metaRow(QStringLiteral("ECU"),      opt.ecuName);
     head += metaRow(QStringLiteral("Software"), opt.softwareVersion);
     head += metaRow(QStringLiteral("Author"),   opt.author);
@@ -225,9 +186,10 @@ QString renderHtml(const QVector<MapChange> &changes, const Options &opt)
 QString generateHtml(const QVector<MapInfo> &maps,
                      const QByteArray &stock,
                      const QByteArray &tuned,
+                     ByteOrder projectByteOrder,
                      const Options &opt)
 {
-    return renderHtml(analyze(maps, stock, tuned), opt);
+    return renderHtml(analyze(maps, stock, tuned, projectByteOrder), opt);
 }
 
 } // namespace tunereport
