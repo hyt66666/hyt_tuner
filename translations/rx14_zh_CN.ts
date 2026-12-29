@@ -1508,6 +1508,14 @@ Proceed?</source>
 <context>
     <name>ChecksumManager</name>
     <message>
+        <source>The checksum still does not match after correction. The ROM was left unchanged.</source>
+        <translation>修正后校验和仍然不匹配，ROM 未做任何改动。</translation>
+    </message>
+    <message>
+        <source>The corrected checksum could not be verified. The ROM was left unchanged.</source>
+        <translation>无法复验修正后的校验和，ROM 未做任何改动。</translation>
+    </message>
+    <message>
         <location filename="../src/checksummanager.cpp" line="520"/>
         <source>checksumhelper.exe not found.
 
@@ -6555,8 +6563,8 @@ ECU: %1</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="9971"/>
         <location filename="../src/mainwindow.cpp" line="10040"/>
-        <source>Checksum corrected — %1 (%2)</source>
-        <translation>校验和已修正 — %1 (%2)</translation>
+        <source>Checksum corrected and verified — %1 (%2)</source>
+        <translation>校验和已修正并通过复验 — %1 (%2)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10095"/>

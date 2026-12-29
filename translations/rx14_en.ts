@@ -1508,6 +1508,14 @@ Proceed?</translation>
 <context>
     <name>ChecksumManager</name>
     <message>
+        <source>The checksum still does not match after correction. The ROM was left unchanged.</source>
+        <translation>The checksum still does not match after correction. The ROM was left unchanged.</translation>
+    </message>
+    <message>
+        <source>The corrected checksum could not be verified. The ROM was left unchanged.</source>
+        <translation>The corrected checksum could not be verified. The ROM was left unchanged.</translation>
+    </message>
+    <message>
         <location filename="../src/checksummanager.cpp" line="520"/>
         <source>checksumhelper.exe not found.
 
@@ -5088,8 +5096,8 @@ This is a fallback while you haven&apos;t imported an A2L — once an A2L is loa
     <message>
         <location filename="../src/mainwindow.cpp" line="9971"/>
         <location filename="../src/mainwindow.cpp" line="10040"/>
-        <source>Checksum corrected — %1 (%2)</source>
-        <translation>Checksum corrected — %1 (%2)</translation>
+        <source>Checksum corrected and verified — %1 (%2)</source>
+        <translation>Checksum corrected and verified — %1 (%2)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10095"/>

@@ -638,8 +638,17 @@ add_executable(test_ols_mapjson tests/test_ols_mapjson.cpp
 target_include_directories(test_ols_mapjson PRIVATE src)
 target_link_libraries(test_ols_mapjson PRIVATE Qt6::Core Qt6::Gui)
 
+# ── Test for verify-after-correct in ChecksumManager ──────────────────────
+add_executable(test_checksum_correct tests/test_checksum_correct.cpp
+    src/checksummanager.cpp
+    src/checksummanager.h
+)
+target_include_directories(test_checksum_correct PRIVATE src)
+target_link_libraries(test_checksum_correct PRIVATE Qt6::Core)
+
 add_test(NAME mapdetect_corpus COMMAND test_mapdetect_corpus)
 add_test(NAME checksum_plugins COMMAND test_checksum_plugins)
+add_test(NAME checksum_correct COMMAND test_checksum_correct)
 add_test(NAME obdunlock COMMAND test_obdunlock)
 add_test(NAME ols_mapjson COMMAND test_ols_mapjson WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 

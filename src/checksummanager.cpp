@@ -14,6 +14,7 @@
 #include <QStandardPaths>
 #include <QTemporaryFile>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <cstdint>
 #include <numeric>
 
@@ -615,6 +616,11 @@ ChecksumResult ChecksumManager::runHelper(const QByteArray& romIn, const Checksu
     // per call (autoRemove disabled so the helper process can open it on Windows).
     QString tmpInPath;
     QString tmpOutPath;
+    // Remove the ROM copies on every return path, not just on failure.
+    const auto cleanup = qScopeGuard([&] {
+        if (!tmpInPath.isEmpty())  QFile::remove(tmpInPath);
+        if (!tmpOutPath.isEmpty()) QFile::remove(tmpOutPath);
+    });
     {
         QTemporaryFile inTmp(QDir::tempPath() + "/rx14_chk_in_XXXXXX.bin");
         inTmp.setAutoRemove(false);
@@ -629,7 +635,6 @@ ChecksumResult ChecksumManager::runHelper(const QByteArray& romIn, const Checksu
         QTemporaryFile outTmp(QDir::tempPath() + "/rx14_chk_out_XXXXXX.bin");
         outTmp.setAutoRemove(false);
         if (!outTmp.open()) {
-            QFile::remove(tmpInPath);
             errorMsg = tr("Failed to create temporary files");
             return ChecksumResult::Error;
         }
@@ -678,10 +683,6 @@ ChecksumResult ChecksumManager::runHelper(const QByteArray& romIn, const Checksu
         if (exitCode == 0) return ChecksumResult::OK;
         if (exitCode == 1) return ChecksumResult::Mismatch;
     }
-
-    // Clean up temp files
-    QFile::remove(tmpInPath);
-    QFile::remove(tmpOutPath);
 
     // Parse JSON error
     QJsonDocument doc = QJsonDocument::fromJson(out);
@@ -761,6 +762,39 @@ ChecksumResult ChecksumManager::verify(const QByteArray& rom, const ChecksumDllI
 }
 
 ChecksumResult ChecksumManager::correct(QByteArray& rom, const ChecksumDllInfo& dll, QString& errorMsg) {
+    return correctThenVerify(
+        rom,
+        [&](QByteArray& r, QString& e) { return correctUnverified(r, dll, e); },
+        [&](const QByteArray& r, QString& e) { return verify(r, dll, e); },
+        errorMsg);
+}
+
+ChecksumResult ChecksumManager::correctThenVerify(QByteArray& rom, const CorrectFn& correctFn,
+                                                  const VerifyFn& verifyFn, QString& errorMsg) {
+    QByteArray fixed = rom;
+    const ChecksumResult corrected = correctFn(fixed, errorMsg);
+    if (corrected != ChecksumResult::OK)
+        return corrected;
+
+    QString verifyMsg;
+    const ChecksumResult verified = verifyFn(fixed, verifyMsg);
+    if (verified == ChecksumResult::OK) {
+        rom = fixed;
+        errorMsg.clear();
+        return ChecksumResult::OK;
+    }
+
+    errorMsg = verified == ChecksumResult::Mismatch
+        ? tr("The checksum still does not match after correction. "
+             "The ROM was left unchanged.")
+        : tr("The corrected checksum could not be verified. "
+             "The ROM was left unchanged.");
+    if (!verifyMsg.isEmpty())
+        errorMsg += QStringLiteral("\n\n") + verifyMsg;
+    return ChecksumResult::Error;
+}
+
+ChecksumResult ChecksumManager::correctUnverified(QByteArray& rom, const ChecksumDllInfo& dll, QString& errorMsg) {
     if (dll.devNum == 0) {
         errorMsg = tr("Unknown ECU \u2014 no checksum DLL matched");
         return ChecksumResult::Unsupported;

@@ -1508,6 +1508,14 @@ Motivo: %3
 <context>
     <name>ChecksumManager</name>
     <message>
+        <source>The checksum still does not match after correction. The ROM was left unchanged.</source>
+        <translation>La suma de comprobación sigue sin coincidir después de la corrección. La ROM no se ha modificado.</translation>
+    </message>
+    <message>
+        <source>The corrected checksum could not be verified. The ROM was left unchanged.</source>
+        <translation>No se pudo verificar la suma de comprobación corregida. La ROM no se ha modificado.</translation>
+    </message>
+    <message>
         <location filename="../src/checksummanager.cpp" line="520"/>
         <source>checksumhelper.exe not found.
 
@@ -6439,8 +6447,8 @@ ECU: %1</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="9971"/>
         <location filename="../src/mainwindow.cpp" line="10040"/>
-        <source>Checksum corrected — %1 (%2)</source>
-        <translation>Suma de comprobación corregida — %1 (%2)</translation>
+        <source>Checksum corrected and verified — %1 (%2)</source>
+        <translation>Suma de comprobación corregida y verificada — %1 (%2)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10095"/>

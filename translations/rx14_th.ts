@@ -1508,6 +1508,14 @@ Proceed?</source>
 <context>
     <name>ChecksumManager</name>
     <message>
+        <source>The checksum still does not match after correction. The ROM was left unchanged.</source>
+        <translation>เช็กซัมยังไม่ตรงกันหลังการแก้ไข ROM ไม่ถูกเปลี่ยนแปลง</translation>
+    </message>
+    <message>
+        <source>The corrected checksum could not be verified. The ROM was left unchanged.</source>
+        <translation>ไม่สามารถตรวจสอบเช็กซัมที่แก้ไขแล้วได้ ROM ไม่ถูกเปลี่ยนแปลง</translation>
+    </message>
+    <message>
         <location filename="../src/checksummanager.cpp" line="520"/>
         <source>checksumhelper.exe not found.
 
@@ -7240,8 +7248,8 @@ All checksum blocks are valid and match.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="9971"/>
         <location filename="../src/mainwindow.cpp" line="10040"/>
-        <source>Checksum corrected — %1 (%2)</source>
-        <translation>แก้ไขเช็กซัมแล้ว — %1 (%2)</translation>
+        <source>Checksum corrected and verified — %1 (%2)</source>
+        <translation>แก้ไขและตรวจสอบเช็กซัมแล้ว — %1 (%2)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10095"/>

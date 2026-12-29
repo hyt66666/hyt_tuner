@@ -10,6 +10,7 @@
 #include <QString>
 #include <QVector>
 #include <QMap>
+#include <functional>
 
 // ── DLL registry entry ────────────────────────────────────────────────────────
 struct ChecksumDllInfo {
@@ -48,8 +49,16 @@ public:
     // Verify checksum using best available method (plugin, native, or DLL bridge)
     ChecksumResult verify(const QByteArray& rom, const ChecksumDllInfo& dll, QString& errorMsg);
 
-    // Correct checksum in-place using best available method
+    // Correct checksum in-place using best available method, then verify the
+    // result. rom is only modified when the corrected image verifies as OK;
+    // otherwise an error is returned and rom is left untouched.
     ChecksumResult correct(QByteArray& rom, const ChecksumDllInfo& dll, QString& errorMsg);
+
+    // The correct → verify sequence behind correct(), independent of the backend.
+    using CorrectFn = std::function<ChecksumResult(QByteArray& rom, QString& errorMsg)>;
+    using VerifyFn  = std::function<ChecksumResult(const QByteArray& rom, QString& errorMsg)>;
+    static ChecksumResult correctThenVerify(QByteArray& rom, const CorrectFn& correctFn,
+                                            const VerifyFn& verifyFn, QString& errorMsg);
 
     // Direct verify/correct by ECU type string (combines find + verify/correct)
     ChecksumResult verifyForEcu(const QByteArray& rom, const QString& ecuType, QString& errorMsg);
@@ -75,6 +84,10 @@ public:
 
 private:
     explicit ChecksumManager(QObject* parent = nullptr);
+
+    // One correction pass without the follow-up verification. The DLL bridge
+    // reports OK whenever it wrote a file, so callers must verify the result.
+    ChecksumResult correctUnverified(QByteArray& rom, const ChecksumDllInfo& dll, QString& errorMsg);
 
     // 32-bit DLL bridge via subprocess (Windows only)
     ChecksumResult bridgeVerify(const QByteArray& rom, const ChecksumDllInfo& dll, QString& errorMsg);

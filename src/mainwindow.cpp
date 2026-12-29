@@ -10003,7 +10003,7 @@ void MainWindow::actCorrectChecksum()
         // Status-bar feedback only — the "Correct Checksum" prompt already
         // confirmed user intent; no need for a follow-up "OK done" modal.
         statusBar()->showMessage(
-            tr("Checksum corrected — %1 (%2)").arg(proj->ecuType, dll.description), 5000);
+            tr("Checksum corrected and verified — %1 (%2)").arg(proj->ecuType, dll.description), 5000);
         break;
     case ChecksumResult::Unsupported:
         QMessageBox::information(this, tr("Correct Checksum"),
@@ -10124,7 +10124,7 @@ bool MainWindow::confirmChecksumBeforeExport(Project *proj, QByteArray &data)
     const ChecksumResult cr = cm->correct(data, dll, cerr);
     if (cr == ChecksumResult::OK) {
         statusBar()->showMessage(
-            tr("Checksum corrected — %1 (%2)").arg(ecuName, dll.description), 5000);
+            tr("Checksum corrected and verified — %1 (%2)").arg(ecuName, dll.description), 5000);
         return true;
     }
 
