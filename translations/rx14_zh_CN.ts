@@ -361,12 +361,12 @@ Ask the AI to log a dyno result after a power run.</source>
         <location filename="../src/aiassistant.cpp" line="1938"/>
         <location filename="../src/aiassistant.cpp" line="1941"/>
         <source>%1 for RX14</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（用于 RX14）</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1945"/>
         <source>✦ Switched AI Provider to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✦ 已切换 AI 服务商为 %1</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2212"/>
@@ -733,6 +733,14 @@ Version **%4** created — you can undo anytime from the version list.</source>
         <source>API keys are stored in application settings only.</source>
         <translation>API 密钥仅存储在应用程序设置中。</translation>
     </message>
+    <message>
+        <source>Tool limit reached — summarising…</source>
+        <translation>已达到工具调用上限 — 正在总结…</translation>
+    </message>
+    <message>
+        <source>⚠ Reached the tool-round limit (%1). Reply &quot;continue&quot; to keep going.</source>
+        <translation>⚠ 已达到工具轮次上限（%1）。回复“continue”可继续。</translation>
+    </message>
 </context>
 <context>
     <name>AIFunctionConfirmDlg</name>
@@ -992,7 +1000,7 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="421"/>
         <source>AI function: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 功能：%1</translation>
     </message>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="426"/>
@@ -1386,7 +1394,7 @@ Proceed?</source>
     <message>
         <location filename="../src/aboutdialog.cpp" line="391"/>
         <source>ADS docking workspace, centralized patch engine, multi-view sync, versioned KP codec, Dutch translation</source>
-        <translation type="unfinished"></translation>
+        <translation>ADS 停靠工作区、集中式补丁引擎、多视图同步、带版本的 KP 编解码器、荷兰语翻译</translation>
     </message>
     <message>
         <location filename="../src/aboutdialog.cpp" line="417"/>
@@ -1604,7 +1612,19 @@ Expected path: %1</source>
     <message>
         <location filename="../src/checksummanager.cpp" line="734"/>
         <source>Checksum verify/correct requires the Windows DLL bridge (checksumhelper.exe + the vendor checksum DLLs), so it is unavailable on this platform.</source>
-        <translation type="unfinished"></translation>
+        <translation>校验和的验证和修正需要 Windows DLL 桥接程序（checksumhelper.exe 和厂商的校验和 DLL），因此在本平台上不可用。</translation>
+    </message>
+    <message>
+        <source>Plugin &apos;%1&apos; rejected ROM: incompatible structure, missing magic markers, or size out of range.</source>
+        <translation>插件“%1”拒绝了该 ROM：结构不兼容、缺少特征标记，或大小超出范围。</translation>
+    </message>
+    <message>
+        <source>No checksum plugin found for %1. Please install the plugin to plugins/checksums/.</source>
+        <translation>未找到适用于 %1 的校验和插件。请将插件安装到 plugins/checksums/。</translation>
+    </message>
+    <message>
+        <source>Plugin &apos;%1&apos; cannot correct checksum: ROM structure or markers not recognized for %2.</source>
+        <translation>插件“%1”无法修正校验和：无法识别 %2 的 ROM 结构或标记。</translation>
     </message>
 </context>
 <context>
@@ -3002,12 +3022,12 @@ Expected path: %1</source>
     <message>
         <location filename="../src/diffpanel.cpp" line="810"/>
         <source>Apply selected diffs (%1 items)</source>
-        <translation type="unfinished"></translation>
+        <translation>应用选中的差异（%1 项）</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="811"/>
         <source>Apply all diffs (%1 items)</source>
-        <translation type="unfinished"></translation>
+        <translation>应用全部差异（%1 项）</translation>
     </message>
 </context>
 <context>
@@ -3209,47 +3229,47 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="20"/>
         <source>Folder Properties - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹属性 - %1</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="25"/>
         <source>Folder Information</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹信息</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="29"/>
         <source>Folder Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹名称：</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="32"/>
         <source>(Root)</source>
-        <translation type="unfinished"></translation>
+        <translation>（根目录）</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="40"/>
         <source>Parent Folder:</source>
-        <translation type="unfinished"></translation>
+        <translation>上级文件夹：</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="44"/>
         <source>Full Path:</source>
-        <translation type="unfinished"></translation>
+        <translation>完整路径：</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="47"/>
         <source>Direct Maps:</source>
-        <translation type="unfinished"></translation>
+        <translation>直属映射图：</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="51"/>
         <source>Folder Comment / Description</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹说明</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="54"/>
         <source>Enter documentation notes for this map folder...</source>
-        <translation type="unfinished"></translation>
+        <translation>输入这个映射图文件夹的说明…</translation>
     </message>
 </context>
 <context>
@@ -3426,7 +3446,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="27"/>
         <source>Compare hex — side by side</source>
-        <translation type="unfinished"></translation>
+        <translation>十六进制对比 — 并排显示</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="76"/>
@@ -3436,42 +3456,42 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="87"/>
         <source>Left:</source>
-        <translation type="unfinished"></translation>
+        <translation>左侧：</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="88"/>
         <source>Right:</source>
-        <translation type="unfinished"></translation>
+        <translation>右侧：</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="99"/>
         <source>no clusters</source>
-        <translation type="unfinished"></translation>
+        <translation>没有差异块</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="107"/>
         <source>Jump to first difference cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>跳到第一个差异块</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="108"/>
         <source>Previous cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>上一个差异块</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="109"/>
         <source>Next cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>下一个差异块</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="110"/>
         <source>Jump to last cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>跳到最后一个差异块</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="111"/>
         <source>Cluster:</source>
-        <translation type="unfinished"></translation>
+        <translation>差异块：</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="141"/>
@@ -3487,27 +3507,27 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="262"/>
         <source>0 / 0</source>
-        <translation type="unfinished"></translation>
+        <translation>0 / 0</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="263"/>
         <source>- / %1</source>
-        <translation type="unfinished"></translation>
+        <translation>- / %1</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="273"/>
         <source>%1 / %2  ·  0x%3  (%4 B, %5% changed)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 / %2  ·  0x%3  （%4 字节，%5% 有变化）</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="299"/>
         <source>Pick two projects to compare.</source>
-        <translation type="unfinished"></translation>
+        <translation>请选择两个要对比的项目。</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="305"/>
         <source>Size mismatch — Left=%1 B, Right=%2 B (byte-by-byte diff disabled).</source>
-        <translation type="unfinished"></translation>
+        <translation>大小不一致 — 左侧=%1 字节，右侧=%2 字节（已停用逐字节对比）。</translation>
     </message>
 </context>
 <context>
@@ -3557,7 +3577,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexwidget.cpp" line="176"/>
         <source>Drag to change bytes per row</source>
-        <translation type="unfinished"></translation>
+        <translation>拖动可改变每行字节数</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="200"/>
@@ -3572,27 +3592,27 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexwidget.cpp" line="212"/>
         <source>&lt;b&gt;Map: %1&lt;/b&gt;&lt;br&gt;Span: 0x%2 – 0x%3 (%4 bytes)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;映射图：%1&lt;/b&gt;&lt;br&gt;范围：0x%2 – 0x%3（%4 字节）</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="700"/>
         <source>%1×%2 (%3 Bit)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1×%2（%3 位）</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="701"/>
         <source>%1 Bit</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 位</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="708"/>
         <source>Map @ 0x%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>映射图 @ 0x%1：%2</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="710"/>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：%2</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="1224"/>
@@ -3866,7 +3886,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="422"/>
         <source>when comparing:</source>
-        <translation type="unfinished"></translation>
+        <translation>对比时：</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="425"/>
@@ -3896,12 +3916,12 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="462"/>
         <source>Also maps for which no hexdump is available</source>
-        <translation type="unfinished"></translation>
+        <translation>也包括没有十六进制数据的映射图</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="464"/>
         <source>Also import empty folders</source>
-        <translation type="unfinished"></translation>
+        <translation>同时导入空文件夹</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="478"/>
@@ -3976,22 +3996,22 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="504"/>
         <source>Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="566"/>
         <source>%1x%2 elements (%3 bytes, %4-bit %5)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1x%2 个元素（%3 字节，%4 位%5）</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="571"/>
         <source>signed</source>
-        <translation type="unfinished"></translation>
+        <translation>有符号</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="571"/>
         <source>unsigned</source>
-        <translation type="unfinished"></translation>
+        <translation>无符号</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="590"/>
@@ -4424,7 +4444,7 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="1428"/>
         <location filename="../src/mainwindow.cpp" line="3536"/>
         <source>ID</source>
-        <translation type="unfinished"></translation>
+        <translation>ID</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1429"/>
@@ -4445,87 +4465,87 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="1651"/>
         <source>View in hexdump</source>
-        <translation type="unfinished"></translation>
+        <translation>在十六进制视图中查看</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1652"/>
         <source>Search for name</source>
-        <translation type="unfinished"></translation>
+        <translation>按名称搜索</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1653"/>
         <source>Copy name</source>
-        <translation type="unfinished"></translation>
+        <translation>复制名称</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1656"/>
         <source>Close selected map windows</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭选中的映射图窗口</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1657"/>
         <source>Close all map windows</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭所有映射图窗口</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1665"/>
         <source>Unstar %1 maps</source>
-        <translation type="unfinished"></translation>
+        <translation>取消收藏 %1 个映射图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1666"/>
         <source>Unstar map</source>
-        <translation type="unfinished"></translation>
+        <translation>取消收藏映射图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1667"/>
         <source>Star %1 maps</source>
-        <translation type="unfinished"></translation>
+        <translation>收藏 %1 个映射图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1668"/>
         <source>Star map</source>
-        <translation type="unfinished"></translation>
+        <translation>收藏映射图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1670"/>
         <source>Duplicate %1 maps</source>
-        <translation type="unfinished"></translation>
+        <translation>复制 %1 个映射图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1671"/>
         <source>Duplicate</source>
-        <translation type="unfinished"></translation>
+        <translation>创建副本</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1672"/>
         <source>Select…</source>
-        <translation type="unfinished"></translation>
+        <translation>选择…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1673"/>
         <source>All maps</source>
-        <translation type="unfinished"></translation>
+        <translation>所有映射图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1674"/>
         <source>Starred maps</source>
-        <translation type="unfinished"></translation>
+        <translation>已收藏的映射图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1675"/>
         <source>Clear selection</source>
-        <translation type="unfinished"></translation>
+        <translation>清除选择</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1677"/>
         <source>New folder with selected maps…</source>
-        <translation type="unfinished"></translation>
+        <translation>用选中的映射图新建文件夹…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1679"/>
         <source>Move to folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>移动到文件夹…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1686"/>
@@ -4545,12 +4565,12 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="1692"/>
         <source>Delete %1 maps…</source>
-        <translation type="unfinished"></translation>
+        <translation>删除 %1 个映射图…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1693"/>
         <source>Delete Map…</source>
-        <translation type="unfinished"></translation>
+        <translation>删除映射图…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1716"/>
@@ -4582,7 +4602,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="1748"/>
         <source>Folder Properties…</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹属性…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1755"/>
@@ -4592,65 +4612,65 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="1872"/>
         <source>Copied %1 map name(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>已复制 %1 个映射图名称</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1929"/>
         <source>Map</source>
-        <translation type="unfinished"></translation>
+        <translation>映射图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1930"/>
         <source> copy</source>
-        <translation type="unfinished"></translation>
+        <translation> 副本</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1937"/>
         <source> copy %1</source>
-        <translation type="unfinished"></translation>
+        <translation> 副本 %1</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2005"/>
         <location filename="../src/mainwindow.cpp" line="2005"/>
         <source>New folder</source>
-        <translation type="unfinished"></translation>
+        <translation>新建文件夹</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2007"/>
         <source>New Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>新建文件夹</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2008"/>
         <location filename="../src/mainwindow.cpp" line="2020"/>
         <source>Folder path:</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹路径：</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2017"/>
         <location filename="../src/mainwindow.cpp" line="2022"/>
         <source>(Project root)</source>
-        <translation type="unfinished"></translation>
+        <translation>（项目根目录）</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2019"/>
         <source>Move to Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>移动到文件夹</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2101"/>
         <source>Delete Map</source>
-        <translation type="unfinished"></translation>
+        <translation>删除映射图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2103"/>
         <source>Delete %1 selected map definitions?</source>
-        <translation type="unfinished"></translation>
+        <translation>删除选中的 %1 个映射图定义？</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2104"/>
         <source>Delete the map definition &quot;%1&quot;?</source>
-        <translation type="unfinished"></translation>
+        <translation>删除映射图定义“%1”？</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2130"/>
@@ -4865,7 +4885,7 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
         <location filename="../src/mainwindow.cpp" line="2465"/>
         <location filename="../src/mainwindow.cpp" line="2992"/>
         <source>Export WinOLS Project (.ols)…</source>
-        <translation type="unfinished"></translation>
+        <translation>导出 WinOLS 项目（.ols）…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2479"/>
@@ -4883,7 +4903,7 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
         <location filename="../src/mainwindow.cpp" line="2482"/>
         <location filename="../src/mainwindow.cpp" line="3002"/>
         <source>Cloud Tools (DTC &amp;&amp; Features)…</source>
-        <translation type="unfinished"></translation>
+        <translation>云端工具（DTC 和功能）…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2492"/>
@@ -4895,49 +4915,49 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
         <location filename="../src/mainwindow.cpp" line="2496"/>
         <location filename="../src/mainwindow.cpp" line="3008"/>
         <source>Restore Workspace Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复工作区布局</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2497"/>
         <location filename="../src/mainwindow.cpp" line="3009"/>
         <source>Save Workspace Layout…</source>
-        <translation type="unfinished"></translation>
+        <translation>保存工作区布局…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2499"/>
         <location filename="../src/mainwindow.cpp" line="3013"/>
         <location filename="../src/mainwindow.cpp" line="3071"/>
         <source>Float / Re-dock Active Window</source>
-        <translation type="unfinished"></translation>
+        <translation>浮动 / 重新停靠当前窗口</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2500"/>
         <location filename="../src/mainwindow.cpp" line="3011"/>
         <source>Load Workspace Layout…</source>
-        <translation type="unfinished"></translation>
+        <translation>加载工作区布局…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2507"/>
         <location filename="../src/mainwindow.cpp" line="3069"/>
         <source>Restore the default per-project tab layout  (Shift+F4)</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复默认的按项目分标签布局  (Shift+F4)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2508"/>
         <location filename="../src/mainwindow.cpp" line="3070"/>
         <source>Save the current dock arrangement as a named layout  (Shift+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>把当前的停靠布局另存为命名布局  (Shift+F5)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2510"/>
         <source>Float or re-dock the active document  (Alt+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>浮动或重新停靠当前文档  (Alt+F5)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2511"/>
         <location filename="../src/mainwindow.cpp" line="3072"/>
         <source>Restore a saved workspace layout</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复已保存的工作区布局</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2525"/>
@@ -5220,12 +5240,12 @@ Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) de
     <message>
         <location filename="../src/mainwindow.cpp" line="2978"/>
         <source>Import an A2L description file (.a2l) and map labels</source>
-        <translation type="unfinished"></translation>
+        <translation>导入 A2L 描述文件（.a2l）和映射图标签</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2991"/>
         <source>Export modified ROM file</source>
-        <translation type="unfinished"></translation>
+        <translation>导出修改后的 ROM 文件</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3015"/>
@@ -5240,17 +5260,17 @@ Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) de
     <message>
         <location filename="../src/mainwindow.cpp" line="3017"/>
         <source>Previous Map</source>
-        <translation type="unfinished"></translation>
+        <translation>上一个映射图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3018"/>
         <source>Next Map</source>
-        <translation type="unfinished"></translation>
+        <translation>下一个映射图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3019"/>
         <source>Synchronize Cursors</source>
-        <translation type="unfinished"></translation>
+        <translation>同步光标</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3020"/>
@@ -5270,7 +5290,7 @@ Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) de
     <message>
         <location filename="../src/mainwindow.cpp" line="3023"/>
         <source>32-bit Float</source>
-        <translation type="unfinished"></translation>
+        <translation>32 位浮点</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3024"/>
@@ -5295,67 +5315,67 @@ Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) de
     <message>
         <location filename="../src/mainwindow.cpp" line="3028"/>
         <source>Decimal</source>
-        <translation type="unfinished"></translation>
+        <translation>十进制</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3029"/>
         <source>Hexadecimal</source>
-        <translation type="unfinished"></translation>
+        <translation>十六进制</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3030"/>
         <source>Binary</source>
-        <translation type="unfinished"></translation>
+        <translation>二进制</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3031"/>
         <source>Percentage</source>
-        <translation type="unfinished"></translation>
+        <translation>百分比</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3032"/>
         <source>Show Difference</source>
-        <translation type="unfinished"></translation>
+        <translation>显示差异</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3033"/>
         <source>Height Colours</source>
-        <translation type="unfinished"></translation>
+        <translation>按高度着色</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3058"/>
         <source>Show / hide the Differences dock</source>
-        <translation type="unfinished"></translation>
+        <translation>显示 / 隐藏差异面板</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3059"/>
         <source>Show / hide the Tuning Branches (Savepoints) dock</source>
-        <translation type="unfinished"></translation>
+        <translation>显示 / 隐藏调校分支（存档点）面板</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3060"/>
         <source>Compare active ROM against the original unmodified file</source>
-        <translation type="unfinished"></translation>
+        <translation>把当前 ROM 与未修改的原始文件对比</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3083"/>
         <source>Repeat the last edit operation</source>
-        <translation type="unfinished"></translation>
+        <translation>重复上一次编辑操作</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3084"/>
         <source>Insert comment / annotation at current location</source>
-        <translation type="unfinished"></translation>
+        <translation>在当前位置插入注释</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3085"/>
         <source>Insert marker at current location</source>
-        <translation type="unfinished"></translation>
+        <translation>在当前位置插入标记</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3086"/>
         <source>Delete annotation at current location</source>
-        <translation type="unfinished"></translation>
+        <translation>删除当前位置的注释</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3106"/>
@@ -5669,28 +5689,28 @@ Convert it to A2L (ASAP2) first — e.g. with your OLS/DAMOS toolchain&apos;s &q
     <message>
         <location filename="../src/mainwindow.cpp" line="4946"/>
         <source>Import WinOLS Project</source>
-        <translation type="unfinished"></translation>
+        <translation>导入 WinOLS 项目</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4947"/>
         <source>WinOLS files (*.ols *.kp);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>WinOLS 文件 (*.ols *.kp);;所有文件 (*)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4978"/>
         <location filename="../src/mainwindow.cpp" line="6826"/>
         <source>No Versions found in WinOLS file.</source>
-        <translation type="unfinished"></translation>
+        <translation>WinOLS 文件中没有找到任何版本。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="5042"/>
         <source>Imported WinOLS project: %1 — %2 maps, %3 extra version(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>已导入 WinOLS 项目：%1 — %2 个映射图，%3 个额外版本</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="5047"/>
         <source>Imported WinOLS project: %1 — %2 maps loaded</source>
-        <translation type="unfinished"></translation>
+        <translation>已导入 WinOLS 项目：%1 — 已加载 %2 个映射图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7058"/>
@@ -5705,17 +5725,17 @@ Convert it to A2L (ASAP2) first — e.g. with your OLS/DAMOS toolchain&apos;s &q
     <message>
         <location filename="../src/mainwindow.cpp" line="7151"/>
         <source>Export WinOLS</source>
-        <translation type="unfinished"></translation>
+        <translation>导出 WinOLS</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7179"/>
         <source>Cannot Export to WinOLS</source>
-        <translation type="unfinished"></translation>
+        <translation>无法导出为 WinOLS</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7180"/>
         <source>This project cannot be exported to a WinOLS .ols file.</source>
-        <translation type="unfinished"></translation>
+        <translation>这个项目不能导出为 WinOLS .ols 文件。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7182"/>
@@ -5725,22 +5745,27 @@ Alternatives:
   • Save Project (.rx14proj) — preserves all your edits, maps and A2L data
   • Export ROM (.bin) — writes the raw ROM bytes you can flash directly
   • Re-import an existing .ols file as your starting point, then OLS export will work end-to-end</source>
-        <translation type="unfinished"></translation>
+        <translation>导出 WinOLS 需要每个区段的元数据，而这些数据只有在导入现有 .ols 文件时才会保留下来。这个项目是用原始 ROM（HEX / BIN / SREC）创建的，没有这些元数据 — WinOLS 会认为导出的文件已损坏而拒绝打开。
+
+可以改用：
+  • 保存项目（.rx14proj）— 保留所有改动、映射图和 A2L 数据
+  • 导出 ROM（.bin）— 写出可直接刷写的原始 ROM 字节
+  • 以现有 .ols 文件为起点重新导入，之后即可正常导出 OLS</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7207"/>
         <source>Export WinOLS Project</source>
-        <translation type="unfinished"></translation>
+        <translation>导出 WinOLS 项目</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7208"/>
         <source>WinOLS files (*.ols);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>WinOLS 文件 (*.ols);;所有文件 (*)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7229"/>
         <source>Exported WinOLS project to: %1 (%2 bytes, %3 maps)</source>
-        <translation type="unfinished"></translation>
+        <translation>已导出 WinOLS 项目到：%1（%2 字节，%3 个映射图）</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8141"/>
@@ -5753,7 +5778,9 @@ Alternatives:
         <source>No scan roots configured.
 
 Open Project Manager → WinOLS Catalog → Settings to import paths from WinOLS&apos; ols.cfg first.</source>
-        <translation type="unfinished"></translation>
+        <translation>尚未配置扫描根目录。
+
+请先打开 项目管理器 → WinOLS 目录 → 设置，从 WinOLS 的 ols.cfg 导入路径。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8152"/>
@@ -5881,7 +5908,12 @@ ECU: %1
 Algorithm: %2
 
 All checksum blocks are valid and match.</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ 校验和正确
+
+ECU：%1
+算法：%2
+
+所有校验和区块均有效且匹配。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10013"/>
@@ -6769,12 +6801,12 @@ ECU: %1</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="2988"/>
         <source>Import a WinOLS project file (.ols)</source>
-        <translation type="unfinished"></translation>
+        <translation>导入 WinOLS 项目文件（.ols）</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2993"/>
         <source>Export as WinOLS project file (.ols)</source>
-        <translation type="unfinished"></translation>
+        <translation>导出为 WinOLS 项目文件（.ols）</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4481"/>
@@ -7140,37 +7172,37 @@ Description: %2</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="3228"/>
         <source>Data &amp;Width</source>
-        <translation type="unfinished"></translation>
+        <translation>数据宽度(&amp;W)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3234"/>
         <source>Byte &amp;Order</source>
-        <translation type="unfinished"></translation>
+        <translation>字节顺序(&amp;O)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3238"/>
         <source>&amp;Sign</source>
-        <translation type="unfinished"></translation>
+        <translation>符号(&amp;S)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3242"/>
         <source>Number &amp;Format</source>
-        <translation type="unfinished"></translation>
+        <translation>数字格式(&amp;F)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3296"/>
         <source>Find &amp;Map…</source>
-        <translation type="unfinished"></translation>
+        <translation>查找映射图(&amp;M)…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4934"/>
         <source>Updated existing maps from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已根据 %1 更新现有映射图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4938"/>
         <source>; %1 data range(s) applied</source>
-        <translation type="unfinished"></translation>
+        <translation>；已应用 %1 个数据区段</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="5530"/>
@@ -7251,42 +7283,42 @@ Description: %2</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="6390"/>
         <source>Folder — use the arrow to expand or collapse</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹 — 点箭头展开或折叠</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7252"/>
         <source>Save Workspace Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>保存工作区布局</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7253"/>
         <source>Layout name:</source>
-        <translation type="unfinished"></translation>
+        <translation>布局名称：</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7300"/>
         <source>No saved workspace layouts.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有已保存的工作区布局。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7304"/>
         <source>Load Workspace Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>加载工作区布局</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7305"/>
         <source>Layout:</source>
-        <translation type="unfinished"></translation>
+        <translation>布局：</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7319"/>
         <source>Saved workspace layout ‘%1’</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存工作区布局“%1”</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7328"/>
         <source>Restored workspace layout ‘%1’</source>
-        <translation type="unfinished"></translation>
+        <translation>已恢复工作区布局“%1”</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9326"/>
@@ -8097,6 +8129,178 @@ ECU：%1
 
 %1</translation>
     </message>
+    <message>
+        <source>Edit axis…</source>
+        <translation>编辑坐标轴…</translation>
+    </message>
+    <message>
+        <source>Show log on this map…</source>
+        <translation>在这个映射图上显示日志…</translation>
+    </message>
+    <message>
+        <source>Import OLS map pack (JSON)…</source>
+        <translation>导入 OLS 映射图包（JSON）…</translation>
+    </message>
+    <message>
+        <source>Import an OLS map-pack .json (map definitions) into the current project</source>
+        <translation>把 OLS 映射图包 .json（映射图定义）导入当前项目</translation>
+    </message>
+    <message>
+        <source>C&amp;ustomers and Vehicles…</source>
+        <translation>客户和车辆(&amp;U)…</translation>
+    </message>
+    <message>
+        <source>&amp;Transfer Changes to Another Version…</source>
+        <translation>把改动迁移到另一个版本(&amp;T)…</translation>
+    </message>
+    <message>
+        <source>Chec&amp;k Before Flashing…</source>
+        <translation>刷写前检查(&amp;K)…</translation>
+    </message>
+    <message>
+        <source>Export &amp;OLS map pack (JSON)…</source>
+        <translation>导出 OLS 映射图包（JSON）(&amp;O)…</translation>
+    </message>
+    <message>
+        <source>Edit Selected &amp;Maps…</source>
+        <translation>修改选中的映射图(&amp;M)…</translation>
+    </message>
+    <message>
+        <source>Select one or more maps of the active project in the project tree first.</source>
+        <translation>请先在项目树中选中当前项目的一个或多个映射图。</translation>
+    </message>
+    <message>
+        <source>Check before flashing</source>
+        <translation>刷写前检查</translation>
+    </message>
+    <message>
+        <source>The checksum is valid (%1)</source>
+        <translation>校验和有效（%1）</translation>
+    </message>
+    <message>
+        <source>The checksum is wrong. Correct it before flashing.</source>
+        <translation>校验和错误。刷写前请先修正。</translation>
+    </message>
+    <message>
+        <source>The checksum of this ECU cannot be verified on this computer. Have your flashing tool check it.</source>
+        <translation>这个 ECU 的校验和无法在本机上验证。请让刷写工具来检查。</translation>
+    </message>
+    <message>
+        <source>The checksum could not be verified: %1</source>
+        <translation>无法验证校验和：%1</translation>
+    </message>
+    <message>
+        <source>The project has no maps, so no values can be checked</source>
+        <translation>这个项目没有映射图，因此无法检查数值</translation>
+    </message>
+    <message>
+        <source>PDF report (*.pdf)</source>
+        <translation>PDF 报告 (*.pdf)</translation>
+    </message>
+    <message>
+        <source>%1 already exists. Replace it?</source>
+        <translation>%1 已存在。要替换吗？</translation>
+    </message>
+    <message>
+        <source>Add the new values of all changed maps?
+
+Choose No for a customer: with the tables, anyone can copy your tune.</source>
+        <translation>要附上所有改过的映射图的新数值吗？
+
+如果是给客户的，请选“否”：有了这些表格，谁都能抄走这套调校。</translation>
+    </message>
+    <message>
+        <source>Import OLS map pack</source>
+        <translation>导入 OLS 映射图包</translation>
+    </message>
+    <message>
+        <source>Open a project with ROM data first. OLS map-pack JSON files carry map definitions that are added on top of an existing ROM.</source>
+        <translation>请先打开一个带 ROM 数据的项目。OLS 映射图包 JSON 文件里只有映射图定义，需要加在现有 ROM 之上。</translation>
+    </message>
+    <message>
+        <source>Import OLS map pack (JSON)</source>
+        <translation>导入 OLS 映射图包（JSON）</translation>
+    </message>
+    <message>
+        <source>OLS map pack (*.json);;All files (*)</source>
+        <translation>OLS 映射图包 (*.json);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>%1 is not an OLS map-pack JSON file (expected a top-level &quot;maps&quot; array with OLS map properties).</source>
+        <translation>%1 不是 OLS 映射图包 JSON 文件（顶层应有包含 OLS 映射图属性的 &quot;maps&quot; 数组）。</translation>
+    </message>
+    <message>
+        <source>No usable maps were found in this file.</source>
+        <translation>这个文件中没有可用的映射图。</translation>
+    </message>
+    <message>
+        <source>Imported %1 maps from OLS map pack</source>
+        <translation>已从 OLS 映射图包导入 %1 个映射图</translation>
+    </message>
+    <message>
+        <source>, %1 warnings</source>
+        <translation>，%1 条警告</translation>
+    </message>
+    <message>
+        <source>Export OLS map pack</source>
+        <translation>导出 OLS 映射图包</translation>
+    </message>
+    <message>
+        <source>Export OLS map pack (JSON)</source>
+        <translation>导出 OLS 映射图包（JSON）</translation>
+    </message>
+    <message>
+        <source>OLS map pack (*.json)</source>
+        <translation>OLS 映射图包 (*.json)</translation>
+    </message>
+    <message>
+        <source>Transfer changes</source>
+        <translation>迁移改动</translation>
+    </message>
+    <message>
+        <source>Open a project that has maps and that was changed compared with its original ROM. Its changes can then be carried over to another ROM.</source>
+        <translation>请先打开一个有映射图、并且相对原始 ROM 有改动的项目，然后才能把改动迁移到另一个 ROM。</translation>
+    </message>
+    <message>
+        <source>Changes from %1</source>
+        <translation>来自 %1 的改动</translation>
+    </message>
+    <message>
+        <source>%1 maps transferred. Ctrl+Z to undo.</source>
+        <translation>已迁移 %1 个映射图。按 Ctrl+Z 可撤销。</translation>
+    </message>
+    <message>
+        <source>Edit axis — %1</source>
+        <translation>编辑坐标轴 — %1</translation>
+    </message>
+    <message>
+        <source>Axis changed. Ctrl+Z to undo.</source>
+        <translation>坐标轴已修改。按 Ctrl+Z 可撤销。</translation>
+    </message>
+    <message>
+        <source>Edit %1 maps</source>
+        <translation>修改 %1 个映射图</translation>
+    </message>
+    <message>
+        <source>Edit applied to %1 maps. Ctrl+Z to undo.</source>
+        <translation>已修改 %1 个映射图。按 Ctrl+Z 可撤销。</translation>
+    </message>
+    <message>
+        <source>Log on map</source>
+        <translation>日志叠加到映射图</translation>
+    </message>
+    <message>
+        <source>Open a project with maps whose axis breakpoints are known first. Automatically detected maps have none until you enter them in the map properties.</source>
+        <translation>请先打开一个项目，并且其中的映射图有已知的轴点。自动检测到的映射图没有轴点，需要先在映射图属性里填写。</translation>
+    </message>
+    <message>
+        <source>The breakpoints of %1 are not known.</source>
+        <translation>不知道 %1 的轴点。</translation>
+    </message>
+    <message>
+        <source>Show Log on &amp;Map…</source>
+        <translation>在映射图上显示日志(&amp;M)…</translation>
+    </message>
 </context>
 <context>
     <name>Map3DSimWidget</name>
@@ -8189,7 +8393,7 @@ ECU：%1
     <message>
         <location filename="../src/mapeditorview.cpp" line="286"/>
         <source>Map</source>
-        <translation type="unfinished"></translation>
+        <translation>映射图</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="313"/>
@@ -8234,12 +8438,12 @@ ECU：%1
     <message>
         <location filename="../src/mapeditorview.cpp" line="340"/>
         <source>Cols:</source>
-        <translation type="unfinished"></translation>
+        <translation>列数：</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="346"/>
         <source>Visual columns only — does not change the map dimensions</source>
-        <translation type="unfinished"></translation>
+        <translation>只影响显示的列数 — 不改变映射图的尺寸</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="352"/>
@@ -8288,13 +8492,13 @@ ECU：%1
         <location filename="../src/mapeditorview.cpp" line="387"/>
         <location filename="../src/mapeditorview.cpp" line="1307"/>
         <source>Raw Hex</source>
-        <translation type="unfinished"></translation>
+        <translation>原始十六进制</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="388"/>
         <location filename="../src/mapeditorview.cpp" line="1308"/>
         <source>Raw Dec</source>
-        <translation type="unfinished"></translation>
+        <translation>原始十进制</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="389"/>
@@ -8312,7 +8516,7 @@ ECU：%1
         <location filename="../src/mapeditorview.cpp" line="392"/>
         <location filename="../src/mapeditorview.cpp" line="1312"/>
         <source>Show physical values, raw storage values, or differences from the original ROM</source>
-        <translation type="unfinished"></translation>
+        <translation>显示物理值、原始存储值，或与原始 ROM 的差值</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="404"/>
@@ -8460,12 +8664,12 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
     <message>
         <location filename="../src/mapeditorview.cpp" line="842"/>
         <source>Float to Desktop (Dual Monitor)  (Alt+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>浮动到桌面（双显示器）  (Alt+F5)</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="844"/>
         <source>Re-dock into Main Workspace  (Alt+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>重新停靠到主工作区  (Alt+F5)</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="847"/>
@@ -8530,7 +8734,7 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1338"/>
         <source>%1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — %2</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1368"/>
@@ -8555,17 +8759,17 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1679"/>
         <source>Map edit</source>
-        <translation type="unfinished"></translation>
+        <translation>映射图编辑</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1776"/>
         <source>Clamp selected cells</source>
-        <translation type="unfinished"></translation>
+        <translation>限制选中的单元格</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1777"/>
         <source>One or more calculated values exceed this cell type&apos;s range and will be clamped. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>有一个或多个计算结果超出该单元格类型的范围，将被限制到边界值。要继续吗？</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1826"/>
@@ -8575,27 +8779,27 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1935"/>
         <source>Enter a finite numeric value, or press Esc to cancel.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入有限的数值，或按 Esc 取消。</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1940"/>
         <source>Clamp cell value</source>
-        <translation type="unfinished"></translation>
+        <translation>限制单元格数值</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1941"/>
         <source>The entered value exceeds this cell&apos;s range and will be clamped. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>输入的数值超出该单元格的范围，将被限制到边界值。要继续吗？</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2293"/>
         <source>Clamp pasted cells</source>
-        <translation type="unfinished"></translation>
+        <translation>限制粘贴的单元格</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2294"/>
         <source>One or more pasted values exceed this cell type&apos;s range and will be clamped. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>有一个或多个粘贴的数值超出该单元格类型的范围，将被限制到边界值。要继续吗？</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2576"/>
@@ -8644,6 +8848,24 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
         <source>%1 cells selected  ·  Enter or type to set all to the same value  ·  Use Δ bar for +% or add  ·  Ctrl+Z undo</source>
         <translation type="unfinished">已选择 %1 个单元格  ·  Enter 或输入内容将所有单元格设为相同值  ·  Δ 栏用于加百分比或加值  ·  Ctrl+Z 撤销</translation>
     </message>
+    <message>
+        <source>Calculate the selected cells with a formula, e.g. x * 1.05 + 2
+Without a selection the whole map is used</source>
+        <translation>用公式计算选中的单元格，例如 x * 1.05 + 2
+没有选中时对整个映射图生效</translation>
+    </message>
+    <message>
+        <source>Axis</source>
+        <translation>坐标轴</translation>
+    </message>
+    <message>
+        <source>Move the breakpoints of this map</source>
+        <translation>移动这个映射图的轴点</translation>
+    </message>
+    <message>
+        <source>Edit axis — %1</source>
+        <translation>编辑坐标轴 — %1</translation>
+    </message>
 </context>
 <context>
     <name>MapListWidget</name>
@@ -8686,7 +8908,7 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
     <message>
         <location filename="../src/maplistwidget.cpp" line="171"/>
         <source>Folder Properties…</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹属性…</translation>
     </message>
     <message>
         <location filename="../src/maplistwidget.cpp" line="183"/>
@@ -9030,7 +9252,7 @@ Warnings:
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="313"/>
         <source>Line skip:</source>
-        <translation type="unfinished"></translation>
+        <translation>行跳过：</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="324"/>
@@ -9068,7 +9290,7 @@ Warnings:
         <location filename="../src/mappropertiesdlg.cpp" line="338"/>
         <location filename="../src/mappropertiesdlg.cpp" line="498"/>
         <source>Reciprocal (1/x)</source>
-        <translation type="unfinished"></translation>
+        <translation>倒数 (1/x)</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="339"/>
@@ -9111,7 +9333,7 @@ Warnings:
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="475"/>
         <source>Sig byte (hex):</source>
-        <translation type="unfinished"></translation>
+        <translation>标识字节（十六进制）：</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="482"/>
@@ -9131,7 +9353,7 @@ Warnings:
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="499"/>
         <source>Reverse direction</source>
-        <translation type="unfinished"></translation>
+        <translation>反转方向</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="553"/>
@@ -10663,12 +10885,12 @@ defined</source>
     <message>
         <location filename="../src/projectview.cpp" line="194"/>
         <source>Hex edit</source>
-        <translation type="unfinished"></translation>
+        <translation>十六进制编辑</translation>
     </message>
     <message>
         <location filename="../src/projectview.cpp" line="228"/>
         <source>Waveform edit</source>
-        <translation type="unfinished"></translation>
+        <translation>波形编辑</translation>
     </message>
     <message>
         <location filename="../src/projectview.cpp" line="249"/>
@@ -11095,37 +11317,37 @@ defined</source>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="28"/>
         <source>Value was clamped to the cell range</source>
-        <translation type="unfinished"></translation>
+        <translation>数值已被限制到单元格的范围内</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="29"/>
         <source>Cell lies outside the ROM data</source>
-        <translation type="unfinished"></translation>
+        <translation>单元格超出了 ROM 数据范围</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="30"/>
         <source>NaN and infinity cannot be written</source>
-        <translation type="unfinished"></translation>
+        <translation>不能写入 NaN 和无穷大</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="31"/>
         <source>Scaling cannot convert this value</source>
-        <translation type="unfinished"></translation>
+        <translation>换算公式无法转换这个数值</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="304"/>
         <source>Enter a raw value</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入原始值</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="313"/>
         <source>Invalid raw decimal value</source>
-        <translation type="unfinished"></translation>
+        <translation>原始十进制值无效</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="329"/>
         <source>Raw hexadecimal value does not fit this cell</source>
-        <translation type="unfinished"></translation>
+        <translation>原始十六进制值超出这个单元格的范围</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="780"/>
@@ -11135,7 +11357,7 @@ defined</source>
     <message>
         <location filename="../src/lua/LuaApi_Project.cpp" line="182"/>
         <source>Lua script write</source>
-        <translation type="unfinished"></translation>
+        <translation>Lua 脚本写入</translation>
     </message>
 </context>
 <context>
@@ -11436,12 +11658,12 @@ Please load the reference HEX file into the project first.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="42"/>
         <source>ROM overview — Drag top bar left or right to shift map pack offset over the target ROM</source>
-        <translation type="unfinished"></translation>
+        <translation>ROM 概览 — 左右拖动上方的条，可在目标 ROM 上平移映射图包的偏移</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="92"/>
         <source>IMPORTED MAP PACK (MOVABLE)</source>
-        <translation type="unfinished"></translation>
+        <translation>导入的映射图包（可移动）</translation>
     </message>
 </context>
 <context>
@@ -11993,7 +12215,7 @@ This cannot be undone.</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="626"/>
         <source>AI Assistant for RX14</source>
-        <translation type="unfinished"></translation>
+        <translation>RX14 的 AI 助手</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="633"/>
@@ -12836,62 +13058,62 @@ A 系列：%1 · B 系列：%2</translation>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="199"/>
         <source>KP map-value payload was not found; importing structure only</source>
-        <translation type="unfinished"></translation>
+        <translation>未找到 KP 映射图数值数据；仅导入结构</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="1494"/>
         <source>schema-750 folder table is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-750 文件夹表不完整</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="1593"/>
         <source>legacy KP folder table is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>旧版 KP 文件夹表不完整</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="1683"/>
         <source>schema-597 folder table is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-597 文件夹表不完整</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="1732"/>
         <source>schema-750 object %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-750 对象 %1：%2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="1997"/>
         <source>schema-750 object %1: descriptor range is retained but does not match its decoded dimensions</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-750 对象 %1：保留了描述符范围，但与解码出的尺寸不符</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2002"/>
         <source>schema-750 object %1: non-positive dimensions or element size cannot be projected into MapInfo</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-750 对象 %1：尺寸或元素大小不是正数，无法转换为 MapInfo</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2079"/>
         <source>schema-750 objects end at 0x%1, intern ends at 0x%2</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-750 对象结束于 0x%1，intern 结束于 0x%2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2103"/>
         <source>schema-292 object %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-292 对象 %1：%2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2306"/>
         <source>schema-292 object %1: descriptor range or shape cannot be projected exactly</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-292 对象 %1：描述符范围或形状无法精确转换</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2313"/>
         <source>schema-292 objects end at 0x%1, intern ends at 0x%2</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-292 对象结束于 0x%1，intern 结束于 0x%2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2388"/>
         <source>No validated embedded ZIP entry named &apos;intern&apos; found</source>
-        <translation type="unfinished"></translation>
+        <translation>未找到名为“intern”的有效内嵌 ZIP 条目</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2400"/>
@@ -12911,17 +13133,17 @@ A 系列：%1 · B 系列：%2</translation>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2456"/>
         <source>Schema-750 import-model metadata is invalid at %1 (offset 0x%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-750 导入模型元数据在 %1 处无效（偏移 0x%2）</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2467"/>
         <source>Schema-750 root stream is invalid at %1 (offset 0x%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-750 根数据流在 %1 处无效（偏移 0x%2）</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2474"/>
         <source>Schema-750 root stream ends at 0x%1, expected ZIP at 0x%2</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-750 根数据流结束于 0x%1，但 ZIP 应位于 0x%2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2489"/>
@@ -12936,44 +13158,44 @@ A 系列：%1 · B 系列：%2</translation>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2502"/>
         <source>Decompressed intern size %1 != declared %2</source>
-        <translation type="unfinished"></translation>
+        <translation>解压后的 intern 大小 %1 与声明的 %2 不符</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2509"/>
         <source>Intern CRC-32 0x%1 != declared 0x%2</source>
-        <translation type="unfinished"></translation>
+        <translation>Intern CRC-32 0x%1 与声明的 0x%2 不符</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2573"/>
         <source>Schema-292 parser recognized %1 of %2 maps; refusing an incomplete import rather than guessing the remaining layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-292 解析器只识别出 %2 个映射图中的 %1 个；拒绝不完整的导入，不去猜测其余结构</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2585"/>
         <source>Schema-750 parser recognized %1 of %2 maps; refusing an incomplete import rather than guessing the remaining layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-750 解析器只识别出 %2 个映射图中的 %1 个；拒绝不完整的导入，不去猜测其余结构</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2603"/>
         <source>Schema-597 parser recognized %1 of %2 maps; refusing an incomplete import rather than guessing the remaining layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-597 解析器只识别出 %2 个映射图中的 %1 个；拒绝不完整的导入，不去猜测其余结构</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2632"/>
         <location filename="../src/io/ols/KpImporter.cpp" line="2665"/>
         <location filename="../src/io/ols/KpImporter.cpp" line="2665"/>
         <source>Schema-%1 parser recognized %2 of %3 maps; refusing an incomplete import rather than guessing the remaining layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-%1 解析器只识别出 %3 个映射图中的 %2 个；拒绝不完整的导入，不去猜测其余结构</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2645"/>
         <source>Unsupported KP schema %1: the OLS format accepts schemas 6 through 834</source>
-        <translation type="unfinished"></translation>
+        <translation>不支持的 KP schema %1：OLS 格式支持 schema 6 到 834</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2654"/>
         <source>Schema-%1 KP files predate the ZIP container (gate 242); only schema 242+ archive-backed containers are supported</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-%1 的 KP 文件早于 ZIP 容器（分界为 242）；仅支持 schema 242 及以上、基于压缩包的容器</translation>
     </message>
 </context>
 <context>
@@ -13421,6 +13643,1009 @@ Copy it now? This reads your WinOLS Cache_*.db once (read-only) into a local dat
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="1239"/>
         <source>No scan roots configured.  Open Project Manager → WOLS Catalog → Settings to import paths from ols.cfg first.</source>
         <translation>未配置扫描根目录。请打开项目管理器 → WOLS 目录 → 设置，先从 ols.cfg 导入路径。</translation>
+    </message>
+</context>
+<context>
+    <name>AxisEdit</name>
+    <message>
+        <source>This axis has only one point</source>
+        <translation>这根轴只有一个点</translation>
+    </message>
+    <message>
+        <source>These breakpoints are fixed in the ECU program and are not stored in the ROM</source>
+        <translation>这些轴点写死在 ECU 程序里，ROM 中没有存储</translation>
+    </message>
+    <message>
+        <source>The ROM address of this axis is not known</source>
+        <translation>不知道这根轴在 ROM 中的地址</translation>
+    </message>
+    <message>
+        <source>The axis lies outside the ROM</source>
+        <translation>轴超出了 ROM 范围</translation>
+    </message>
+    <message>
+        <source>The stored breakpoints are not in ascending or descending order — the axis address or data type is probably wrong</source>
+        <translation>ROM 中存的轴点既不是递增也不是递减 — 轴地址或数据类型多半不对</translation>
+    </message>
+    <message>
+        <source>The map lies outside the ROM or is too large</source>
+        <translation>映射图超出 ROM 范围或过大</translation>
+    </message>
+    <message>
+        <source>The number of breakpoints cannot change</source>
+        <translation>轴点的个数不能改变</translation>
+    </message>
+    <message>
+        <source>Breakpoint %1 does not fit the data type of the axis</source>
+        <translation>第 %1 个轴点超出了轴的数据类型范围</translation>
+    </message>
+    <message>
+        <source>Breakpoints must stay in order and may not repeat (they are rounded to what the ROM can store)</source>
+        <translation>轴点必须保持顺序且不能重复（数值会按 ROM 能存储的精度取整）</translation>
+    </message>
+    <message>
+        <source>The map cannot be read</source>
+        <translation>无法读取该映射图</translation>
+    </message>
+</context>
+<context>
+    <name>AxisEditDlg</name>
+    <message>
+        <source>Edit axis — %1</source>
+        <translation>编辑坐标轴 — %1</translation>
+    </message>
+    <message>
+        <source>Axis:</source>
+        <translation>轴：</translation>
+    </message>
+    <message>
+        <source>Even spacing</source>
+        <translation>均匀分布</translation>
+    </message>
+    <message>
+        <source>Spread the points evenly between the first and the last one</source>
+        <translation>在第一个点和最后一个点之间均匀分布</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>重置</translation>
+    </message>
+    <message>
+        <source>Current</source>
+        <translation>当前</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>新值</translation>
+    </message>
+    <message>
+        <source>Map after the change (changed cells are highlighted)</source>
+        <translation>修改后的映射图（有变化的单元格已高亮）</translation>
+    </message>
+    <message>
+        <source>Recalculate the cells so the curve keeps its shape</source>
+        <translation>重新计算单元格，使曲线形状保持不变</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>应用</translation>
+    </message>
+    <message>
+        <source>Breakpoint %1 is not a number</source>
+        <translation>第 %1 个轴点不是数字</translation>
+    </message>
+    <message>
+        <source>Before: %1</source>
+        <translation>修改前：%1</translation>
+    </message>
+    <message>
+        <source>%1 other maps use this axis and are recalculated too: %2</source>
+        <translation>另有 %1 个映射图使用这根轴，会一起重新计算：%2</translation>
+    </message>
+    <message>
+        <source>Careful: %1 other maps use this axis and will shift: %2</source>
+        <translation>注意：另有 %1 个映射图使用这根轴，会跟着偏移：%2</translation>
+    </message>
+    <message>
+        <source>Could not be recalculated and will shift: %1</source>
+        <translation>无法重新计算，会跟着偏移：%1</translation>
+    </message>
+    <message>
+        <source>Type new breakpoints in the right column.</source>
+        <translation>在右侧一列输入新的轴点。</translation>
+    </message>
+    <message>
+        <source>%1 breakpoints and %2 cells will change. Between the points the curve can differ slightly from the original.</source>
+        <translation>将改动 %1 个轴点和 %2 个单元格。轴点之间的曲线可能与原来略有差别。</translation>
+    </message>
+    <message>
+        <source>%1 cells hit the limit of the data type</source>
+        <translation>%1 个单元格达到了数据类型的上下限</translation>
+    </message>
+</context>
+<context>
+    <name>BatchEdit</name>
+    <message>
+        <source>The map lies outside the ROM or is too large</source>
+        <translation>映射图超出 ROM 范围或过大</translation>
+    </message>
+    <message>
+        <source>This project has no original ROM to compare with</source>
+        <translation>这个项目没有可供对比的原始 ROM</translation>
+    </message>
+    <message>
+        <source>This map has no X axis values</source>
+        <translation>这个映射图没有 X 轴数值</translation>
+    </message>
+    <message>
+        <source>This map has no Y axis values</source>
+        <translation>这个映射图没有 Y 轴数值</translation>
+    </message>
+</context>
+<context>
+    <name>BatchEditDlg</name>
+    <message>
+        <source>Edit values — %1</source>
+        <translation>修改数值 — %1</translation>
+    </message>
+    <message>
+        <source>Edit %1 maps</source>
+        <translation>修改 %1 个映射图</translation>
+    </message>
+    <message>
+        <source>Change by percent</source>
+        <translation>按百分比改变</translation>
+    </message>
+    <message>
+        <source>Add value</source>
+        <translation>加上数值</translation>
+    </message>
+    <message>
+        <source>Set to value</source>
+        <translation>设为数值</translation>
+    </message>
+    <message>
+        <source>Formula</source>
+        <translation>公式</translation>
+    </message>
+    <message>
+        <source>Add raw steps</source>
+        <translation>加上原始值步数</translation>
+    </message>
+    <message>
+        <source>Restore original</source>
+        <translation>恢复原始值</translation>
+    </message>
+    <message>
+        <source>x = current value, ori = original value, xaxis / yaxis = breakpoints, col / row = cell number.
+Functions: min, max, clamp, round, floor, ceil, abs, sqrt, if.   Example: if(xaxis &gt; 3000, x * 1.05, x)</source>
+        <translation>x = 当前值，ori = 原始值，xaxis / yaxis = 轴点，col / row = 列号 / 行号。
+函数：min、max、clamp、round、floor、ceil、abs、sqrt、if。   例如：if(xaxis &gt; 3000, x * 1.05, x)</translation>
+    </message>
+    <message>
+        <source>Not below</source>
+        <translation>不低于</translation>
+    </message>
+    <message>
+        <source>Not above</source>
+        <translation>不高于</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>映射图</translation>
+    </message>
+    <message>
+        <source>Changed cells</source>
+        <translation>改动的单元格</translation>
+    </message>
+    <message>
+        <source>Before</source>
+        <translation>修改前</translation>
+    </message>
+    <message>
+        <source>After</source>
+        <translation>修改后</translation>
+    </message>
+    <message>
+        <source>Unit</source>
+        <translation>单位</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>备注</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>应用</translation>
+    </message>
+    <message>
+        <source>The lower limit is above the upper limit</source>
+        <translation>下限高于上限</translation>
+    </message>
+    <message>
+        <source>%1 cells hit the limit of the data type</source>
+        <translation>%1 个单元格达到了数据类型的上下限</translation>
+    </message>
+    <message>
+        <source>%1 cells have no result and stay unchanged</source>
+        <translation>%1 个单元格算不出结果，保持不变</translation>
+    </message>
+    <message>
+        <source>%1 cells in %2 maps will change.</source>
+        <translation>将改动 %2 个映射图中的 %1 个单元格。</translation>
+    </message>
+    <message>
+        <source>%1 maps cannot be edited and are left out.</source>
+        <translation>%1 个映射图无法修改，已跳过。</translation>
+    </message>
+    <message>
+        <source>Careful: these maps use different units.</source>
+        <translation>注意：这些映射图的单位不一样。</translation>
+    </message>
+    <message>
+        <source>%1 cells do not fit their data type and will be written as the nearest possible value. Continue?</source>
+        <translation>%1 个单元格超出其数据类型范围，将写入最接近的可用值。要继续吗？</translation>
+    </message>
+</context>
+<context>
+    <name>ChangeTransfer</name>
+    <message>
+        <source>Different unit in the target (%1 / %2)</source>
+        <translation>目标中的单位不同（%1 / %2）</translation>
+    </message>
+    <message>
+        <source>Not found in the target ROM</source>
+        <translation>在目标 ROM 中找不到</translation>
+    </message>
+    <message>
+        <source>Several identical copies exist; the right one is not certain</source>
+        <translation>存在多份相同的数据，无法确定哪一份才对</translation>
+    </message>
+    <message>
+        <source>Found at a different place than its neighbours</source>
+        <translation>找到的位置与相邻映射图不一致</translation>
+    </message>
+    <message>
+        <source>The factory values differ; the place follows from the neighbouring maps</source>
+        <translation>原厂数值不同；位置是根据相邻映射图推算的</translation>
+    </message>
+    <message>
+        <source>The axis was not found in the target, equal breakpoints are assumed</source>
+        <translation>在目标中找不到这根轴，按轴点相同处理</translation>
+    </message>
+    <message>
+        <source>Another map was matched to the same address</source>
+        <translation>另一个映射图也匹配到了同一地址</translation>
+    </message>
+    <message>
+        <source>The map lies outside the ROM or is too large</source>
+        <translation>映射图超出 ROM 范围或过大</translation>
+    </message>
+    <message>
+        <source>Size or breakpoints differ and cannot be converted</source>
+        <translation>尺寸或轴点不同，无法换算</translation>
+    </message>
+    <message>
+        <source>Breakpoints differ; the change is interpolated onto the target axis</source>
+        <translation>轴点不同；改动会插值到目标的轴上</translation>
+    </message>
+    <message>
+        <source>This map has already been edited in the target</source>
+        <translation>这个映射图在目标中已经改过</translation>
+    </message>
+    <message>
+        <source>%1 cells hit the limit of the data type</source>
+        <translation>%1 个单元格达到了数据类型的上下限</translation>
+    </message>
+    <message>
+        <source>The target already has these values</source>
+        <translation>目标中已经是这些数值</translation>
+    </message>
+</context>
+<context>
+    <name>ChangeTransferDlg</name>
+    <message>
+        <source>Transfer changes from %1</source>
+        <translation>迁移 %1 的改动</translation>
+    </message>
+    <message>
+        <source>Transfer to:</source>
+        <translation>迁移到：</translation>
+    </message>
+    <message>
+        <source>Choose the target…</source>
+        <translation>选择目标…</translation>
+    </message>
+    <message>
+        <source>Open a ROM file…</source>
+        <translation>打开 ROM 文件…</translation>
+    </message>
+    <message>
+        <source>Values:</source>
+        <translation>数值：</translation>
+    </message>
+    <message>
+        <source>Same final values</source>
+        <translation>最终数值相同</translation>
+    </message>
+    <message>
+        <source>Same change in percent</source>
+        <translation>改动百分比相同</translation>
+    </message>
+    <message>
+        <source>Same difference</source>
+        <translation>改动差值相同</translation>
+    </message>
+    <message>
+        <source>Percent and difference start from the factory values of the target</source>
+        <translation>百分比和差值以目标的原厂数值为基准</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>映射图</translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation>原位置</translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation>新位置</translation>
+    </message>
+    <message>
+        <source>Match</source>
+        <translation>匹配</translation>
+    </message>
+    <message>
+        <source>Cells</source>
+        <translation>单元格</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>备注</translation>
+    </message>
+    <message>
+        <source>Transfer</source>
+        <translation>迁移</translation>
+    </message>
+    <message>
+        <source>Open a ROM file</source>
+        <translation>打开 ROM 文件</translation>
+    </message>
+    <message>
+        <source>ROM files (*.bin *.rom *.ori *.hex *.s19 *.srec);;All files (*)</source>
+        <translation>ROM 文件 (*.bin *.rom *.ori *.hex *.s19 *.srec);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>Could not open %1</source>
+        <translation>无法打开 %1</translation>
+    </message>
+    <message>
+        <source>File: %1</source>
+        <translation>文件：%1</translation>
+    </message>
+    <message>
+        <source>%1 in the target after the transfer (changed cells are highlighted)</source>
+        <translation>迁移后目标中的 %1（有变化的单元格已高亮）</translation>
+    </message>
+    <message>
+        <source>Before: %1</source>
+        <translation>修改前：%1</translation>
+    </message>
+    <message>
+        <source>%1 maps were changed in this project.</source>
+        <translation>这个项目中有 %1 个映射图被改过。</translation>
+    </message>
+    <message>
+        <source>%1 of %2 changed maps are selected. Maps that are not certain are left unticked — check their values below before you tick them.</source>
+        <translation>%2 个改过的映射图中已选中 %1 个。没有把握的不会自动勾选 — 请先在下方核对数值再勾选。</translation>
+    </message>
+    <message>
+        <source>Careful: the two ROMs have different sizes.</source>
+        <translation>注意：两个 ROM 的大小不同。</translation>
+    </message>
+    <message>
+        <source>%1 selected maps are not confirmed.</source>
+        <translation>选中的映射图里有 %1 个尚未确认。</translation>
+    </message>
+</context>
+<context>
+    <name>CustomerStore</name>
+    <message>
+        <source>(new vehicle)</source>
+        <translation>（新车辆）</translation>
+    </message>
+    <message>
+        <source>unknown format</source>
+        <translation>未知格式</translation>
+    </message>
+    <message>
+        <source>The customer list could not be read (%1).</source>
+        <translation>无法读取客户列表（%1）。</translation>
+    </message>
+    <message>
+        <source>The file was kept as %1.</source>
+        <translation>原文件已另存为 %1。</translation>
+    </message>
+    <message>
+        <source>Changes cannot be saved until the file is readable.</source>
+        <translation>在该文件恢复可读之前，无法保存改动。</translation>
+    </message>
+    <message>
+        <source>The folder cannot be created</source>
+        <translation>无法创建文件夹</translation>
+    </message>
+    <message>
+        <source>(no name)</source>
+        <translation>（未命名）</translation>
+    </message>
+</context>
+<context>
+    <name>CustomersDlg</name>
+    <message>
+        <source>(new customer)</source>
+        <translation>（新客户）</translation>
+    </message>
+    <message>
+        <source>Customers and vehicles</source>
+        <translation>客户和车辆</translation>
+    </message>
+    <message>
+        <source>Search name, phone, plate, VIN…</source>
+        <translation>搜索姓名、电话、车牌、VIN…</translation>
+    </message>
+    <message>
+        <source>New customer</source>
+        <translation>新建客户</translation>
+    </message>
+    <message>
+        <source>New vehicle</source>
+        <translation>新建车辆</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Create a customer, or take the data from a project.</source>
+        <translation>新建一个客户，或者从项目中提取资料。</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>姓名：</translation>
+    </message>
+    <message>
+        <source>Customer no.:</source>
+        <translation>客户编号：</translation>
+    </message>
+    <message>
+        <source>Phone:</source>
+        <translation>电话：</translation>
+    </message>
+    <message>
+        <source>E-mail:</source>
+        <translation>电子邮箱：</translation>
+    </message>
+    <message>
+        <source>Address:</source>
+        <translation>地址：</translation>
+    </message>
+    <message>
+        <source>Notes:</source>
+        <translation>备注：</translation>
+    </message>
+    <message>
+        <source>Brand:</source>
+        <translation>品牌：</translation>
+    </message>
+    <message>
+        <source>Model:</source>
+        <translation>型号：</translation>
+    </message>
+    <message>
+        <source>Year:</source>
+        <translation>年份：</translation>
+    </message>
+    <message>
+        <source>Licence plate:</source>
+        <translation>车牌：</translation>
+    </message>
+    <message>
+        <source>VIN:</source>
+        <translation>VIN：</translation>
+    </message>
+    <message>
+        <source>Engine:</source>
+        <translation>发动机：</translation>
+    </message>
+    <message>
+        <source>ECU:</source>
+        <translation>ECU：</translation>
+    </message>
+    <message>
+        <source>Mileage:</source>
+        <translation>里程：</translation>
+    </message>
+    <message>
+        <source>Double-click to open</source>
+        <translation>双击打开</translation>
+    </message>
+    <message>
+        <source>Projects:</source>
+        <translation>项目：</translation>
+    </message>
+    <message>
+        <source>Use for the current project</source>
+        <translation>用于当前项目</translation>
+    </message>
+    <message>
+        <source>Writes customer and vehicle into the properties of the open project</source>
+        <translation>把客户和车辆资料写入当前打开项目的属性</translation>
+    </message>
+    <message>
+        <source>Take from the current project</source>
+        <translation>从当前项目提取</translation>
+    </message>
+    <message>
+        <source>Import from saved projects</source>
+        <translation>从已保存的项目导入</translation>
+    </message>
+    <message>
+        <source>Adds the customers named in all projects of the project manager</source>
+        <translation>把项目管理器里所有项目中填写的客户都加进来</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>%1 projects name a customer; %2 new customers were added.</source>
+        <translation>%1 个项目填写了客户；新增了 %2 个客户。</translation>
+    </message>
+    <message>
+        <source>The file no longer exists:
+%1</source>
+        <translation>文件已不存在：
+%1</translation>
+    </message>
+    <message>
+        <source>%1 (missing)</source>
+        <translation>%1（文件缺失）</translation>
+    </message>
+    <message>
+        <source>The customer list could not be saved: %1</source>
+        <translation>无法保存客户列表：%1</translation>
+    </message>
+    <message>
+        <source>Close anyway? The changes are kept only until the program ends.</source>
+        <translation>仍要关闭吗？改动只会保留到程序退出为止。</translation>
+    </message>
+    <message>
+        <source>Delete the vehicle %1?</source>
+        <translation>删除车辆 %1？</translation>
+    </message>
+    <message>
+        <source>Delete the customer %1 and %2 vehicles?</source>
+        <translation>删除客户 %1 及其 %2 辆车？</translation>
+    </message>
+    <message>
+        <source>This cannot be undone. Project files are not touched.</source>
+        <translation>此操作无法撤销。项目文件不受影响。</translation>
+    </message>
+    <message>
+        <source>Select the vehicle in the list first.</source>
+        <translation>请先在列表中选择车辆。</translation>
+    </message>
+    <message>
+        <source>The project already contains other data. Replace it?</source>
+        <translation>项目中已有不同的资料。要替换吗？</translation>
+    </message>
+    <message>
+        <source>Customer and vehicle were entered in the project %1.</source>
+        <translation>客户和车辆资料已写入项目 %1。</translation>
+    </message>
+</context>
+<context>
+    <name>Formula</name>
+    <message>
+        <source>Enter a formula</source>
+        <translation>请输入公式</translation>
+    </message>
+    <message>
+        <source>Percent signs are not supported — write x * 1.05 for +5 %</source>
+        <translation>不支持百分号 — 要加 5 % 请写 x * 1.05</translation>
+    </message>
+    <message>
+        <source>Write only the new value, for example x * 1.05</source>
+        <translation>只写新值即可，例如 x * 1.05</translation>
+    </message>
+    <message>
+        <source>Unexpected &quot;%1&quot; at position %2</source>
+        <translation>第 %2 个字符处出现意外的“%1”</translation>
+    </message>
+    <message>
+        <source>The formula is nested too deeply</source>
+        <translation>公式嵌套层数过多</translation>
+    </message>
+    <message>
+        <source>A closing bracket is missing</source>
+        <translation>缺少右括号</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a number</source>
+        <translation>“%1”不是数字</translation>
+    </message>
+    <message>
+        <source>The formula is incomplete</source>
+        <translation>公式不完整</translation>
+    </message>
+    <message>
+        <source>%1 needs brackets</source>
+        <translation>%1 需要加括号</translation>
+    </message>
+    <message>
+        <source>%1 needs %2 values, separated by commas</source>
+        <translation>%1 需要 %2 个数值，用逗号分隔</translation>
+    </message>
+    <message>
+        <source>Unknown name &quot;%1&quot;</source>
+        <translation>未知名称“%1”</translation>
+    </message>
+</context>
+<context>
+    <name>SafetyCheck</name>
+    <message>
+        <source>There is no original ROM to compare with</source>
+        <translation>没有可供对比的原始 ROM</translation>
+    </message>
+    <message>
+        <source>The size differs from the original ROM (%1 instead of %2 bytes)</source>
+        <translation>大小与原始 ROM 不同（现为 %1 字节，应为 %2 字节）</translation>
+    </message>
+    <message>
+        <source>The breakpoints of the %1 axis are no longer in order</source>
+        <translation>%1 轴的轴点不再按顺序排列</translation>
+    </message>
+    <message>
+        <source>%1 cells are above your limit of %2 (highest: %3)</source>
+        <translation>%1 个单元格高于你设的上限 %2（最高：%3）</translation>
+    </message>
+    <message>
+        <source>%1 cells are below your limit of %2 (lowest: %3)</source>
+        <translation>%1 个单元格低于你设的下限 %2（最低：%3）</translation>
+    </message>
+    <message>
+        <source>%1 cells changed by more than your limit of %2 % (largest: %3 %)</source>
+        <translation>%1 个单元格的改动超过你设的上限 %2 %（最大：%3 %）</translation>
+    </message>
+    <message>
+        <source>%1 cells do not hold a valid number</source>
+        <translation>%1 个单元格里不是有效的数字</translation>
+    </message>
+    <message>
+        <source>%1 changed cells are at the limit of the data type</source>
+        <translation>%1 个改过的单元格达到了数据类型的上下限</translation>
+    </message>
+    <message>
+        <source>%1 changed cells stick out from their neighbours</source>
+        <translation>%1 个改过的单元格与周围相比明显突出</translation>
+    </message>
+    <message>
+        <source>%1 cells changed by more than %2 % (largest: %3 %)</source>
+        <translation>%1 个单元格的改动超过 %2 %（最大：%3 %）</translation>
+    </message>
+    <message>
+        <source>%1 bytes outside the known maps differ from the original, first at 0x%2. Checksums are normally among them.</source>
+        <translation>已知映射图之外有 %1 个字节与原始文件不同，第一个在 0x%2。校验和通常也包含在内。</translation>
+    </message>
+</context>
+<context>
+    <name>SafetyCheckDlg</name>
+    <message>
+        <source>Check before flashing</source>
+        <translation>刷写前检查</translation>
+    </message>
+    <message>
+        <source>Severity</source>
+        <translation>级别</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>映射图</translation>
+    </message>
+    <message>
+        <source>Cell</source>
+        <translation>单元格</translation>
+    </message>
+    <message>
+        <source>Finding</source>
+        <translation>问题</translation>
+    </message>
+    <message>
+        <source>Findings</source>
+        <translation>检查结果</translation>
+    </message>
+    <message>
+        <source>Limits for maps whose name matches; * stands for any text. Empty fields are not checked. They apply to every project.</source>
+        <translation>为名称匹配的映射图设置上下限；* 代表任意文字。留空的项目不检查。对所有项目生效。</translation>
+    </message>
+    <message>
+        <source>Map name</source>
+        <translation>映射图名称</translation>
+    </message>
+    <message>
+        <source>Lowest value</source>
+        <translation>最低值</translation>
+    </message>
+    <message>
+        <source>Highest value</source>
+        <translation>最高值</translation>
+    </message>
+    <message>
+        <source>Largest change in %</source>
+        <translation>最大改动（%）</translation>
+    </message>
+    <message>
+        <source>Add limit</source>
+        <translation>添加限制</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Save and check again</source>
+        <translation>保存并重新检查</translation>
+    </message>
+    <message>
+        <source>My limits</source>
+        <translation>我的上下限</translation>
+    </message>
+    <message>
+        <source>Export anyway</source>
+        <translation>仍然导出</translation>
+    </message>
+    <message>
+        <source>Row %1: &quot;%2&quot; is not a number</source>
+        <translation>第 %1 行：“%2”不是数字</translation>
+    </message>
+    <message>
+        <source>Row %1: the map name is missing</source>
+        <translation>第 %1 行：缺少映射图名称</translation>
+    </message>
+    <message>
+        <source>Row %1: enter at least one limit</source>
+        <translation>第 %1 行：至少要填一个限制</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>错误</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>警告</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>提示</translation>
+    </message>
+    <message>
+        <source>row %1, col %2</source>
+        <translation>第 %1 行，第 %2 列</translation>
+    </message>
+    <message>
+        <source>%1 errors and %2 warnings. Look at them before you flash this ROM.</source>
+        <translation>%1 个错误，%2 个警告。刷写这个 ROM 之前请先看一遍。</translation>
+    </message>
+    <message>
+        <source>Nothing suspicious found. That does not prove the tune is safe — the check only knows typical slips and your own limits.</source>
+        <translation>没有发现可疑之处。但这不代表这套调校就是安全的 — 检查只认得常见的失误和你自己设的上下限。</translation>
+    </message>
+</context>
+<context>
+    <name>TuneReportPdf</name>
+    <message>
+        <source>Customer</source>
+        <translation>客户</translation>
+    </message>
+    <message>
+        <source>Vehicle</source>
+        <translation>车辆</translation>
+    </message>
+    <message>
+        <source>Licence plate</source>
+        <translation>车牌</translation>
+    </message>
+    <message>
+        <source>VIN</source>
+        <translation>VIN</translation>
+    </message>
+    <message>
+        <source>ECU</source>
+        <translation>ECU</translation>
+    </message>
+    <message>
+        <source>Software</source>
+        <translation>软件</translation>
+    </message>
+    <message>
+        <source>Project</source>
+        <translation>项目</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>日期</translation>
+    </message>
+    <message>
+        <source>Tuning report</source>
+        <translation>调校报告</translation>
+    </message>
+    <message>
+        <source>%1 maps with %2 cells were changed.</source>
+        <translation>共改动 %1 个映射图、%2 个单元格。</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>映射图</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>尺寸</translation>
+    </message>
+    <message>
+        <source>Before</source>
+        <translation>修改前</translation>
+    </message>
+    <message>
+        <source>After</source>
+        <translation>修改后</translation>
+    </message>
+    <message>
+        <source>Unit</source>
+        <translation>单位</translation>
+    </message>
+    <message>
+        <source>Average change</source>
+        <translation>平均变化</translation>
+    </message>
+    <message>
+        <source>Changed cells</source>
+        <translation>改动的单元格</translation>
+    </message>
+    <message>
+        <source>New values</source>
+        <translation>新数值</translation>
+    </message>
+    <message>
+        <source>Changed cells are highlighted.</source>
+        <translation>有变化的单元格已高亮。</translation>
+    </message>
+    <message>
+        <source>(columns %1–%2)</source>
+        <translation>（第 %1–%2 列）</translation>
+    </message>
+    <message>
+        <source>The PDF could not be created</source>
+        <translation>无法创建 PDF</translation>
+    </message>
+    <message>
+        <source>Page %1 of %2</source>
+        <translation>第 %1 页，共 %2 页</translation>
+    </message>
+</context>
+<context>
+    <name>datalog::MapOverlayDlg</name>
+    <message>
+        <source>Log on map</source>
+        <translation>日志叠加到映射图</translation>
+    </message>
+    <message>
+        <source>Open another log…</source>
+        <translation>打开另一个日志…</translation>
+    </message>
+    <message>
+        <source>Map:</source>
+        <translation>映射图：</translation>
+    </message>
+    <message>
+        <source>X axis:</source>
+        <translation>X 轴：</translation>
+    </message>
+    <message>
+        <source>Y axis:</source>
+        <translation>Y 轴：</translation>
+    </message>
+    <message>
+        <source>Value:</source>
+        <translation>数值：</translation>
+    </message>
+    <message>
+        <source>Show:</source>
+        <translation>显示：</translation>
+    </message>
+    <message>
+        <source>Number of samples</source>
+        <translation>采样数</translation>
+    </message>
+    <message>
+        <source>Average</source>
+        <translation>平均值</translation>
+    </message>
+    <message>
+        <source>Minimum</source>
+        <translation>最小值</translation>
+    </message>
+    <message>
+        <source>Maximum</source>
+        <translation>最大值</translation>
+    </message>
+    <message>
+        <source>Average minus map value</source>
+        <translation>平均值减映射图值</translation>
+    </message>
+    <message>
+        <source>Average in % of the map value</source>
+        <translation>平均值占映射图值的 %</translation>
+    </message>
+    <message>
+        <source>Full-throttle pulls only</source>
+        <translation>只看全油门拉升段</translation>
+    </message>
+    <message>
+        <source>Converts the logged unit to the unit of the map</source>
+        <translation>把日志中的单位换算成映射图的单位</translation>
+    </message>
+    <message>
+        <source>%1 — %2 samples, %3 pulls</source>
+        <translation>%1 — %2 个采样，%3 段全油门拉升</translation>
+    </message>
+    <message>
+        <source>%1 — worst cylinder</source>
+        <translation>%1 — 最差的一缸</translation>
+    </message>
+    <message>
+        <source>(none — count samples only)</source>
+        <translation>（无 — 只统计采样数）</translation>
+    </message>
+    <message>
+        <source>(choose a channel)</source>
+        <translation>（选择通道）</translation>
+    </message>
+    <message>
+        <source>Choose the logged channel for each axis.</source>
+        <translation>请为每根轴选择对应的日志通道。</translation>
+    </message>
+    <message>
+        <source>Not reached in this log.
+Map value: %1</source>
+        <translation>这份日志没有跑到这里。
+映射图值：%1</translation>
+    </message>
+    <message>
+        <source>%1 samples
+Map value: %2</source>
+        <translation>%1 个采样
+映射图值：%2</translation>
+    </message>
+    <message>
+        <source>Average %1
+Minimum %2 at %3 s
+Maximum %4 at %5 s</source>
+        <translation>平均 %1
+最小 %2，在 %3 秒
+最大 %4，在 %5 秒</translation>
+    </message>
+    <message>
+        <source>%1 samples in %2 of %3 cells.</source>
+        <translation>%1 个采样落在 %3 个单元格中的 %2 个里。</translation>
+    </message>
+    <message>
+        <source>%1 samples lie beyond the first or last breakpoint and count for the edge cells.</source>
+        <translation>%1 个采样超出了第一个或最后一个轴点，已计入边缘单元格。</translation>
+    </message>
+    <message>
+        <source>That is more than half — check the channels and factors.</source>
+        <translation>这已经超过一半 — 请检查通道和系数。</translation>
     </message>
 </context>
 </TS>
