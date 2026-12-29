@@ -84,6 +84,7 @@
 #include "datalog/MapOverlayDlg.h"
 #include "edit/BatchEditDlg.h"
 #include "edit/ChangeTransferDlg.h"
+#include "edit/SafetyCheckDlg.h"
 #include <QAbstractButton>
 #include <QScreen>
 #include <QShowEvent>
@@ -3215,6 +3216,7 @@ void MainWindow::retranslateUi()
 #ifdef RX14_PRO_BUILD
     m_menuProject->addAction(m_actAIFunctions);
 #endif
+    m_menuProject->addAction(tr("Chec&k Before Flashing…"), this, [this]() { runSafetyCheck(); });
     m_menuProject->addAction(m_actVerifyChecksum);
     m_menuProject->addAction(m_actCorrectChecksum);
     m_menuProject->addSeparator();
@@ -7170,6 +7172,9 @@ void MainWindow::actExportROM()
             : proj->currentData;
     }
 
+    if (!confirmSafetyBeforeExport(proj, data))
+        return;
+
     // --- Checksum guard: verify (and optionally correct) before writing -------
     // A ROM with a stale checksum can be rejected by the ECU on flash, so we
     // never write one silently. This may correct `data` in place.
@@ -10096,6 +10101,57 @@ void MainWindow::actOBDUnlock()
     QMessageBox::critical(this, tr("OBD Unlock (MG1)"),
         tr("OBD unlock could not be fully applied:\n\n%1")
             .arg(rep.messages.join(QLatin1Char('\n'))));
+}
+
+bool MainWindow::confirmSafetyBeforeExport(Project *proj, const QByteArray &data)
+{
+    if (!proj || data.isEmpty() || proj->maps.isEmpty()) return true;
+    const auto findings = SafetyCheck::run(proj->originalData, data, proj->maps, proj->byteOrder,
+                                           SafetyCheckDlg::storedRules());
+    if (!SafetyCheckDlg::needsAttention(findings)) return true;
+    SafetyCheckDlg dlg(proj->originalData, data, proj->maps, proj->byteOrder, {}, true, this);
+    return dlg.exec() == QDialog::Accepted;
+}
+
+void MainWindow::runSafetyCheck()
+{
+    Project *p = activeProject();
+    if (!p || p->currentData.isEmpty()) {
+        QMessageBox::information(this, tr("Check before flashing"), tr("Open a project first."));
+        return;
+    }
+    using F = SafetyCheck::Finding;
+    using S = SafetyCheck::Severity;
+    F checksum;
+    ChecksumManager *cm = ChecksumManager::instance();
+    const ChecksumDllInfo dll = cm->autoDetect(p->currentData, p->ecuType);
+    QString err;
+    const ChecksumResult vr = dll.devNum ? cm->verify(p->currentData, dll, err)
+                                         : ChecksumResult::Unsupported;
+    switch (vr) {
+    case ChecksumResult::OK:
+        checksum = F{S::Info, tr("The checksum is valid (%1)").arg(dll.description)};
+        break;
+    case ChecksumResult::Mismatch:
+        checksum = F{S::Error, tr("The checksum is wrong. Correct it before flashing.")};
+        break;
+    case ChecksumResult::Unsupported:
+        checksum = F{S::Warning, tr("The checksum of this ECU cannot be verified on this computer. "
+                                    "Have your flashing tool check it.")};
+        break;
+    case ChecksumResult::Error:
+        checksum = F{S::Warning, tr("The checksum could not be verified: %1").arg(err)};
+        break;
+    }
+    if (p->maps.isEmpty()) {
+        SafetyCheckDlg dlg(p->originalData, p->currentData, {}, p->byteOrder,
+            {checksum, F{S::Warning, tr("The project has no maps, so no values can be checked")}},
+            false, this);
+        dlg.exec();
+        return;
+    }
+    SafetyCheckDlg dlg(p->originalData, p->currentData, p->maps, p->byteOrder, {checksum}, false, this);
+    dlg.exec();
 }
 
 bool MainWindow::confirmChecksumBeforeExport(Project *proj, QByteArray &data)

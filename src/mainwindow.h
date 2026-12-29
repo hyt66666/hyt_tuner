@@ -191,6 +191,9 @@ private slots:
     // on a mismatch, prompts the user to correct them (correcting `data` in
     // place) or export anyway. Returns false only if the user cancels.
     bool confirmChecksumBeforeExport(class Project *proj, QByteArray &data);
+    // Check for typical tuning slips. Returns false if the user stops the export.
+    bool confirmSafetyBeforeExport(class Project *proj, const QByteArray &data);
+    void runSafetyCheck();
 
     // View / Window
     void actGoHome();       // close all projects (save prompt) → welcome page
