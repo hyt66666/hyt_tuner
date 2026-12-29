@@ -382,6 +382,7 @@ set(HEADERS
     src/edit/BatchEditDlg.h
     src/edit/AxisEdit.h
     src/edit/AxisEditDlg.h
+    src/edit/CellColorDelegate.h
     src/edit/ChangeTransfer.h
     src/edit/ChangeTransferDlg.h
     src/edit/SafetyCheck.h

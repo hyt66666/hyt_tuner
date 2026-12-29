@@ -4,6 +4,7 @@
  */
 
 #include "MapOverlayDlg.h"
+#include "edit/CellColorDelegate.h"
 #include "LogReader.h"
 #include "UnitNormalizer.h"
 #include "uiwidgets.h"
@@ -101,6 +102,7 @@ MapOverlayDlg::MapOverlayDlg(const QByteArray &rom, ByteOrder bo, const QVector<
     root->addLayout(showRow);
 
     m_table = new QTableWidget();
+    m_table->setItemDelegate(new CellColorDelegate(m_table));
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     root->addWidget(m_table, 1);
     m_status = new QLabel();
@@ -339,6 +341,7 @@ void MapOverlayDlg::refresh()
             item->setToolTip(tip);
             m_table->setItem(r, c, item);
         }
+    m_table->horizontalHeader()->setMinimumSectionSize(72);     // header text is styled wider than measured
     m_table->resizeColumnsToContents();
 
     QString text = tr("%1 samples in %2 of %3 cells.").arg(res.used).arg(hitCells).arg(rows * cols);

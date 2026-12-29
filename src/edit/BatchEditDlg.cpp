@@ -100,6 +100,7 @@ BatchEditDlg::BatchEditDlg(const QByteArray &rom, const QByteArray &original, By
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->verticalHeader()->setVisible(false);
+    m_table->horizontalHeader()->setMinimumSectionSize(84);     // header text is styled wider than measured
     m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
     root->addWidget(m_table, 1);

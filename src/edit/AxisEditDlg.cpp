@@ -4,6 +4,7 @@
  */
 
 #include "AxisEditDlg.h"
+#include "edit/CellColorDelegate.h"
 #include "uiwidgets.h"
 
 #include <QCheckBox>
@@ -67,6 +68,7 @@ AxisEditDlg::AxisEditDlg(const QByteArray &rom, ByteOrder bo, const QVector<MapI
     auto *right = new QVBoxLayout();
     right->addWidget(new QLabel(tr("Map after the change (changed cells are highlighted)")));
     m_preview = new QTableWidget();
+    m_preview->setItemDelegate(new CellColorDelegate(m_preview));
     m_preview->setEditTriggers(QAbstractItemView::NoEditTriggers);
     right->addWidget(m_preview, 1);
     middle->addLayout(right, 1);
@@ -191,6 +193,7 @@ void AxisEditDlg::refresh()
             }
             m_preview->setItem(r, c, item);
         }
+    m_preview->horizontalHeader()->setMinimumSectionSize(72);     // header text is styled wider than measured
     m_preview->resizeColumnsToContents();
 
     // ── Text ─────────────────────────────────────────────────────────────

@@ -43,6 +43,7 @@ SafetyCheckDlg::SafetyCheckDlg(const QByteArray &original, const QByteArray &tun
     m_findings->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_findings->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_findings->verticalHeader()->setVisible(false);
+    m_findings->horizontalHeader()->setMinimumSectionSize(84);     // header text is styled wider than measured
     m_findings->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     m_findings->horizontalHeader()->setSectionResizeMode(3, QHeaderView::Stretch);
     m_findings->setWordWrap(true);

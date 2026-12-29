@@ -4,6 +4,7 @@
  */
 
 #include "ChangeTransferDlg.h"
+#include "edit/CellColorDelegate.h"
 #include "project.h"
 #include "romparser.h"
 #include "uiwidgets.h"
@@ -63,6 +64,7 @@ ChangeTransferDlg::ChangeTransferDlg(const Project *source, const QVector<Projec
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
     m_table->verticalHeader()->setVisible(false);
+    m_table->horizontalHeader()->setMinimumSectionSize(84);     // header text is styled wider than measured
     m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     m_table->horizontalHeader()->setSectionResizeMode(ColNote, QHeaderView::Stretch);
     split->addWidget(m_table);
@@ -73,6 +75,7 @@ ChangeTransferDlg::ChangeTransferDlg(const Project *source, const QVector<Projec
     m_caption = new QLabel();
     lowerLay->addWidget(m_caption);
     m_preview = new QTableWidget();
+    m_preview->setItemDelegate(new CellColorDelegate(m_preview));
     m_preview->setEditTriggers(QAbstractItemView::NoEditTriggers);
     lowerLay->addWidget(m_preview, 1);
     split->addWidget(lower);
@@ -225,6 +228,7 @@ void ChangeTransferDlg::updatePreview()
             }
             m_preview->setItem(r, c, item);
         }
+    m_preview->horizontalHeader()->setMinimumSectionSize(72);     // header text is styled wider than measured
     m_preview->resizeColumnsToContents();
 }
 
