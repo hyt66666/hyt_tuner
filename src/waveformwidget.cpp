@@ -585,10 +585,9 @@ const MapInfo *WaveformWidget::mapAtX(int x) const
     const int startIdx = m_scrollOffset / m_cellSize;
     const double vpp   = m_valsPerPx;
     const uint32_t romSzHit = (uint32_t)m_data.size();
-    // Prefer A2L-provided maps; when none present, hit-test the auto-detected
-    // overlays so users can click them in the 2D view.
-    const QVector<MapInfo> &src = !m_maps.isEmpty() ? m_maps : m_autoMaps;
-    for (const MapInfo &mi : src) {
+    // Defined maps first, then the auto-detected overlays.
+    for (const QVector<MapInfo> *src : {&m_maps, &m_autoMaps})
+    for (const MapInfo &mi : *src) {
         if (mi.length <= 0) continue;
         if (mi.address + mi.mapDataOffset + (uint32_t)mi.length > romSzHit) continue;
         if (mi.linkConfidence == 40) continue;
@@ -1308,11 +1307,10 @@ void WaveformWidget::renderRomWaveform(QPainter &p)
         }
     }
 
-    // Auto-detected overlays are used ONLY when no real (A2L-derived) maps
-    // are present — as soon as the user imports an A2L we switch exclusively
-    // to the real maps.
+    // Auto-detected overlays: the project hands over only those that no
+    // defined map covers, and none after an A2L import.
     QVector<int> visAutoMaps;
-    const bool useAutoMaps = m_maps.isEmpty() && !m_autoMaps.isEmpty();
+    const bool useAutoMaps = !m_autoMaps.isEmpty();
     if (useAutoMaps) {
         visAutoMaps.reserve(256);
         for (int i = 0; i < m_autoMaps.size(); i++) {
@@ -1377,7 +1375,8 @@ void WaveformWidget::renderRomWaveform(QPainter &p)
     if (!visMaps.isEmpty()) {
         drawMapRegions(p, m_maps, visMaps, plotW, plotH, topY,
                        startIdx, vpp, /*isAuto=*/false);
-    } else if (useAutoMaps && !visAutoMaps.isEmpty()) {
+    }
+    if (!visAutoMaps.isEmpty()) {
         drawMapRegions(p, m_autoMaps, visAutoMaps, plotW, plotH, topY,
                        startIdx, vpp, /*isAuto=*/true);
     }
@@ -1529,12 +1528,9 @@ void WaveformWidget::renderRomWaveform(QPainter &p)
     }
 
     // ── Map name labels + current map bright border ───────────────────────
-    {
-        const QVector<MapInfo> &srcMaps = !visMaps.isEmpty() ? m_maps
-                                        : (useAutoMaps ? m_autoMaps : m_maps);
-        const QVector<int>     &srcVis  = !visMaps.isEmpty() ? visMaps
-                                        : (useAutoMaps ? visAutoMaps : visMaps);
-        const bool autoLabels = visMaps.isEmpty() && useAutoMaps;
+    for (const bool autoLabels : {true, false}) {
+        const QVector<MapInfo> &srcMaps = autoLabels ? m_autoMaps : m_maps;
+        const QVector<int>     &srcVis  = autoLabels ? visAutoMaps : visMaps;
 
         p.setFont(m_smallFont);
         QFontMetrics fm(m_smallFont);
@@ -1661,10 +1657,9 @@ void WaveformWidget::renderOverview(QPainter &p)
 
     // Map ticks
     int tv = totalValues();
-    // Prefer real maps; only show auto-detected ticks as a fallback.
-    const QVector<MapInfo> &tickMaps = !m_maps.isEmpty() ? m_maps : m_autoMaps;
-    const bool tickIsAuto = m_maps.isEmpty() && !m_autoMaps.isEmpty();
-    if (tv > 0 && !tickMaps.isEmpty()) {
+    for (const bool tickIsAuto : {true, false}) {
+        const QVector<MapInfo> &tickMaps = tickIsAuto ? m_autoMaps : m_maps;
+        if (tv <= 0 || tickMaps.isEmpty()) continue;
         const uint32_t romSzOv = (uint32_t)m_data.size();
         for (const MapInfo &mi : tickMaps) {
             if (mi.length <= 0) continue;

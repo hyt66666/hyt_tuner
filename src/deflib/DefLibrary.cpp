@@ -6,13 +6,13 @@
 #include "DefLibrary.h"
 #include "edit/MapGrid.h"
 #include "edit/MapLocator.h"
+#include "io/ols/MapAutoDetect.h"
 
 #include <QCryptographicHash>
 #include <QDataStream>
 #include <QDir>
 #include <QFile>
 #include <QMap>
-#include <QRegularExpression>
 #include <QSaveFile>
 #include <QSet>
 #include <QStandardPaths>
@@ -115,13 +115,6 @@ QString romId(const QByteArray &rom)
     return QString::fromLatin1(QCryptographicHash::hash(rom, QCryptographicHash::Sha1).toHex().left(24));
 }
 
-// Name the scanner gives to a map it knows nothing about.
-bool isScanName(const QString &name)
-{
-    static const QRegularExpression re(QStringLiteral("^KF[RC]_[0-9A-F]{6,8}$"));
-    return re.match(name).hasMatch();
-}
-
 } // namespace
 
 int DefLibrary::MatchResult::certain() const
@@ -146,7 +139,7 @@ bool DefLibrary::isKnown(const MapInfo &m)
 {
     // Stricter than kSafeScore: a mistake must not spread from ROM to ROM.
     const bool uncertain = m.linkConfidence > 0 && m.linkConfidence < 90;
-    return !m.name.trimmed().isEmpty() && !isScanName(m.name) && !uncertain;
+    return !m.name.trimmed().isEmpty() && !ols::MapAutoDetect::isAutoName(m.name) && !uncertain;
 }
 
 // ── Files ────────────────────────────────────────────────────────────────────
@@ -439,7 +432,7 @@ bool isDefined(const MapInfo &m, const QVector<MapInfo> &maps, const CellIndex &
 {
     const auto range = at.equal_range(m.cellDataStart());
     for (auto it = range.first; it != range.second; ++it) {
-        if (isScanName(maps[*it].name)) { if (scanned) *scanned = *it; }
+        if (ols::MapAutoDetect::isAutoName(maps[*it].name)) { if (scanned) *scanned = *it; }
         else if (maps[*it].name == m.name || sameCells(maps[*it], m)) return true;
     }
     return false;

@@ -87,6 +87,7 @@
 #include "deflib/DefLibraryDlg.h"
 #include "deflib/DefMatchDlg.h"
 #include "deflib/DefProject.h"
+#include "purpose/MapPurposeDlg.h"
 #include "datalog/MapOverlayDlg.h"
 #include "edit/BatchEditDlg.h"
 #include "edit/ChangeTransferDlg.h"
@@ -1688,6 +1689,7 @@ void MainWindow::buildLeftPanel()
         QAction *actEditComment   = nullptr;
         QAction *actClearComment  = nullptr;
         QAction *actMapProperties = nullptr;
+        QAction *actPurpose = nullptr;
         QAction *actEditAxis      = nullptr;
         QAction *actShowLog       = nullptr;
         QAction *actDeleteMap     = nullptr;
@@ -1741,6 +1743,8 @@ void MainWindow::buildLeftPanel()
                         actClearComment = menu.addAction(tr("Clear Comment"));
                     actEditAxis = menu.addAction(tr("Edit axis…"));
                     actShowLog  = menu.addAction(tr("Show log on this map…"));
+                    if (MapPurpose::isOpen(menuMap))
+                        actPurpose = menu.addAction(tr("Confirm purpose…"));
                     actMapProperties = menu.addAction(tr("Properties…"));
                 }
                 actDeleteMap = menu.addAction(selectedCount > 1
@@ -2099,6 +2103,11 @@ void MainWindow::buildLeftPanel()
             menuMapProject->modified = true;
             emit menuMapProject->dataChanged();
             refreshProjectTree();
+            return;
+        }
+
+        if (actPurpose && chosen == actPurpose && menuMapProject) {
+            confirmPurpose(menuMapProject, menuMap);
             return;
         }
 
@@ -3883,6 +3892,7 @@ ads::CDockWidget *MainWindow::openProject(Project *project)
     if (!m_projects.contains(project))
         m_projects.append(project);
     deflib::learn(*project);         // .ols files are opened without being saved
+    guessPurposes(project);
 
     updateCentralPage();
 
@@ -4390,15 +4400,75 @@ void MainWindow::runMapAutoDetectOnImport(Project *project)
             adoptByteOrder(projPtr, candidates.first().bigEndian ? ByteOrder::BigEndian
                                                                  : ByteOrder::LittleEndian);
         statusBar()->showMessage(
-            tr("Auto-detected %n map(s) — visible in 2D view until an A2L is imported",
+            tr("Auto-detected %n map(s), also shown in the 2D view",
                "", auto_maps.size()),
             8000);
         // Refresh tree + waveform so the new overlays show immediately.
         emit projPtr->dataChanged();
+        guessPurposes(projPtr);
         refreshProjectTree();
     });
     statusBar()->showMessage(
         tr("Scanning ROM for maps in the background…"), 4000);
+}
+
+void MainWindow::guessPurposes(Project *project)
+{
+    if (project->currentData.isEmpty()) return;
+    QVector<MapInfo> maps = project->autoDetectedMaps;
+    if (!project->maps.isEmpty()) DefLibrary::dropCovered(maps, project->maps);
+    maps += project->maps;
+    if (std::none_of(maps.cbegin(), maps.cend(), MapPurpose::isOpen)) {
+        m_purposeRuns.remove(project);
+        project->purposes.clear();
+        return;
+    }
+    auto *watcher = new QFutureWatcher<MapPurpose::Guesses>(this);
+    m_purposeRuns.insert(project, watcher);
+    connect(watcher, &QFutureWatcherBase::finished, this,
+            [this, watcher, key = project, target = QPointer<Project>(project)] {
+        watcher->deleteLater();
+        if (m_purposeRuns.value(key) != watcher) return;     // a newer run is on its way
+        m_purposeRuns.remove(key);
+        if (!target) return;
+        target->purposes = watcher->result();
+        for (MapEditorView *editor : mapEditorViews())
+            if (editor->targetProject() == target)
+                editor->setPurpose(target->purposes.value(editor->map().cellDataStart()));
+        refreshProjectTree();
+    });
+    const QByteArray rom = project->originalData.isEmpty() ? project->currentData : project->originalData;
+    watcher->setFuture(QtConcurrent::run(
+        [rom, maps, order = project->byteOrder, ecu = project->ecuType] {
+            return MapPurpose::guess(rom, maps, order, ecu);
+        }));
+}
+
+void MainWindow::confirmPurpose(Project *project, const MapInfo &map)
+{
+    QStringList used;
+    for (const MapInfo &m : std::as_const(project->maps)) used << m.name;
+    MapPurposeDlg dlg(project->currentData, map, project->byteOrder,
+                      project->purposes.value(map.cellDataStart()), used, this);
+    const QPointer<Project> alive(project);
+    if (dlg.exec() != QDialog::Accepted || !alive) return;
+    const MapInfo named = dlg.result();
+    const auto same = [&](const MapInfo &m) { return m == map; };
+    const auto it = std::find_if(project->maps.begin(), project->maps.end(), same);
+    if (it != project->maps.end()) *it = named;
+    else project->maps.append(named);
+    project->autoDetectedMaps.removeIf(same);
+    project->purposes.remove(map.cellDataStart());
+    project->modified = true;
+    for (MapEditorView *editor : mapEditorViews()) {
+        if (editor->targetProject() != project || !editor->displaysMap(map)) continue;
+        editor->showMap(project->currentData, named, project->byteOrder, project->originalData);
+        editor->setPurpose({});
+        updateMapEditorKey(project, editor, named);
+    }
+    emit project->dataChanged();
+    refreshProjectTree();
+    guessPurposes(project);                  // its neighbours may be alike
 }
 
 void MainWindow::adoptByteOrder(Project *project, ByteOrder order)
@@ -6386,6 +6456,9 @@ void MainWindow::refreshProjectTreeNow()
             if (mapIdentifier.isEmpty())
                 mapIdentifier = m.name;
             QString displayName = m.name;
+            const MapPurpose::Guess purpose = MapPurpose::isOpen(m)
+                ? p->purposes.value(m.cellDataStart()) : MapPurpose::Guess();
+            if (purpose.isUseful()) displayName += QStringLiteral("  ") + purpose.label();
             if (AppConfig::instance().showLongMapNames
                 && !m.description.isEmpty() && m.description != m.name)
                 displayName += "  " + m.description;
@@ -6424,6 +6497,9 @@ void MainWindow::refreshProjectTreeNow()
                 if (tx)  tip += "\n" + tx->translation;
                 if (!m.description.isEmpty() && m.description != m.name)
                     tip += "\n\n" + m.description;
+                if (!purpose.reasons.isEmpty())
+                    tip += QStringLiteral("\n\n") + (QStringList{purpose.label()} + purpose.reasons)
+                                                       .join(QLatin1Char('\n')).trimmed();
                 if (!m.userNotes.isEmpty()) tip += "\n\n\u270e " + m.userNotes;
                 if (changed) tip += "\n\n\u26a0 " + tr("This map has unsaved edits");
                 mi->setToolTip(0, tip);
@@ -7950,6 +8026,10 @@ void MainWindow::openMapEditor(const QByteArray &romData, const MapInfo &map,
                 project ? project->originalData : QByteArray{});
 
     if (project) {
+        ov->setPurpose(project->purposes.value(map.cellDataStart()));
+        connect(ov, &MapEditorView::purposeRequested, this, [this, ov, target = QPointer<Project>(project)] {
+            if (target) confirmPurpose(target, ov->map());
+        });
         const QString &desc = displayMap.description;
         QString title = desc.isEmpty() || desc == displayMap.name
                           ? displayMap.name
@@ -8690,10 +8770,16 @@ void MainWindow::actAutoDetectMaps()
                                                 .arg(v.last(), 0, 'f', 0), v.last());
     };
 
-    auto *table = new QTableWidget(candidates.size(), 8, &dlg);
+    QVector<MapInfo> found;
+    for (const auto &c : std::as_const(candidates)) found.append(ols::MapAutoDetect::toMapInfo(c, baseAddr));
+    const MapPurpose::Guesses purposes =
+        MapPurpose::guess(romBytes, found, ByteOrder::BigEndian, proj ? proj->ecuType : QString());
+
+    auto *table = new QTableWidget(candidates.size(), 9, &dlg);
     table->setHorizontalHeaderLabels(
         QStringList() << tr("Name") << tr("Address") << tr("W × H")
-                      << tr("Bits") << tr("Score") << tr("X axis") << tr("Y axis") << tr("Reason"));
+                      << tr("Bits") << tr("Score") << tr("X axis") << tr("Y axis") << tr("Purpose (guess)")
+                      << tr("Reason"));
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->setSortingEnabled(false);    // populate first, then enable
@@ -8701,7 +8787,7 @@ void MainWindow::actAutoDetectMaps()
 
     for (int i = 0; i < candidates.size(); ++i) {
         const auto &c = candidates[i];
-        const MapInfo m = ols::MapAutoDetect::toMapInfo(c, baseAddr);
+        const MapInfo &m = found[i];
         auto *nameItem = new QTableWidgetItem(c.name);
         nameItem->setData(Qt::UserRole, i);     // back-ref into vector
         table->setItem(i, 0, nameItem);
@@ -8715,7 +8801,11 @@ void MainWindow::actAutoDetectMaps()
         table->setItem(i, 4, new NumberItem(QString::number(c.score, 'f', 0), c.score));
         table->setItem(i, 5, axisItem(m.xAxis));
         table->setItem(i, 6, axisItem(m.yAxis));
-        table->setItem(i, 7, new QTableWidgetItem(c.reason));
+        const MapPurpose::Guess purpose = purposes.value(m.cellDataStart());
+        auto *purposeItem = new QTableWidgetItem(purpose.label());
+        purposeItem->setToolTip(purpose.reasons.join(QLatin1Char('\n')));
+        table->setItem(i, 7, purposeItem);
+        table->setItem(i, 8, new QTableWidgetItem(c.reason));
     }
     table->setSortingEnabled(true);
     table->sortByColumn(4, Qt::DescendingOrder);   // best score first
@@ -8764,6 +8854,7 @@ void MainWindow::actAutoDetectMaps()
             proj->modified = true;
             emit proj->dataChanged();
             refreshProjectTree();
+            guessPurposes(proj);
         }
         QMessageBox::information(&dlg, tr("Auto-detect Maps"),
             tr("Added %1 new map(s) to the project.").arg(added));
@@ -9053,6 +9144,7 @@ void MainWindow::finalizeClosedProject(Project *p)
     m_forceProjectClose.remove(p);
     qCInfo(catFind) << "finalizeClosedProject:" << p->name;
     cancelMapScan(p);
+    m_purposeRuns.remove(p);
     luaClearLastCreatedMap(p);
     if (m_savepoints && m_savepoints->project() == p)
         m_savepoints->attachTo(nullptr);
@@ -11298,6 +11390,7 @@ void MainWindow::offerDefinitions(QPointer<Project> project, const DefLibrary::M
     const bool first = project->maps.isEmpty();
     const int added = DefLibrary::apply(dlg.chosen(), project->maps);
     if (first) adoptByteOrder(project, result.byteOrder);
+    guessPurposes(project);
     project->modified = true;
     emit project->dataChanged();
     refreshProjectTree();

@@ -1005,6 +1005,20 @@ MapEditorView::MapEditorView(QWidget *parent)
         emit addressCorrected(m_map.name, addr);
     });
 
+    // ── What might this map be for? ───────────────────────────────────────────
+    m_purposeBar = new QFrame(this);
+    auto *purposeRow = new QHBoxLayout(m_purposeBar);
+    purposeRow->setContentsMargins(8, 4, 8, 4);
+    m_purposeLabel = new QLabel();
+    m_purposeLabel->setTextFormat(Qt::PlainText);
+    m_purposeLabel->setWordWrap(true);
+    auto *btnPurpose = new QPushButton(tr("Confirm purpose…"));
+    connect(btnPurpose, &QPushButton::clicked, this, &MapEditorView::purposeRequested);
+    purposeRow->addWidget(m_purposeLabel, 1);
+    purposeRow->addWidget(btnPurpose);
+    m_purposeBar->hide();
+    root->addWidget(m_purposeBar);
+
     // ── Status bar ────────────────────────────────────────────────────────────
     m_statusBar = new QLabel(tr("No map loaded"));
     m_statusBar->setStyleSheet(
@@ -1263,6 +1277,14 @@ void MapEditorView::showMap(const QByteArray &romData, const MapInfo &map,
 bool MapEditorView::displaysMap(const MapInfo &map) const
 {
     return m_map.name == map.name && m_map.address == map.address;
+}
+
+void MapEditorView::setPurpose(const MapPurpose::Guess &guess)
+{
+    m_purposeBar->setVisible(MapPurpose::isOpen(m_map));
+    const QString what = guess.isUseful() ? tr("Guess: %1").arg(guess.label().mid(2))
+                                          : tr("The purpose of this map is unknown.");
+    m_purposeLabel->setText((QStringList{what} + guess.reasons).join(QStringLiteral("  ·  ")));
 }
 
 void MapEditorView::focusEditor()

@@ -5,6 +5,7 @@
  */
 
 #include "projectview.h"
+#include "deflib/DefLibrary.h"
 #include "createmapdlg.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -264,6 +265,14 @@ ProjectView::ProjectView(QWidget *parent)
 
 // ── Public API ────────────────────────────────────────────────────────────────
 
+// Detected maps that no defined map covers yet.
+static QVector<MapInfo> unnamedMaps(const Project &project)
+{
+    QVector<MapInfo> maps = project.autoDetectedMaps;
+    if (!project.maps.isEmpty()) DefLibrary::dropCovered(maps, project.maps);
+    return maps;
+}
+
 void ProjectView::loadProject(Project *project)
 {
     m_project = project;
@@ -302,7 +311,7 @@ void ProjectView::loadProject(Project *project)
     // clearing the auto-scan keeps the widget in sync. The widget itself
     // only draws these when project->maps is empty.
     if (!project->hideAutoDetectedMaps)
-        m_waveWidget->setAutoDetectedMaps(project->autoDetectedMaps);
+        m_waveWidget->setAutoDetectedMaps(unnamedMaps(*project));
     else
         m_waveWidget->setAutoDetectedMaps({});
 
@@ -325,7 +334,7 @@ void ProjectView::loadProject(Project *project)
             m_waveWidget->setMaps(m_project->maps);
             m_waveWidget->setAutoDetectedMaps(m_project->hideAutoDetectedMaps
                                                   ? QVector<MapInfo>{}
-                                                  : m_project->autoDetectedMaps);
+                                                  : unnamedMaps(*m_project));
             updateEmptyState();
         }
     });

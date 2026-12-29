@@ -5625,9 +5625,9 @@ This is a fallback while you haven&apos;t imported an A2L — once an A2L is loa
     </message>
     <message numerus="yes">
         <location filename="../src/mainwindow.cpp" line="4306"/>
-        <source>Auto-detected %n map(s) — visible in 2D view until an A2L is imported</source>
+        <source>Auto-detected %n map(s), also shown in the 2D view</source>
         <translation>
-            <numerusform>自动检测到 %n 个映射图——在导入 A2L 之前在 2D 视图中可见</numerusform>
+            <numerusform>自动检测到 %n 个映射图，2D 视图里也会标出</numerusform>
         </translation>
     </message>
     <message>
@@ -8349,6 +8349,14 @@ Choose No for a customer: with the tables, anyone can copy your tune.</source>
             <numerusform>已从定义库加入 %n 个映射图</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Confirm purpose…</source>
+        <translation>确认用途…</translation>
+    </message>
+    <message>
+        <source>Purpose (guess)</source>
+        <translation>用途（推测）</translation>
+    </message>
 </context>
 <context>
     <name>Map3DSimWidget</name>
@@ -8913,6 +8921,18 @@ Without a selection the whole map is used</source>
     <message>
         <source>Edit axis — %1</source>
         <translation>编辑坐标轴 — %1</translation>
+    </message>
+    <message>
+        <source>Confirm purpose…</source>
+        <translation>确认用途…</translation>
+    </message>
+    <message>
+        <source>Guess: %1</source>
+        <translation>推测：%1</translation>
+    </message>
+    <message>
+        <source>The purpose of this map is unknown.</source>
+        <translation>这个映射图的用途未知。</translation>
     </message>
 </context>
 <context>
@@ -15060,6 +15080,254 @@ Maximum %4 at %5 s</source>
         <translation>
             <numerusform>使用 %n 个映射图</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>MapPurpose</name>
+    <message>
+        <source>Engine speed</source>
+        <translation>发动机转速</translation>
+    </message>
+    <message>
+        <source>Injection quantity</source>
+        <translation>喷油量</translation>
+    </message>
+    <message>
+        <source>Torque</source>
+        <translation>扭矩</translation>
+    </message>
+    <message>
+        <source>Accelerator pedal</source>
+        <translation>油门踏板</translation>
+    </message>
+    <message>
+        <source>Temperature</source>
+        <translation>温度</translation>
+    </message>
+    <message>
+        <source>Atmospheric pressure</source>
+        <translation>大气压力</translation>
+    </message>
+    <message>
+        <source>Boost pressure</source>
+        <translation>增压压力</translation>
+    </message>
+    <message>
+        <source>Air mass</source>
+        <translation>进气量</translation>
+    </message>
+    <message>
+        <source>Rail pressure</source>
+        <translation>轨压</translation>
+    </message>
+    <message>
+        <source>Vehicle speed</source>
+        <translation>车速</translation>
+    </message>
+    <message>
+        <source>Engine load</source>
+        <translation>发动机负荷</translation>
+    </message>
+    <message>
+        <source>Crank angle</source>
+        <translation>曲轴转角</translation>
+    </message>
+    <message>
+        <source>Injection duration</source>
+        <translation>喷油持续时间</translation>
+    </message>
+    <message>
+        <source>Duty cycle</source>
+        <translation>占空比</translation>
+    </message>
+    <message>
+        <source>Ignition angle</source>
+        <translation>点火角</translation>
+    </message>
+    <message>
+        <source>Lambda</source>
+        <translation>过量空气系数 λ</translation>
+    </message>
+    <message>
+        <source>Driver&apos;s wish</source>
+        <translation>驾驶员需求</translation>
+    </message>
+    <message>
+        <source>Boost pressure setpoint</source>
+        <translation>增压压力目标值</translation>
+    </message>
+    <message>
+        <source>Boost pressure limit</source>
+        <translation>增压压力限制</translation>
+    </message>
+    <message>
+        <source>Torque limit</source>
+        <translation>扭矩限制</translation>
+    </message>
+    <message>
+        <source>Torque / injection quantity conversion</source>
+        <translation>扭矩与喷油量换算</translation>
+    </message>
+    <message>
+        <source>Smoke limit by boost pressure</source>
+        <translation>烟度限制（按增压压力）</translation>
+    </message>
+    <message>
+        <source>Smoke limit by air mass</source>
+        <translation>烟度限制（按进气量）</translation>
+    </message>
+    <message>
+        <source>Rail pressure setpoint</source>
+        <translation>轨压目标值</translation>
+    </message>
+    <message>
+        <source>Start of injection</source>
+        <translation>喷油起始角</translation>
+    </message>
+    <message>
+        <source>Air mass setpoint (EGR)</source>
+        <translation>进气量目标值（EGR）</translation>
+    </message>
+    <message>
+        <source>Turbo actuator duty</source>
+        <translation>增压执行器占空比</translation>
+    </message>
+    <message>
+        <source>Lambda setpoint</source>
+        <translation>λ 目标值</translation>
+    </message>
+    <message>
+        <source>Optimum torque from load</source>
+        <translation>由负荷求最佳扭矩</translation>
+    </message>
+    <message>
+        <source>Load from torque</source>
+        <translation>由扭矩求负荷</translation>
+    </message>
+    <message>
+        <source>Load limit</source>
+        <translation>负荷限制</translation>
+    </message>
+    <message>
+        <source>Temperature-dependent value</source>
+        <translation>随温度变化的值</translation>
+    </message>
+    <message>
+        <source>Like %1</source>
+        <translation>与 %1 类似</translation>
+    </message>
+    <message>
+        <source>%1 axis looks like %2: %3 … %4 %5</source>
+        <translation>%1 轴像%2：%3 … %4 %5</translation>
+    </message>
+    <message>
+        <source>Same size and same axes as its neighbour %1</source>
+        <translation>尺寸和坐标轴与相邻的 %1 相同</translation>
+    </message>
+    <message>
+        <source>Values would be %1 … %2 %3</source>
+        <translation>换算后数值为 %1 … %2 %3</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n neighbouring map(s) with the same axes look alike</source>
+        <translation>
+            <numerusform>相邻有 %n 个坐标轴相同的映射图，形状也相似</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Uncertain: the axes could also be %1 × %2</source>
+        <translation>不确定：坐标轴也可能是 %1 × %2</translation>
+    </message>
+    <message>
+        <source>Uncertain: the axis could also be %1</source>
+        <translation>不确定：坐标轴也可能是%1</translation>
+    </message>
+    <message>
+        <source>Uncertain: the factors may differ</source>
+        <translation>不确定：系数可能不同</translation>
+    </message>
+</context>
+<context>
+    <name>MapPurposeDlg</name>
+    <message>
+        <source>What is %1 for?</source>
+        <translation>%1 是做什么用的？</translation>
+    </message>
+    <message>
+        <source>The numbers give no clue. If you know the map, enter its name and scaling.</source>
+        <translation>从数值看不出用途。如果知道这个映射图，请填写名称和换算。</translation>
+    </message>
+    <message>
+        <source>Guessed from the numbers, please check:</source>
+        <translation>根据数值推测，请核对：</translation>
+    </message>
+    <message>
+        <source>likely</source>
+        <translation>较像</translation>
+    </message>
+    <message>
+        <source>possible</source>
+        <translation>可能</translation>
+    </message>
+    <message>
+        <source>less likely</source>
+        <translation>不太像</translation>
+    </message>
+    <message>
+        <source>Something else (enter the name below)</source>
+        <translation>其他（在下面填写名称）</translation>
+    </message>
+    <message>
+        <source>Purpose:</source>
+        <translation>用途：</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>名称：</translation>
+    </message>
+    <message>
+        <source>Quantity</source>
+        <translation>物理量</translation>
+    </message>
+    <message>
+        <source>Unit</source>
+        <translation>单位</translation>
+    </message>
+    <message>
+        <source>Factor</source>
+        <translation>系数</translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation>偏移</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>换算结果</translation>
+    </message>
+    <message>
+        <source>Values</source>
+        <translation>数值</translation>
+    </message>
+    <message>
+        <source>X axis</source>
+        <translation>X 轴</translation>
+    </message>
+    <message>
+        <source>Y axis</source>
+        <translation>Y 轴</translation>
+    </message>
+    <message>
+        <source>Values can be negative</source>
+        <translation>数值可以为负</translation>
+    </message>
+    <message>
+        <source>Confirm</source>
+        <translation>确认</translation>
+    </message>
+    <message>
+        <source>Guessed from the numbers, confirmed by the user</source>
+        <translation>由数值推测，已确认</translation>
     </message>
 </context>
 </TS>

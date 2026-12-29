@@ -19,6 +19,7 @@
 #include <QSpinBox>
 #include <QVector>
 #include "edit/BatchEdit.h"
+#include "purpose/MapPurpose.h"
 #include "romdata.h"
 #include "map3dwidget.h"
 #include "map3dsimwidget.h"
@@ -50,6 +51,9 @@ public:
     void setDisplayParams(int cellSize, ByteOrder byteOrder, bool heightColors);
     void retranslateUi();
     bool displaysMap(const MapInfo &map) const;
+    const MapInfo &map() const { return m_map; }
+    // Offers to name a map that nobody has named yet; hidden for all others.
+    void setPurpose(const MapPurpose::Guess &guess);
     Project *targetProject() const { return m_syncProject; }
     // Called by the ADS workspace host after selecting this editor tab.
     void focusEditor();
@@ -75,6 +79,7 @@ signals:
     void redockRequested();
     void romPatchReady(uint32_t offset, QByteArray bytes);
     void editBatchDone();
+    void purposeRequested();
     void addressCorrected(const QString &mapName, uint32_t newAddress);
     void mapInfoChanged(const MapInfo &updated, ByteOrder byteOrder);
     void mapInfoPreview(const MapInfo &preview);
@@ -217,6 +222,8 @@ private:
     // Low-confidence warning bar
     QFrame  *m_warningBar   = nullptr;
     QLabel  *m_warningLabel = nullptr;
+    QFrame  *m_purposeBar   = nullptr;
+    QLabel  *m_purposeLabel = nullptr;
 
     // Main area
     QStackedWidget *m_stack  = nullptr;

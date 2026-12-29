@@ -4870,10 +4870,10 @@ This is a fallback while you haven&apos;t imported an A2L — once an A2L is loa
     </message>
     <message numerus="yes">
         <location filename="../src/mainwindow.cpp" line="4306"/>
-        <source>Auto-detected %n map(s) — visible in 2D view until an A2L is imported</source>
+        <source>Auto-detected %n map(s), also shown in the 2D view</source>
         <translation>
-            <numerusform>Auto-detected %n map(s) — visible in 2D view until an A2L is imported</numerusform>
-            <numerusform>Auto-detected %n map(s) — visible in 2D view until an A2L is imported</numerusform>
+            <numerusform>Auto-detected %n map(s), also shown in the 2D view</numerusform>
+            <numerusform>Auto-detected %n map(s), also shown in the 2D view</numerusform>
         </translation>
     </message>
     <message>

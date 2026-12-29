@@ -65,6 +65,9 @@ public:
 
     /// Ready to put into a project: axes, byte order and cell type included.
     static MapInfo toMapInfo(const MapCandidate &c, quint32 baseAddress);
+
+    /// Is this a name scan() made up, like "KFR_001A30"?
+    static bool isAutoName(const QString &name);
 };
 
 } // namespace ols

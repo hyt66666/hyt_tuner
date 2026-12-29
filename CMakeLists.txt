@@ -280,6 +280,8 @@ set(SOURCES
     src/datalog/MapOverlayDlg.cpp
     src/crm/CustomerStore.cpp
     src/deflib/DefLibrary.cpp
+    src/purpose/MapPurpose.cpp
+    src/purpose/MapPurposeDlg.cpp
     src/crm/CustomersDlg.cpp
     src/deflib/DefLibraryDlg.cpp
     src/deflib/DefMatchDlg.cpp
@@ -427,6 +429,8 @@ set(HEADERS
     src/crm/CustomerStore.h
     src/crm/CustomersDlg.h
     src/deflib/DefLibrary.h
+    src/purpose/MapPurpose.h
+    src/purpose/MapPurposeDlg.h
     src/deflib/DefLibraryDlg.h
     src/deflib/DefMatchDlg.h
     src/deflib/DefProject.h
@@ -701,6 +705,7 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
     src/io/TuneReportPdf.cpp
     src/crm/CustomerStore.cpp
     src/deflib/DefLibrary.cpp
+    src/purpose/MapPurpose.cpp
     src/datalog/LogTable.cpp
     src/datalog/LogReader.cpp
     src/datalog/CanonicalSignal.cpp
@@ -713,7 +718,7 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
 )
 target_include_directories(rx14_editcore PUBLIC src)
 target_link_libraries(rx14_editcore PUBLIC Qt6::Core Qt6::Gui)
-foreach(core batchedit axisedit changetransfer mapoverlay safetycheck tunereport customers mapdetect deflibrary)
+foreach(core batchedit axisedit changetransfer mapoverlay safetycheck tunereport customers mapdetect deflibrary mappurpose)
     add_executable(test_${core} tests/test_${core}.cpp tests/testutil.h)
     target_link_libraries(test_${core} PRIVATE rx14_editcore)
     add_test(NAME ${core} COMMAND test_${core})

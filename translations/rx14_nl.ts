@@ -4817,10 +4817,10 @@ This is a fallback while you haven&apos;t geïmporteerd an A2L — once an A2L i
     </message>
     <message numerus="yes">
         <location filename="../src/mainwindow.cpp" line="4306"/>
-        <source>Auto-detected %n map(s) — visible in 2D view until an A2L is imported</source>
+        <source>Auto-detected %n map(s), also shown in the 2D view</source>
         <translation>
-            <numerusform>Auto-detected %n map — visible in 2D view until an A2L is geïmporteerd</numerusform>
-            <numerusform>Auto-detected %n map&apos;s — visible in 2D view until an A2L is geïmporteerd</numerusform>
+            <numerusform>%n map automatisch gevonden, ook zichtbaar in de 2D-weergave</numerusform>
+            <numerusform>%n maps automatisch gevonden, ook zichtbaar in de 2D-weergave</numerusform>
         </translation>
     </message>
     <message>

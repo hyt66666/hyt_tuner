@@ -5430,10 +5430,10 @@ Esto es una alternativa mientras no hayas importado un A2L — una vez cargado u
     </message>
     <message numerus="yes">
         <location filename="../src/mainwindow.cpp" line="4306"/>
-        <source>Auto-detected %n map(s) — visible in 2D view until an A2L is imported</source>
+        <source>Auto-detected %n map(s), also shown in the 2D view</source>
         <translation>
-            <numerusform>Autodetectado %n mapa — visible en la vista 2D hasta que se importe un A2L</numerusform>
-            <numerusform>Autodetectados %n mapas — visibles en la vista 2D hasta que se importe un A2L</numerusform>
+            <numerusform>Autodetectado %n mapa, visible también en la vista 2D</numerusform>
+            <numerusform>Autodetectados %n mapas, visibles también en la vista 2D</numerusform>
         </translation>
     </message>
     <message>

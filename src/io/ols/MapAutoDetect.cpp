@@ -8,6 +8,7 @@
 #include "../../project.h"
 
 #include <QSet>
+#include <QRegularExpression>
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -475,6 +476,12 @@ QVector<MapCandidate> MapAutoDetect::scanProject(const Project &project,
                                                   const MapAutoDetectOptions &opts)
 {
     return scan(project.currentData, project.baseAddress, opts);
+}
+
+bool MapAutoDetect::isAutoName(const QString &name)
+{
+    static const QRegularExpression re(QStringLiteral("^KF[RC]_[0-9A-F]{6,8}$"));
+    return re.match(name).hasMatch();
 }
 
 MapInfo MapAutoDetect::toMapInfo(const MapCandidate &c, quint32 baseAddress)

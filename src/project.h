@@ -15,6 +15,7 @@
 #include <QPair>
 #include <QSet>
 #include <QDateTime>
+#include "purpose/MapPurpose.h"
 #include "romdata.h"
 #include "a2lparser.h"
 
@@ -185,6 +186,8 @@ public:
     //
     // Not persisted: regenerated on every raw-ROM load.
     QVector<MapInfo>     autoDetectedMaps;
+    // What the unnamed maps might be for.  Recomputed when needed, not saved.
+    MapPurpose::Guesses  purposes;
     // Per-project override: if true, the waveform skips drawing the
     // auto-detected overlays even when `maps` is empty (user can hide them
     // without forgetting what was scanned).

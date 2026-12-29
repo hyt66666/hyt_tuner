@@ -268,6 +268,9 @@ private:
     void loadA2LIntoProject(Project *project, const QString &a2lPath);
     void runMapAutoDetectOnImport(Project *project);
     void cancelMapScan(Project *project);
+    // Guesses in the background what the unnamed maps are for.
+    void guessPurposes(Project *project);
+    void confirmPurpose(Project *project, const MapInfo &map);
     void adoptByteOrder(Project *project, ByteOrder order);
     // Refresh the "Saved · Ns ago / Modified" status-bar indicator.
     void updateAutoSaveStatus();
@@ -649,6 +652,7 @@ private:
     void transferChanges();
     void showCustomers();
     void showDefinitionLibrary();
+    QHash<Project *, QObject *> m_purposeRuns;      // latest guessPurposes() per project
     // Looks for maps of the definition library in a ROM.  `asked`: the user
     // started it and wants an answer in any case.
     void matchDefinitions(Project *project, bool asked);
