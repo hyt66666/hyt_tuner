@@ -179,9 +179,9 @@ public:
     // Auto-detected map candidates produced by ols::MapAutoDetect::scan()
     // right after a raw ROM (.hex/.bin/.s19/.rom) is loaded. Rendered in the
     // waveform overlay ONLY while `maps` is empty (i.e. before an A2L is
-    // imported for this project). As soon as `maps` becomes non-empty the
-    // A2L-derived maps take over and `autoDetectedMaps` is ignored by the
-    // renderer — they serve purely as a best-effort visual fallback.
+    // imported for this project). Importing an A2L clears them. Next to maps
+    // from other sources the project tree still lists those that no defined
+    // map covers.
     //
     // Not persisted: regenerated on every raw-ROM load.
     QVector<MapInfo>     autoDetectedMaps;

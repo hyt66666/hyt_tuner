@@ -527,7 +527,7 @@ QCheckBox::indicator:checked, QRadioButton::indicator:checked {
 }
 
 /* Check marks inside tables: without this an unticked box is dark on dark. */
-QTableWidget::indicator {
+QTableView::indicator {
     width: 14px;
     height: 14px;
     border: 1px solid ${uiTextDim};
@@ -535,7 +535,7 @@ QTableWidget::indicator {
     background: ${buttonBg};
 }
 
-QTableWidget::indicator:checked {
+QTableView::indicator:checked {
     background: ${uiAccent};
     border-color: ${uiAccentLight};
 }

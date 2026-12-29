@@ -8321,6 +8321,34 @@ Choose No for a customer: with the tables, anyone can copy your tune.</source>
         <source>Y axis</source>
         <translation>Y 轴</translation>
     </message>
+    <message>
+        <source>&amp;Definition Library…</source>
+        <translation>定义库(&amp;D)…</translation>
+    </message>
+    <message>
+        <source>Definition library</source>
+        <translation>定义库</translation>
+    </message>
+    <message>
+        <source>None of the maps in the library were found in this ROM.</source>
+        <translation>在这个 ROM 里没有找到库中的映射图。</translation>
+    </message>
+    <message>
+        <source>Comparing with the definition library…</source>
+        <translation>正在与定义库比对…</translation>
+    </message>
+    <message numerus="yes">
+        <source>The project already has all %n map(s) that the library knows.</source>
+        <translation>
+            <numerusform>库里认出的 %n 个映射图，项目里都已经有了。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n map(s) added from the definition library</source>
+        <translation>
+            <numerusform>已从定义库加入 %n 个映射图</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>Map3DSimWidget</name>
@@ -14769,6 +14797,269 @@ Maximum %4 at %5 s</source>
     <message>
         <source>Restore Defaults</source>
         <translation>恢复默认</translation>
+    </message>
+</context>
+<context>
+    <name>DefLibrary</name>
+    <message>
+        <source>The folder cannot be created</source>
+        <translation>无法创建文件夹</translation>
+    </message>
+    <message>
+        <source>Several identical copies exist; the right one is not certain</source>
+        <translation>ROM 里有多份相同的数据，不确定是哪一份</translation>
+    </message>
+    <message>
+        <source>Found at a different place than its neighbours</source>
+        <translation>位置与相邻映射图的移动不一致</translation>
+    </message>
+    <message>
+        <source>The values differ from the library; please check them</source>
+        <translation>数值与库里不同，请核对</translation>
+    </message>
+    <message>
+        <source>The axis was not found</source>
+        <translation>没找到坐标轴</translation>
+    </message>
+    <message>
+        <source>Another map was matched to the same address</source>
+        <translation>另一个映射图也匹配到了同一地址</translation>
+    </message>
+</context>
+<context>
+    <name>DefLibraryDlg</name>
+    <message>
+        <source>Definition library</source>
+        <translation>定义库</translation>
+    </message>
+    <message>
+        <source>Map definitions collected from your projects. A ROM without a definition file is compared with them, and maps that are found again get their name, unit and scaling. The library stays on this computer and holds only the bytes of the maps, not the ROMs.</source>
+        <translation>这里收集了各个项目里的映射图定义。打开没有定义文件的 ROM 时会与库比对，找到的映射图会带上名称、单位和换算。库只保存在本机，只存映射图本身的字节，不存整个 ROM。</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <source>ECU</source>
+        <translation>ECU</translation>
+    </message>
+    <message>
+        <source>Software</source>
+        <translation>软件号</translation>
+    </message>
+    <message>
+        <source>Maps</source>
+        <translation>映射图</translation>
+    </message>
+    <message>
+        <source>ROM size</source>
+        <translation>ROM 大小</translation>
+    </message>
+    <message>
+        <source>Changed</source>
+        <translation>更新时间</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>文件</translation>
+    </message>
+    <message>
+        <source>Add the maps of every project I open or save</source>
+        <translation>打开或保存项目时，自动把映射图定义加入库</translation>
+    </message>
+    <message>
+        <source>Compare every new ROM with the library</source>
+        <translation>导入新 ROM 时，自动与库比对</translation>
+    </message>
+    <message>
+        <source>Add current project</source>
+        <translation>添加当前项目</translation>
+    </message>
+    <message>
+        <source>Add files…</source>
+        <translation>添加文件…</translation>
+    </message>
+    <message>
+        <source>romHEX14 projects or WinOLS files</source>
+        <translation>romHEX14 项目或 WinOLS 文件</translation>
+    </message>
+    <message>
+        <source>Add all saved projects</source>
+        <translation>添加所有已保存的项目</translation>
+    </message>
+    <message>
+        <source>Reads every project listed in the project manager</source>
+        <translation>读取项目管理器里列出的每个项目</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Compare with current project</source>
+        <translation>与当前项目比对</translation>
+    </message>
+    <message>
+        <source>Looks for known maps in the open project</source>
+        <translation>在打开的项目里查找库中已有的映射图</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>(no name)</source>
+        <translation>（无名称）</translation>
+    </message>
+    <message>
+        <source>%1 ROMs with %2 maps</source>
+        <translation>%1 个 ROM，共 %2 个映射图</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n damaged file(s) skipped</source>
+        <translation>
+            <numerusform>跳过 %n 个损坏的文件</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The library cannot be written: %1</source>
+        <translation>无法写入定义库：%1</translation>
+    </message>
+    <message>
+        <source>This project has no maps from a definition file. Maps that were only detected automatically are not added.</source>
+        <translation>这个项目里没有来自定义文件的映射图。仅靠自动检测得到的映射图不会入库。</translation>
+    </message>
+    <message>
+        <source>The library already has all maps of this project.</source>
+        <translation>这个项目的映射图都已经在库里了。</translation>
+    </message>
+    <message>
+        <source>Add files</source>
+        <translation>添加文件</translation>
+    </message>
+    <message>
+        <source>Projects with definitions (*.rx14proj *.ols);;All files (*)</source>
+        <translation>带定义的项目 (*.rx14proj *.ols);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>There are no saved projects.</source>
+        <translation>没有已保存的项目。</translation>
+    </message>
+    <message>
+        <source>Reading definitions…</source>
+        <translation>正在读取定义…</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>%1 file(s) added, %2 already known, %3 without definitions.</source>
+        <translation>新增 %1 个文件，%2 个已在库中，%3 个没有定义。</translation>
+    </message>
+    <message>
+        <source>Could not be read:</source>
+        <translation>无法读取：</translation>
+    </message>
+    <message numerus="yes">
+        <source>Remove %n ROM(s) from the library? The projects themselves are not touched.</source>
+        <translation>
+            <numerusform>从库中移除 %n 个 ROM？项目文件本身不受影响。</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>DefMatchDlg</name>
+    <message>
+        <source>Map</source>
+        <translation>映射图</translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation>说明</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>地址</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>尺寸</translation>
+    </message>
+    <message>
+        <source>Unit</source>
+        <translation>单位</translation>
+    </message>
+    <message>
+        <source>Certainty</source>
+        <translation>可信度</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>来源</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>备注</translation>
+    </message>
+    <message>
+        <source>Known maps in %1</source>
+        <translation>%1 中的已知映射图</translation>
+    </message>
+    <message numerus="yes">
+        <source>The definition library knows %n map(s) of this ROM.</source>
+        <translation>
+            <numerusform>定义库认出了这个 ROM 里的 %n 个映射图。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 are certain and ticked, %2 need a look.</source>
+        <translation>其中 %1 个位置可靠，已勾选；%2 个需要核对。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more are already in the project.</source>
+        <translation>
+            <numerusform>另有 %n 个已在项目里。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Definitions from: %1</source>
+        <translation>定义来自：%1</translation>
+    </message>
+    <message>
+        <source>Search name or description…</source>
+        <translation>搜索名称或说明…</translation>
+    </message>
+    <message>
+        <source>All maps</source>
+        <translation>全部</translation>
+    </message>
+    <message>
+        <source>Only certain ones</source>
+        <translation>只看可靠的</translation>
+    </message>
+    <message>
+        <source>Only uncertain ones</source>
+        <translation>只看需核对的</translation>
+    </message>
+    <message>
+        <source>Tick all shown</source>
+        <translation>勾选所列</translation>
+    </message>
+    <message>
+        <source>Untick all shown</source>
+        <translation>取消勾选所列</translation>
+    </message>
+    <message>
+        <source>Do not use</source>
+        <translation>不使用</translation>
+    </message>
+    <message numerus="yes">
+        <source>Use %n map(s)</source>
+        <translation>
+            <numerusform>使用 %n 个映射图</numerusform>
+        </translation>
     </message>
 </context>
 </TS>

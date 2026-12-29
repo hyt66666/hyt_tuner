@@ -709,10 +709,9 @@ bool Project::saveToStream(QIODevice *out, QString *err) const
     if (!maps.isEmpty())
         toc.append(writeBlock(out, rx14fmt::BLK_MAPS, encodeMaps(*this)));
 
-    // AMAP — auto-detected map overlay (only when no real A2L maps exist;
-    // once the user imports an A2L the overlay is replaced and we skip
-    // persisting it to keep the file lean).
-    if (maps.isEmpty() && !autoDetectedMaps.isEmpty())
+    // AMAP — auto-detected maps.  Importing an A2L clears them; next to maps
+    // from the definition library they remain as the part nobody named yet.
+    if (!autoDetectedMaps.isEmpty())
         toc.append(writeBlock(out, rx14fmt::BLK_AMAP, encodeAutoMaps(*this)));
 
     // A2L0

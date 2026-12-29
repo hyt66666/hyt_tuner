@@ -29,6 +29,7 @@
 #include <QTimer>
 #include <QTranslator>
 #include <QFutureWatcher>
+#include "deflib/DefLibrary.h"
 #include "io/ols/MapAutoDetect.h"   // ols::MapCandidate
 #include "romcomparedlg.h"
 #include "projectview.h"
@@ -267,6 +268,7 @@ private:
     void loadA2LIntoProject(Project *project, const QString &a2lPath);
     void runMapAutoDetectOnImport(Project *project);
     void cancelMapScan(Project *project);
+    void adoptByteOrder(Project *project, ByteOrder order);
     // Refresh the "Saved · Ns ago / Modified" status-bar indicator.
     void updateAutoSaveStatus();
     void refreshProjectTree();     // thin wrapper — arms debounce timer
@@ -646,6 +648,11 @@ private:
     void actExportXdf();
     void transferChanges();
     void showCustomers();
+    void showDefinitionLibrary();
+    // Looks for maps of the definition library in a ROM.  `asked`: the user
+    // started it and wants an answer in any case.
+    void matchDefinitions(Project *project, bool asked);
+    void offerDefinitions(QPointer<Project> project, const DefLibrary::MatchResult &result, bool asked);
     void overlayLogOnMap(const MapInfo *map = nullptr);
     void runAxisEdit(Project *project, const MapInfo &map);
     void runBulkEdit(Project *project, const QVector<MapInfo> &maps);

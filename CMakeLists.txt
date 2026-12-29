@@ -231,6 +231,7 @@ set(SOURCES
     src/edit/AxisEdit.cpp
     src/edit/AxisEditDlg.cpp
     src/edit/ChangeTransfer.cpp
+    src/edit/MapLocator.cpp
     src/edit/ChangeTransferDlg.cpp
     src/edit/SafetyCheck.cpp
     src/edit/SafetyCheckDlg.cpp
@@ -278,7 +279,11 @@ set(SOURCES
     src/datalog/MapOverlay.cpp
     src/datalog/MapOverlayDlg.cpp
     src/crm/CustomerStore.cpp
+    src/deflib/DefLibrary.cpp
     src/crm/CustomersDlg.cpp
+    src/deflib/DefLibraryDlg.cpp
+    src/deflib/DefMatchDlg.cpp
+    src/deflib/DefProject.cpp
     src/lua/LuaEngine.cpp
     src/lua/LuaConstants.cpp
     src/lua/LuaApi_Global.cpp
@@ -384,6 +389,7 @@ set(HEADERS
     src/edit/AxisEditDlg.h
     src/edit/CellColorDelegate.h
     src/edit/ChangeTransfer.h
+    src/edit/MapLocator.h
     src/edit/ChangeTransferDlg.h
     src/edit/SafetyCheck.h
     src/edit/SafetyCheckDlg.h
@@ -420,6 +426,10 @@ set(HEADERS
     src/datalog/MapOverlayDlg.h
     src/crm/CustomerStore.h
     src/crm/CustomersDlg.h
+    src/deflib/DefLibrary.h
+    src/deflib/DefLibraryDlg.h
+    src/deflib/DefMatchDlg.h
+    src/deflib/DefProject.h
     src/lua/LuaEngine.h
     src/lua/LuaPropertyIds.h
     src/debug/DebugLog.h
@@ -685,10 +695,12 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
     src/edit/BatchEdit.cpp
     src/edit/AxisEdit.cpp
     src/edit/ChangeTransfer.cpp
+    src/edit/MapLocator.cpp
     src/edit/SafetyCheck.cpp
     src/io/TuneReport.cpp
     src/io/TuneReportPdf.cpp
     src/crm/CustomerStore.cpp
+    src/deflib/DefLibrary.cpp
     src/datalog/LogTable.cpp
     src/datalog/LogReader.cpp
     src/datalog/CanonicalSignal.cpp
@@ -701,7 +713,7 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
 )
 target_include_directories(rx14_editcore PUBLIC src)
 target_link_libraries(rx14_editcore PUBLIC Qt6::Core Qt6::Gui)
-foreach(core batchedit axisedit changetransfer mapoverlay safetycheck tunereport customers mapdetect)
+foreach(core batchedit axisedit changetransfer mapoverlay safetycheck tunereport customers mapdetect deflibrary)
     add_executable(test_${core} tests/test_${core}.cpp tests/testutil.h)
     target_link_libraries(test_${core} PRIVATE rx14_editcore)
     add_test(NAME ${core} COMMAND test_${core})

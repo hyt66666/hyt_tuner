@@ -7,6 +7,7 @@
 #include "projectregistry.h"
 #include "project.h"
 #include "crm/CustomersDlg.h"
+#include "deflib/DefProject.h"
 #include <QStandardPaths>
 #include <QDir>
 #include <QFile>
@@ -94,6 +95,7 @@ void ProjectRegistry::registerProject(const QString &path, const Project *proj)
     info.path = path;
     if (CustomerStore::instance().linkProject(info))
         CustomerStore::instance().save();
+    deflib::learn(*proj);
 
     for (auto &e : m_entries) {
         if (e.path == path) {

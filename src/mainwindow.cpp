@@ -84,6 +84,9 @@
 #include "commandpalette.h"
 #include "edit/AxisEditDlg.h"
 #include "crm/CustomersDlg.h"
+#include "deflib/DefLibraryDlg.h"
+#include "deflib/DefMatchDlg.h"
+#include "deflib/DefProject.h"
 #include "datalog/MapOverlayDlg.h"
 #include "edit/BatchEditDlg.h"
 #include "edit/ChangeTransferDlg.h"
@@ -3177,6 +3180,7 @@ void MainWindow::retranslateUi()
     m_menuProject->clear();
     m_menuProject->addAction(m_actProjectMgr);
     m_menuProject->addAction(tr("C&ustomers and Vehicles…"), this, [this]() { showCustomers(); });
+    m_menuProject->addAction(tr("&Definition Library…"), this, [this]() { showDefinitionLibrary(); });
     m_menuProject->addSeparator();
     m_menuProject->addAction(m_actNew);
     m_menuProject->addAction(m_actOpen);
@@ -3878,6 +3882,7 @@ ads::CDockWidget *MainWindow::openProject(Project *project)
 
     if (!m_projects.contains(project))
         m_projects.append(project);
+    deflib::learn(*project);         // .ols files are opened without being saved
 
     updateCentralPage();
 
@@ -4250,6 +4255,7 @@ void MainWindow::loadROMIntoProject(Project *project, const QString &romPath)
     // A2L import populates project->maps — see waveformwidget.cpp's
     // m_autoMaps handling. First run shows an opt-out wizard.
     runMapAutoDetectOnImport(project);
+    if (deflib::matchesAutomatically()) matchDefinitions(project, false);
 
     emit project->dataChanged();
 }
@@ -4359,9 +4365,11 @@ void MainWindow::runMapAutoDetectOnImport(Project *project)
         if (m_scanStatusWidget && m_mapScanWatchers.isEmpty())
             m_scanStatusWidget->hide();
         watcher->deleteLater();
-        // Project gone (closed mid-scan) or A2L already arrived → discard.
-        if (!projPtr || !m_projects.contains(projPtr.data())) return;
-        if (!projPtr->maps.isEmpty()) return;
+        // Project gone (closed mid-scan) → discard.  It need not be open yet:
+        // the scan is often done before the user has filled in the project
+        // properties.  An A2L import cancels the scan, so maps that exist by
+        // now came from the library.
+        if (!projPtr) return;
 
         const QVector<ols::MapCandidate> candidates = watcher->result();
         QVector<MapInfo> auto_maps;
@@ -4378,21 +4386,9 @@ void MainWindow::runMapAutoDetectOnImport(Project *project)
         // from the ECU name or the file size is often wrong.
         const auto sure = std::count_if(candidates.cbegin(), candidates.cend(),
             [](const ols::MapCandidate &c) { return c.sizeInRom && c.height > 1 && c.score > 90; });
-        if (sure >= 20) {
-            const ByteOrder order = candidates.first().bigEndian ? ByteOrder::BigEndian
-                                                                 : ByteOrder::LittleEndian;
-            if (projPtr->byteOrder != order) {
-                projPtr->byteOrder = order;
-                if (activeProject() == projPtr.data()) {
-                    m_byteOrder = order;
-                    m_actLo->blockSignals(true); m_actHi->blockSignals(true);
-                    m_actLo->setChecked(order == ByteOrder::LittleEndian);
-                    m_actHi->setChecked(order == ByteOrder::BigEndian);
-                    m_actLo->blockSignals(false); m_actHi->blockSignals(false);
-                    applyDisplayFormat();
-                }
-            }
-        }
+        if (sure >= 20 && projPtr->maps.isEmpty())
+            adoptByteOrder(projPtr, candidates.first().bigEndian ? ByteOrder::BigEndian
+                                                                 : ByteOrder::LittleEndian);
         statusBar()->showMessage(
             tr("Auto-detected %n map(s) — visible in 2D view until an A2L is imported",
                "", auto_maps.size()),
@@ -4403,6 +4399,19 @@ void MainWindow::runMapAutoDetectOnImport(Project *project)
     });
     statusBar()->showMessage(
         tr("Scanning ROM for maps in the background…"), 4000);
+}
+
+void MainWindow::adoptByteOrder(Project *project, ByteOrder order)
+{
+    if (project->byteOrder == order) return;
+    project->byteOrder = order;
+    if (activeProject() != project) return;
+    m_byteOrder = order;
+    m_actLo->blockSignals(true); m_actHi->blockSignals(true);
+    m_actLo->setChecked(order == ByteOrder::LittleEndian);
+    m_actHi->setChecked(order == ByteOrder::BigEndian);
+    m_actLo->blockSignals(false); m_actHi->blockSignals(false);
+    applyDisplayFormat();
 }
 
 void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
@@ -6449,18 +6458,21 @@ void MainWindow::refreshProjectTreeNow()
         // Rendered as a SEPARATE sibling group so the user can tell real
         // maps from scan-suggested ones. Same addLeaf() wiring so clicks
         // open the overlay and the left-panel counts stay accurate.
-        if (p->maps.isEmpty() && !p->autoDetectedMaps.isEmpty()
-            && !p->hideAutoDetectedMaps) {
+        // Next to real maps only those are listed that nobody defined yet.
+        QVector<MapInfo> detected;
+        if (!p->hideAutoDetectedMaps) detected = p->autoDetectedMaps;
+        if (!p->maps.isEmpty()) DefLibrary::dropCovered(detected, p->maps);
+        if (!detected.isEmpty()) {
             auto *autoGroup = new QTreeWidgetItem(under);
             autoGroup->setText(0, tr("Auto-detected  (%1)")
-                                      .arg(p->autoDetectedMaps.size()));
+                                      .arg(detected.size()));
             autoGroup->setData(0, kTreeFolderRole, true);
             autoGroup->setFont(0, boldFont);
             autoGroup->setForeground(0, QColor("#d29922"));   // amber
             autoGroup->setExpanded(!isLargeProject);
             autoGroup->setIcon(0, autoGroup->isExpanded() ? iconFolderOpen : iconFolderClosed);
             autoGroup->setFlags(autoGroup->flags() & ~Qt::ItemIsSelectable);
-            for (const auto &m : p->autoDetectedMaps) addLeaf(autoGroup, m);
+            for (const auto &m : std::as_const(detected)) addLeaf(autoGroup, m);
         }
 
         if (hasFolderPaths) {
@@ -11232,6 +11244,64 @@ void MainWindow::showCustomers()
         openProject(project);
     });
     dlg.exec();
+}
+
+void MainWindow::showDefinitionLibrary()
+{
+    QPointer<Project> project = activeProject();
+    DefLibraryDlg dlg(DefLibrary::instance(), project, this);
+    dlg.exec();
+    if (dlg.compareRequested() && project) matchDefinitions(project, true);
+}
+
+void MainWindow::matchDefinitions(Project *project, bool asked)
+{
+    if (!project || project->currentData.isEmpty()) return;
+    const QByteArray rom = project->originalData.isEmpty() ? project->currentData : project->originalData;
+    const uint32_t base = project->baseAddress;
+    auto *watcher = new QFutureWatcher<DefLibrary::MatchResult>(this);
+    connect(watcher, &QFutureWatcherBase::finished, this,
+            [this, watcher, asked, target = QPointer<Project>(project)] {
+        watcher->deleteLater();
+        const DefLibrary::MatchResult result = watcher->result();
+        if (asked && result.maps.isEmpty())
+            QMessageBox::information(this, tr("Definition library"),
+                tr("None of the maps in the library were found in this ROM."));
+        else if (!result.maps.isEmpty())
+            offerDefinitions(target, result, asked);
+    });
+    if (asked) statusBar()->showMessage(tr("Comparing with the definition library…"), 4000);
+    DefLibrary &library = DefLibrary::instance();
+    watcher->setFuture(QtConcurrent::run([&library, rom, base] { return library.match(rom, base); }));
+}
+
+void MainWindow::offerDefinitions(QPointer<Project> project, const DefLibrary::MatchResult &found, bool asked)
+{
+    if (!project) return;                                // the import was cancelled
+    // The import may still be asking for the project properties.
+    if (!m_projects.contains(project.data()) || QApplication::activeModalWidget()
+        || QApplication::activePopupWidget() || m_parsingProject == project) {
+        QTimer::singleShot(400, this, [this, project, found, asked] { offerDefinitions(project, found, asked); });
+        return;
+    }
+    if (!asked && !project->maps.isEmpty()) return;      // defined in the meantime
+
+    DefLibrary::MatchResult result = found;
+    result.maps = DefLibrary::news(found.maps, project->maps);
+    if (result.maps.isEmpty()) {
+        QMessageBox::information(this, tr("Definition library"),
+            tr("The project already has all %n map(s) that the library knows.", nullptr, int(found.maps.size())));
+        return;
+    }
+    DefMatchDlg dlg(project->displayName(), result, int(found.maps.size() - result.maps.size()), this);
+    if (dlg.exec() != QDialog::Accepted || !project) return;
+    const bool first = project->maps.isEmpty();
+    const int added = DefLibrary::apply(dlg.chosen(), project->maps);
+    if (first) adoptByteOrder(project, result.byteOrder);
+    project->modified = true;
+    emit project->dataChanged();
+    refreshProjectTree();
+    statusBar()->showMessage(tr("%n map(s) added from the definition library", nullptr, added), 8000);
 }
 
 void MainWindow::transferChanges()
