@@ -641,7 +641,9 @@ private:
     // WinOLS-style numeric value search across the active ROM.
     void actFindValue();
     void actExportXdf();
-    void runBulkEdit(const QVector<MapInfo> &maps);
+    void runBulkEdit(Project *project, const QVector<MapInfo> &maps);
+    // Selected map rows of the project tree that belong to `project`.
+    QVector<MapInfo> selectedTreeMaps(const Project *project) const;
     void runFindSimilar(const MapInfo &reference);
     struct AnnoCtx {
         class AnnotationStore *store = nullptr;

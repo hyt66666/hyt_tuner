@@ -18,6 +18,7 @@
 #include <QStackedWidget>
 #include <QSpinBox>
 #include <QVector>
+#include "edit/BatchEdit.h"
 #include "romdata.h"
 #include "map3dwidget.h"
 #include "map3dsimwidget.h"
@@ -88,6 +89,7 @@ protected:
 private slots:
     void buildTable();
     void applyBatchOp(int mode);   // 0=+%  1=+val  2==val
+    void editSelectionWithFormula();
     void interpolateSelection();   // bilinear fill of the selected rectangle
     void undoEdit();
     void redoEdit();
@@ -137,6 +139,9 @@ private:
     void copySelectionToClipboard();
     void pasteFromClipboard();
     int displayColumns() const;
+    // Selected cells as native (col, row) positions, whatever the display width.
+    QVector<QPoint> selectedNativeCells() const;
+    void commitCells(const QVector<BatchEdit::Cell> &cells);
     bool isVisualCell(int row, int col) const;
     uint32_t visualCellOffset(int row, int col) const;
 
@@ -188,6 +193,7 @@ private:
     QToolButton *m_btnAddVal   = nullptr;
     QToolButton *m_btnSetVal   = nullptr;
     QToolButton *m_btnInterp   = nullptr;
+    QToolButton *m_btnFormula  = nullptr;
     QLabel      *m_opHint      = nullptr;
 
     // Difference-view selector (Values / Δ vs original / % vs original)

@@ -224,6 +224,10 @@ set(SOURCES
     src/savepoints/SavepointManager.cpp
     src/savepoints/SavepointsPanel.cpp
     src/edit/SliderEditDlg.cpp
+    src/edit/MapGrid.cpp
+    src/edit/Formula.cpp
+    src/edit/BatchEdit.cpp
+    src/edit/BatchEditDlg.cpp
     src/annotations/AnnotationStore.cpp
     src/io/MapListExporter.cpp
     src/io/TuneReport.cpp
@@ -361,6 +365,10 @@ set(HEADERS
     src/savepoints/SavepointManager.h
     src/savepoints/SavepointsPanel.h
     src/edit/SliderEditDlg.h
+    src/edit/MapGrid.h
+    src/edit/Formula.h
+    src/edit/BatchEdit.h
+    src/edit/BatchEditDlg.h
     src/annotations/AnnotationStore.h
     src/io/MapListExporter.h
     src/edit/MapFingerprint.h
@@ -645,6 +653,21 @@ add_executable(test_checksum_correct tests/test_checksum_correct.cpp
 )
 target_include_directories(test_checksum_correct PRIVATE src)
 target_link_libraries(test_checksum_correct PRIVATE Qt6::Core)
+
+# ── Map editing cores (no widgets) ────────────────────────────────────────
+add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
+    src/mapvaluecodec.cpp
+    src/edit/MapGrid.cpp
+    src/edit/Formula.cpp
+    src/edit/BatchEdit.cpp
+)
+target_include_directories(rx14_editcore PUBLIC src)
+target_link_libraries(rx14_editcore PUBLIC Qt6::Core Qt6::Gui)
+foreach(core batchedit)
+    add_executable(test_${core} tests/test_${core}.cpp tests/testutil.h)
+    target_link_libraries(test_${core} PRIVATE rx14_editcore)
+    add_test(NAME ${core} COMMAND test_${core})
+endforeach()
 
 add_test(NAME mapdetect_corpus COMMAND test_mapdetect_corpus)
 add_test(NAME checksum_plugins COMMAND test_checksum_plugins)

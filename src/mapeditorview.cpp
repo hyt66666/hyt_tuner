@@ -6,6 +6,7 @@
 
 #include "mapeditorview.h"
 #include "mapvaluecodec.h"
+#include "edit/BatchEditDlg.h"
 #include "project.h"
 #include "appconfig.h"
 #include "appconstants.h"
@@ -738,6 +739,13 @@ MapEditorView::MapEditorView(QWidget *parent)
     opRow->addWidget(m_btnSetVal);
     opRow->addSpacing(6);
     opRow->addWidget(m_btnInterp);
+    m_btnFormula = new QToolButton();
+    m_btnFormula->setText(QStringLiteral("ƒ(x)"));
+    m_btnFormula->setFixedHeight(26);
+    m_btnFormula->setStyleSheet(m_btnInterp->styleSheet());
+    m_btnFormula->setToolTip(tr("Calculate the selected cells with a formula, e.g. x * 1.05 + 2\n"
+                                "Without a selection the whole map is used"));
+    opRow->addWidget(m_btnFormula);
     opRow->addStretch(1);
 
     m_opHint = new QLabel(
@@ -1123,6 +1131,7 @@ MapEditorView::MapEditorView(QWidget *parent)
     connect(m_btnAddVal, &QToolButton::clicked, this, [this]{ applyBatchOp(1); });
     connect(m_btnSetVal, &QToolButton::clicked, this, [this]{ applyBatchOp(2); });
     connect(m_btnInterp, &QToolButton::clicked, this, &MapEditorView::interpolateSelection);
+    connect(m_btnFormula, &QToolButton::clicked, this, &MapEditorView::editSelectionWithFormula);
 
     // Close inline editor if user scrolls (simple and reliable)
     connect(m_table->horizontalScrollBar(), &QScrollBar::valueChanged,
@@ -1312,6 +1321,9 @@ void MapEditorView::retranslateUi()
         m_diffCombo->setToolTip(tr("Show physical values, raw storage values, or differences from the original ROM"));
         m_diffCombo->blockSignals(false);
     }
+    if (m_btnFormula)
+        m_btnFormula->setToolTip(tr("Calculate the selected cells with a formula, e.g. x * 1.05 + 2\n"
+                                    "Without a selection the whole map is used"));
     if (m_btnInterp) {
         m_btnInterp->setText(tr("Interp"));
         m_btnInterp->setToolTip(
@@ -1741,44 +1753,56 @@ void MapEditorView::applyBatchOp(int mode)
         if (mode == 2 && m_deltaInput->text().trimmed().isEmpty()) delta = 0.0;
         else return;
     }
+    const QVector<QPoint> cells = selectedNativeCells();
+    if (cells.isEmpty()) return;
 
-    const bool scaled = m_map.hasScaling
-                        && m_map.scaling.type != CompuMethod::Type::Identical;
-    const CompuMethod &cm = m_map.scaling;
+    BatchEdit::Request request;
+    request.op = mode == 0 ? BatchEdit::Op::Percent
+               : mode == 1 ? BatchEdit::Op::Add : BatchEdit::Op::Set;
+    request.value = delta;
+    const BatchEdit::Result result =
+        BatchEdit::compute(m_data, m_originalData, m_map, m_byteOrder, request, cells);
+    if (!result.changed) return;
 
-    // Snapshot selection before writes
-    struct Sel { int row, col; };
-    QVector<Sel> sel;
-    for (auto *it : m_table->selectedItems())
-        if (isVisualCell(it->row(), it->column())) sel.append({it->row(), it->column()});
-    if (sel.isEmpty()) return;
-
-    EditBatch batch;
-    bool clamped = false;
-    for (const auto &s : sel) {
-        const CodecResult current = MapValueCodec::decode(m_data, visualCellOffset(s.row, s.col), m_map, m_byteOrder);
-        const double phys = current.physicalValue;
-
-        double newPhys;
-        switch (mode) {
-        case 0:  newPhys = phys * (1.0 + delta / 100.0); break;
-        case 1:  newPhys = phys + delta;                  break;
-        default: newPhys = delta;                          break;
-        }
-        const CodecResult encoded = MapValueCodec::physicalToBytes(newPhys, m_map, m_byteOrder);
-        if (!encoded.isUsable()) continue;
-        clamped |= encoded.needsConfirmation();
-        const CellEdit edit = writeCellBytes(s.row, s.col, encoded.rawBytes);
-        if (!edit.newBytes.isEmpty()) batch.append(edit);
-    }
-
-    if (!batch.isEmpty() && clamped && QMessageBox::question(
+    if (result.clamped && QMessageBox::question(
             this, tr("Clamp selected cells"),
             tr("One or more calculated values exceed this cell type's range and will be clamped. Continue?"),
             QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
         return;
     }
+    commitCells(result.cells);
+}
 
+void MapEditorView::editSelectionWithFormula()
+{
+    if (isReadOnlyView()) return;
+    cancelInlineEditor();
+    BatchEditDlg dlg(m_data, m_originalData, m_byteOrder, {m_map}, selectedNativeCells(), this);
+    dlg.setOperation(BatchEdit::Op::Formula);
+    if (dlg.exec() == QDialog::Accepted) commitCells(dlg.results().first().cells);
+}
+
+QVector<QPoint> MapEditorView::selectedNativeCells() const
+{
+    const int nativeCols = qMax(1, m_map.dimensions.x);
+    QVector<QPoint> cells;
+    for (auto *it : m_table->selectedItems()) {
+        if (!isVisualCell(it->row(), it->column())) continue;
+        const int index = it->row() * displayColumns() + it->column();
+        cells.append(QPoint(index % nativeCols, index / nativeCols));
+    }
+    return cells;
+}
+
+void MapEditorView::commitCells(const QVector<BatchEdit::Cell> &cells)
+{
+    EditBatch batch;
+    for (const auto &c : cells) {
+        if (c.newBytes == c.oldBytes) continue;
+        m_data.replace(int(c.offset), int(c.newBytes.size()), c.newBytes);
+        if (!m_syncProject) emit romPatchReady(c.offset, c.newBytes);
+        batch.append({c.offset, c.oldBytes, c.newBytes});
+    }
     commitBatch(batch);
     if (!m_syncProject) rebuildTablePreservingGridState();
     emit editBatchDone();

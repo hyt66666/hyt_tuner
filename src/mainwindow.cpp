@@ -80,6 +80,7 @@
 #include "uiscale.h"
 #include "brandlogo.h"
 #include "commandpalette.h"
+#include "edit/BatchEditDlg.h"
 #include <QAbstractButton>
 #include <QScreen>
 #include <QShowEvent>
@@ -1772,17 +1773,12 @@ void MainWindow::buildLeftPanel()
 
         // Sprint E — bulk edit when 2+ map rows are selected
         QAction *actBulkEdit = nullptr;
-        QVector<MapInfo> bulkSelection;
-        {
-            for (auto *it : m_projectTree->selectedItems()) {
-                auto v = it->data(0, Qt::UserRole + 2);
-                if (v.isValid()) bulkSelection.append(v.value<MapInfo>());
-            }
-            if (bulkSelection.size() >= 2) {
-                menu.addSeparator();
-                actBulkEdit = menu.addAction(
-                    tr("Bulk edit %1 maps…").arg(bulkSelection.size()));
-            }
+        // Maps of one project only: a value edit is a single undo step there.
+        const QVector<MapInfo> bulkSelection = selectedTreeMaps(menuMapProject);
+        if (bulkSelection.size() >= 2) {
+            menu.addSeparator();
+            actBulkEdit = menu.addAction(
+                tr("Bulk edit %1 maps…").arg(bulkSelection.size()));
         }
 
         // Sprint F — Find similar maps when exactly one map row is selected
@@ -1861,7 +1857,7 @@ void MainWindow::buildLeftPanel()
         }
 
         if (actBulkEdit && chosen == actBulkEdit) {
-            runBulkEdit(bulkSelection);
+            runBulkEdit(menuMapProject, bulkSelection);
             return;
         }
         if (actFindSimilar && chosen == actFindSimilar) {
@@ -3244,6 +3240,17 @@ void MainWindow::retranslateUi()
     m_menuEdit->addAction(m_actFlatten);
     m_menuEdit->addSeparator();
     m_menuEdit->addAction(m_actAgain);
+    m_menuEdit->addSeparator();
+    m_menuEdit->addAction(tr("Edit Selected &Maps…"), this, [this]() {
+        Project *p = activeProject();
+        const QVector<MapInfo> maps = selectedTreeMaps(p);
+        if (maps.isEmpty()) {
+            statusBar()->showMessage(
+                tr("Select one or more maps of the active project in the project tree first."), 5000);
+            return;
+        }
+        runBulkEdit(p, maps);
+    });
 
     // ── View menu ─────────────────────────────────────────────────────
     m_menuView->clear();
@@ -11060,109 +11067,31 @@ void MainWindow::runFindSimilar(const MapInfo &reference)
 
 // ── Sprint E: bulk edit dispatcher ──────────────────────────────────────────
 
-void MainWindow::runBulkEdit(const QVector<MapInfo> &maps)
+QVector<MapInfo> MainWindow::selectedTreeMaps(const Project *project) const
 {
-    if (maps.size() < 2) return;
-    ProjectView *pv = activeView();
-    if (!pv) return;
-    WaveformEditor *ed = pv->waveformWidget()
-                             ? pv->waveformWidget()->editor() : nullptr;
-    if (!ed) return;
+    QVector<MapInfo> maps;
+    QSet<QPair<uint32_t, QString>> seen;
+    for (auto *item : m_projectTree->selectedItems()) {
+        const auto v = item->data(0, Qt::UserRole + 2);
+        if (!v.isValid() || item->data(0, Qt::UserRole + 1).value<void *>() != project) continue;
+        const MapInfo map = v.value<MapInfo>();
+        const auto key = qMakePair(map.address, map.name);
+        if (seen.contains(key)) continue;
+        seen.insert(key);
+        maps.append(map);
+    }
+    return maps;
+}
 
-    // Operation picker (subset of EditOp that makes sense for whole-map ranges)
-    QStringList opNames = {
-        tr("Value +1"), tr("Value −1"),
-        tr("Change absolute"), tr("Change relative (delta)"),
-        tr("Change relative (scale ×)"),
-        tr("Round / limit"),
-        tr("Restore original"),
-    };
-    bool ok = false;
-    QString chosen = QInputDialog::getItem(
-        this, tr("Bulk edit %1 maps").arg(maps.size()),
-        tr("Operation:"), opNames, 0, false, &ok);
-    if (!ok) return;
-    int opIdx = opNames.indexOf(chosen);
-    if (opIdx < 0) return;
-
-    EditParams p;
-    EditOp op = EditOp::Original;
-    switch (opIdx) {
-    case 0: op = EditOp::ValuePlus1;  break;
-    case 1: op = EditOp::ValueMinus1; break;
-    case 2: {
-        op = EditOp::Absolute;
-        p.value = QInputDialog::getDouble(
-            this, tr("Bulk edit"), tr("Absolute value:"),
-            0.0, -1e9, 1e9, 3, &ok);
-        if (!ok) return;
-        break;
-    }
-    case 3: {
-        op = EditOp::Relative;
-        p.delta = QInputDialog::getDouble(
-            this, tr("Bulk edit"), tr("Add delta (raw):"),
-            0.0, -1e9, 1e9, 3, &ok);
-        if (!ok) return;
-        p.isScale = false;
-        break;
-    }
-    case 4: {
-        op = EditOp::Relative;
-        p.scaleVal = QInputDialog::getDouble(
-            this, tr("Bulk edit"), tr("Scale factor (1.05 = +5%):"),
-            1.0, -1e3, 1e3, 4, &ok);
-        if (!ok) return;
-        p.isScale = true;
-        break;
-    }
-    case 5: {
-        op = EditOp::RoundLimit;
-        p.multiple = QInputDialog::getInt(
-            this, tr("Bulk edit"), tr("Round to multiple of:"),
-            1, 1, 1000000, 1, &ok);
-        if (!ok) return;
-        p.minVal = QInputDialog::getDouble(
-            this, tr("Bulk edit"), tr("Min:"), 0.0, -1e9, 1e9, 3, &ok);
-        if (!ok) return;
-        p.maxVal = QInputDialog::getDouble(
-            this, tr("Bulk edit"), tr("Max:"), 65535.0, -1e9, 1e9, 3, &ok);
-        if (!ok) return;
-        break;
-    }
-    case 6: op = EditOp::Original; break;
-    }
-
-    qint64 totalCells = 0;
-    for (const auto &m : maps) totalCells += m.length;
-    auto reply = QMessageBox::question(
-        this, tr("Bulk edit"),
-        tr("This will modify %1 byte ranges across %2 maps. Proceed?")
-            .arg(totalCells).arg(maps.size()),
-        QMessageBox::Yes | QMessageBox::No);
-    if (reply != QMessageBox::Yes) return;
-
-    for (const MapInfo &m : maps) {
-        const int start = static_cast<int>(m.address);
-        const int end   = static_cast<int>(m.address + m.length);
-        if (start < 0 || end <= start) continue;
-        switch (op) {
-        case EditOp::ValuePlus1:   ed->increment(start, end, +1); break;
-        case EditOp::ValueMinus1:  ed->increment(start, end, -1); break;
-        case EditOp::Absolute:     ed->setAbsolute(start, end, p.value); break;
-        case EditOp::Relative:
-            if (p.isScale) ed->scale(start, end, p.scaleVal);
-            else           ed->addDelta(start, end, p.delta);
-            break;
-        case EditOp::RoundLimit:
-            ed->roundLimit(start, end, p.multiple, p.minVal, p.maxVal);
-            break;
-        case EditOp::Original:     ed->restoreOriginal(start, end); break;
-        default: break;
-        }
-    }
-    statusBar()->showMessage(
-        tr("Bulk edit applied to %1 maps").arg(maps.size()), 6000);
+void MainWindow::runBulkEdit(Project *project, const QVector<MapInfo> &maps)
+{
+    if (!project || maps.isEmpty()) return;
+    BatchEditDlg dlg(project->currentData, project->originalData, project->byteOrder,
+                     maps, {}, this);
+    if (dlg.exec() != QDialog::Accepted) return;
+    if (project->applyRomPatches(dlg.patches(), tr("Edit %1 maps").arg(maps.size())))
+        statusBar()->showMessage(tr("Edit applied to %1 maps. Ctrl+Z to undo.")
+                                     .arg(maps.size()), 6000);
 }
 
 // ── Sprint L Lua bridge ─────────────────────────────────────────────────────
