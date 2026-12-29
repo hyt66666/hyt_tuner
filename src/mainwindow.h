@@ -641,6 +641,7 @@ private:
     // WinOLS-style numeric value search across the active ROM.
     void actFindValue();
     void actExportXdf();
+    void runAxisEdit(Project *project, const MapInfo &map);
     void runBulkEdit(Project *project, const QVector<MapInfo> &maps);
     // Selected map rows of the project tree that belong to `project`.
     QVector<MapInfo> selectedTreeMaps(const Project *project) const;

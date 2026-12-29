@@ -6,6 +6,7 @@
 
 #include "mapeditorview.h"
 #include "mapvaluecodec.h"
+#include "edit/AxisEditDlg.h"
 #include "edit/BatchEditDlg.h"
 #include "project.h"
 #include "appconfig.h"
@@ -746,6 +747,12 @@ MapEditorView::MapEditorView(QWidget *parent)
     m_btnFormula->setToolTip(tr("Calculate the selected cells with a formula, e.g. x * 1.05 + 2\n"
                                 "Without a selection the whole map is used"));
     opRow->addWidget(m_btnFormula);
+    m_btnAxis = new QToolButton();
+    m_btnAxis->setText(tr("Axis"));
+    m_btnAxis->setFixedHeight(26);
+    m_btnAxis->setStyleSheet(m_btnInterp->styleSheet());
+    m_btnAxis->setToolTip(tr("Move the breakpoints of this map"));
+    opRow->addWidget(m_btnAxis);
     opRow->addStretch(1);
 
     m_opHint = new QLabel(
@@ -1132,6 +1139,7 @@ MapEditorView::MapEditorView(QWidget *parent)
     connect(m_btnSetVal, &QToolButton::clicked, this, [this]{ applyBatchOp(2); });
     connect(m_btnInterp, &QToolButton::clicked, this, &MapEditorView::interpolateSelection);
     connect(m_btnFormula, &QToolButton::clicked, this, &MapEditorView::editSelectionWithFormula);
+    connect(m_btnAxis, &QToolButton::clicked, this, &MapEditorView::editAxis);
 
     // Close inline editor if user scrolls (simple and reliable)
     connect(m_table->horizontalScrollBar(), &QScrollBar::valueChanged,
@@ -1320,6 +1328,10 @@ void MapEditorView::retranslateUi()
         m_diffCombo->setCurrentIndex(di);
         m_diffCombo->setToolTip(tr("Show physical values, raw storage values, or differences from the original ROM"));
         m_diffCombo->blockSignals(false);
+    }
+    if (m_btnAxis) {
+        m_btnAxis->setText(tr("Axis"));
+        m_btnAxis->setToolTip(tr("Move the breakpoints of this map"));
     }
     if (m_btnFormula)
         m_btnFormula->setToolTip(tr("Calculate the selected cells with a formula, e.g. x * 1.05 + 2\n"
@@ -1780,6 +1792,16 @@ void MapEditorView::editSelectionWithFormula()
     BatchEditDlg dlg(m_data, m_originalData, m_byteOrder, {m_map}, selectedNativeCells(), this);
     dlg.setOperation(BatchEdit::Op::Formula);
     if (dlg.exec() == QDialog::Accepted) commitCells(dlg.results().first().cells);
+}
+
+void MapEditorView::editAxis()
+{
+    // An axis can belong to several maps, so this needs the project document.
+    if (isReadOnlyView() || !m_syncProject) return;
+    cancelInlineEditor();
+    AxisEditDlg dlg(m_data, m_byteOrder, m_syncProject->maps, m_map, this);
+    if (dlg.exec() == QDialog::Accepted)
+        m_syncProject->applyRomPatches(dlg.patches(), tr("Edit axis — %1").arg(m_map.name));
 }
 
 QVector<QPoint> MapEditorView::selectedNativeCells() const

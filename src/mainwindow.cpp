@@ -80,6 +80,7 @@
 #include "uiscale.h"
 #include "brandlogo.h"
 #include "commandpalette.h"
+#include "edit/AxisEditDlg.h"
 #include "edit/BatchEditDlg.h"
 #include <QAbstractButton>
 #include <QScreen>
@@ -1652,6 +1653,7 @@ void MainWindow::buildLeftPanel()
         QAction *actEditComment   = nullptr;
         QAction *actClearComment  = nullptr;
         QAction *actMapProperties = nullptr;
+        QAction *actEditAxis      = nullptr;
         QAction *actDeleteMap     = nullptr;
         Project *menuMapProject   = nullptr;
         MapInfo menuMap;
@@ -1701,6 +1703,7 @@ void MainWindow::buildLeftPanel()
                         : tr("Edit Comment…"));
                     if (!menuMap.userNotes.isEmpty())
                         actClearComment = menu.addAction(tr("Clear Comment"));
+                    actEditAxis = menu.addAction(tr("Edit axis…"));
                     actMapProperties = menu.addAction(tr("Properties…"));
                 }
                 actDeleteMap = menu.addAction(selectedCount > 1
@@ -1856,6 +1859,10 @@ void MainWindow::buildLeftPanel()
             return;
         }
 
+        if (actEditAxis && chosen == actEditAxis) {
+            runAxisEdit(menuMapProject, menuMap);
+            return;
+        }
         if (actBulkEdit && chosen == actBulkEdit) {
             runBulkEdit(menuMapProject, bulkSelection);
             return;
@@ -11081,6 +11088,15 @@ QVector<MapInfo> MainWindow::selectedTreeMaps(const Project *project) const
         maps.append(map);
     }
     return maps;
+}
+
+void MainWindow::runAxisEdit(Project *project, const MapInfo &map)
+{
+    if (!project) return;
+    AxisEditDlg dlg(project->currentData, project->byteOrder, project->maps, map, this);
+    if (dlg.exec() == QDialog::Accepted
+        && project->applyRomPatches(dlg.patches(), tr("Edit axis — %1").arg(map.name)))
+        statusBar()->showMessage(tr("Axis changed. Ctrl+Z to undo."), 6000);
 }
 
 void MainWindow::runBulkEdit(Project *project, const QVector<MapInfo> &maps)

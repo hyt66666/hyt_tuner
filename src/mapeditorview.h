@@ -90,6 +90,7 @@ private slots:
     void buildTable();
     void applyBatchOp(int mode);   // 0=+%  1=+val  2==val
     void editSelectionWithFormula();
+    void editAxis();
     void interpolateSelection();   // bilinear fill of the selected rectangle
     void undoEdit();
     void redoEdit();
@@ -194,6 +195,7 @@ private:
     QToolButton *m_btnSetVal   = nullptr;
     QToolButton *m_btnInterp   = nullptr;
     QToolButton *m_btnFormula  = nullptr;
+    QToolButton *m_btnAxis     = nullptr;
     QLabel      *m_opHint      = nullptr;
 
     // Difference-view selector (Values / Δ vs original / % vs original)
