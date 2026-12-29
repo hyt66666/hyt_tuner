@@ -272,6 +272,8 @@ set(SOURCES
     src/datalog/ChannelTreeWidget.cpp
     src/datalog/LogViewerWindow.cpp
     src/datalog/CompareLogsDialog.cpp
+    src/datalog/MapOverlay.cpp
+    src/datalog/MapOverlayDlg.cpp
     src/lua/LuaEngine.cpp
     src/lua/LuaConstants.cpp
     src/lua/LuaApi_Global.cpp
@@ -405,6 +407,8 @@ set(HEADERS
     src/datalog/ChannelTreeWidget.h
     src/datalog/LogViewerWindow.h
     src/datalog/CompareLogsDialog.h
+    src/datalog/MapOverlay.h
+    src/datalog/MapOverlayDlg.h
     src/lua/LuaEngine.h
     src/lua/LuaPropertyIds.h
     src/debug/DebugLog.h
@@ -670,10 +674,18 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
     src/edit/BatchEdit.cpp
     src/edit/AxisEdit.cpp
     src/edit/ChangeTransfer.cpp
+    src/datalog/LogTable.cpp
+    src/datalog/LogReader.cpp
+    src/datalog/CanonicalSignal.cpp
+    src/datalog/EcuFamily.cpp
+    src/datalog/ChannelAlias.cpp
+    src/datalog/UnitNormalizer.cpp
+    src/datalog/PullDetector.cpp
+    src/datalog/MapOverlay.cpp
 )
 target_include_directories(rx14_editcore PUBLIC src)
 target_link_libraries(rx14_editcore PUBLIC Qt6::Core Qt6::Gui)
-foreach(core batchedit axisedit changetransfer)
+foreach(core batchedit axisedit changetransfer mapoverlay)
     add_executable(test_${core} tests/test_${core}.cpp tests/testutil.h)
     target_link_libraries(test_${core} PRIVATE rx14_editcore)
     add_test(NAME ${core} COMMAND test_${core})

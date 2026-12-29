@@ -81,6 +81,7 @@
 #include "brandlogo.h"
 #include "commandpalette.h"
 #include "edit/AxisEditDlg.h"
+#include "datalog/MapOverlayDlg.h"
 #include "edit/BatchEditDlg.h"
 #include "edit/ChangeTransferDlg.h"
 #include <QAbstractButton>
@@ -1655,6 +1656,7 @@ void MainWindow::buildLeftPanel()
         QAction *actClearComment  = nullptr;
         QAction *actMapProperties = nullptr;
         QAction *actEditAxis      = nullptr;
+        QAction *actShowLog       = nullptr;
         QAction *actDeleteMap     = nullptr;
         Project *menuMapProject   = nullptr;
         MapInfo menuMap;
@@ -1705,6 +1707,7 @@ void MainWindow::buildLeftPanel()
                     if (!menuMap.userNotes.isEmpty())
                         actClearComment = menu.addAction(tr("Clear Comment"));
                     actEditAxis = menu.addAction(tr("Edit axis…"));
+                    actShowLog  = menu.addAction(tr("Show log on this map…"));
                     actMapProperties = menu.addAction(tr("Properties…"));
                 }
                 actDeleteMap = menu.addAction(selectedCount > 1
@@ -1860,6 +1863,11 @@ void MainWindow::buildLeftPanel()
             return;
         }
 
+        if (actShowLog && chosen == actShowLog) {
+            openProject(menuMapProject);
+            overlayLogOnMap(&menuMap);
+            return;
+        }
         if (actEditAxis && chosen == actEditAxis) {
             runAxisEdit(menuMapProject, menuMap);
             return;
@@ -11309,6 +11317,44 @@ void MainWindow::openDatalog()
     w->show();
 }
 
+void MainWindow::overlayLogOnMap(const MapInfo *map)
+{
+    Project *p = activeProject();
+    const QVector<MapInfo> maps = p
+        ? datalog::MapOverlayDlg::usableMaps(p->currentData, p->byteOrder, p->maps)
+        : QVector<MapInfo>();
+    if (maps.isEmpty()) {
+        QMessageBox::information(this, tr("Log on map"),
+            tr("Open a project with maps whose axis breakpoints are known first. "
+               "Automatically detected maps have none until you enter them in the map properties."));
+        return;
+    }
+    if (map && !maps.contains(*map)) {
+        statusBar()->showMessage(tr("The breakpoints of %1 are not known.").arg(map->name), 6000);
+        map = nullptr;
+    }
+
+    auto *dlg = new datalog::MapOverlayDlg(p->currentData, p->byteOrder, maps, map, this);
+    dlg->setAttribute(Qt::WA_DeleteOnClose);
+    auto browse = [this, dlg]() {
+        const QString path = QFileDialog::getOpenFileName(
+            dlg, tr("Open datalog"), datalogRecent().value(0),
+            tr("Datalog CSV — VehiCAL / Autotuner / VCDS (*.csv);;All files (*)"));
+        if (path.isEmpty()) return false;
+        QString err;
+        if (!dlg->openLog(path, &err)) {
+            QMessageBox::warning(dlg, tr("Open datalog"),
+                                 tr("Failed to open %1:\n%2").arg(path, err));
+            return false;
+        }
+        datalogPushRecent(path);
+        return true;
+    };
+    if (!browse()) { delete dlg; return; }
+    connect(dlg, &datalog::MapOverlayDlg::browseRequested, dlg, browse);
+    dlg->show();
+}
+
 void MainWindow::compareDatalogs()
 {
     auto *dlg = new datalog::CompareLogsDialog(this);
@@ -11327,6 +11373,12 @@ void MainWindow::rebuildDatalogMenu()
 
     auto *cmpAct = m_menuDatalog->addAction(tr("&Compare Logs…"));
     connect(cmpAct, &QAction::triggered, this, &MainWindow::compareDatalogs);
+
+    auto *overlayAct = m_menuDatalog->addAction(tr("Show Log on &Map…"));
+    connect(overlayAct, &QAction::triggered, this, [this]() {
+        const QVector<MapInfo> selected = selectedTreeMaps(activeProject());
+        overlayLogOnMap(selected.isEmpty() ? nullptr : &selected.first());
+    });
 
     // Sprint L — run an external Lua script through the embedded engine.
     m_menuDatalog->addSeparator();

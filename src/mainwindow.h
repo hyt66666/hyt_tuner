@@ -642,6 +642,7 @@ private:
     void actFindValue();
     void actExportXdf();
     void transferChanges();
+    void overlayLogOnMap(const MapInfo *map = nullptr);
     void runAxisEdit(Project *project, const MapInfo &map);
     void runBulkEdit(Project *project, const QVector<MapInfo> &maps);
     // Selected map rows of the project tree that belong to `project`.
