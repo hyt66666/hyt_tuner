@@ -277,6 +277,8 @@ set(SOURCES
     src/datalog/CompareLogsDialog.cpp
     src/datalog/MapOverlay.cpp
     src/datalog/MapOverlayDlg.cpp
+    src/crm/CustomerStore.cpp
+    src/crm/CustomersDlg.cpp
     src/lua/LuaEngine.cpp
     src/lua/LuaConstants.cpp
     src/lua/LuaApi_Global.cpp
@@ -415,6 +417,8 @@ set(HEADERS
     src/datalog/CompareLogsDialog.h
     src/datalog/MapOverlay.h
     src/datalog/MapOverlayDlg.h
+    src/crm/CustomerStore.h
+    src/crm/CustomersDlg.h
     src/lua/LuaEngine.h
     src/lua/LuaPropertyIds.h
     src/debug/DebugLog.h
@@ -683,6 +687,7 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
     src/edit/SafetyCheck.cpp
     src/io/TuneReport.cpp
     src/io/TuneReportPdf.cpp
+    src/crm/CustomerStore.cpp
     src/datalog/LogTable.cpp
     src/datalog/LogReader.cpp
     src/datalog/CanonicalSignal.cpp
@@ -694,7 +699,7 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
 )
 target_include_directories(rx14_editcore PUBLIC src)
 target_link_libraries(rx14_editcore PUBLIC Qt6::Core Qt6::Gui)
-foreach(core batchedit axisedit changetransfer mapoverlay safetycheck tunereport)
+foreach(core batchedit axisedit changetransfer mapoverlay safetycheck tunereport customers)
     add_executable(test_${core} tests/test_${core}.cpp tests/testutil.h)
     target_link_libraries(test_${core} PRIVATE rx14_editcore)
     add_test(NAME ${core} COMMAND test_${core})

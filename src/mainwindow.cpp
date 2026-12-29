@@ -82,6 +82,7 @@
 #include "brandlogo.h"
 #include "commandpalette.h"
 #include "edit/AxisEditDlg.h"
+#include "crm/CustomersDlg.h"
 #include "datalog/MapOverlayDlg.h"
 #include "edit/BatchEditDlg.h"
 #include "edit/ChangeTransferDlg.h"
@@ -3149,6 +3150,7 @@ void MainWindow::retranslateUi()
     // ── Project menu ──────────────────────────────────────────────────
     m_menuProject->clear();
     m_menuProject->addAction(m_actProjectMgr);
+    m_menuProject->addAction(tr("C&ustomers and Vehicles…"), this, [this]() { showCustomers(); });
     m_menuProject->addSeparator();
     m_menuProject->addAction(m_actNew);
     m_menuProject->addAction(m_actOpen);
@@ -11184,6 +11186,22 @@ QVector<MapInfo> MainWindow::selectedTreeMaps(const Project *project) const
         maps.append(map);
     }
     return maps;
+}
+
+void MainWindow::showCustomers()
+{
+    CustomersDlg dlg(CustomerStore::instance(), activeProject(), this);
+    connect(&dlg, &CustomersDlg::openProjectRequested, this, [this](const QString &path) {
+        for (Project *p : std::as_const(m_projects))
+            if (p->filePath == path) { openProject(p); return; }
+        auto *project = Project::open(path, this);
+        if (!project) {
+            QMessageBox::critical(this, tr("Error"), tr("Failed to open project:\n") + path);
+            return;
+        }
+        openProject(project);
+    });
+    dlg.exec();
 }
 
 void MainWindow::transferChanges()

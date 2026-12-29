@@ -645,6 +645,7 @@ private:
     void actFindValue();
     void actExportXdf();
     void transferChanges();
+    void showCustomers();
     void overlayLogOnMap(const MapInfo *map = nullptr);
     void runAxisEdit(Project *project, const MapInfo &map);
     void runBulkEdit(Project *project, const QVector<MapInfo> &maps);

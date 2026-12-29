@@ -6,6 +6,7 @@
 
 #include "projectregistry.h"
 #include "project.h"
+#include "crm/CustomersDlg.h"
 #include <QStandardPaths>
 #include <QDir>
 #include <QFile>
@@ -88,6 +89,12 @@ void ProjectRegistry::save() const
 
 void ProjectRegistry::registerProject(const QString &path, const Project *proj)
 {
+    // A saved project shows up under its vehicle in the customer list.
+    CustomerStore::ProjectInfo info = CustomersDlg::infoOf(*proj);
+    info.path = path;
+    if (CustomerStore::instance().linkProject(info))
+        CustomerStore::instance().save();
+
     for (auto &e : m_entries) {
         if (e.path == path) {
             e.name       = proj->displayName();
