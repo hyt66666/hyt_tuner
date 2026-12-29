@@ -8301,6 +8301,26 @@ Choose No for a customer: with the tables, anyone can copy your tune.</source>
         <source>Show Log on &amp;Map…</source>
         <translation>在映射图上显示日志(&amp;M)…</translation>
     </message>
+    <message>
+        <source>Found %1 candidate map(s), byte order: %2. Select rows and click “Add selected” to create them in the active project.</source>
+        <translation>找到 %1 个候选映射图，字节序：%2。选中若干行后点击“将所选添加到项目”，即可加入当前项目。</translation>
+    </message>
+    <message>
+        <source>This ROM does not state the size of its maps, so sizes and axes are guesses. Check every map before you use it.</source>
+        <translation>这个 ROM 里没有写明映射图的尺寸，尺寸和轴都是推测的。使用前请逐个核对。</translation>
+    </message>
+    <message>
+        <source>Axis values are raw numbers; names and units are not in the ROM. Maps that share their axes with others cannot be found.</source>
+        <translation>轴显示的是原始数值，ROM 里没有名称和单位。与其他映射图共用坐标轴的映射图无法找到。</translation>
+    </message>
+    <message>
+        <source>X axis</source>
+        <translation>X 轴</translation>
+    </message>
+    <message>
+        <source>Y axis</source>
+        <translation>Y 轴</translation>
+    </message>
 </context>
 <context>
     <name>Map3DSimWidget</name>
@@ -13209,6 +13229,34 @@ A 系列：%1 · B 系列：%2</translation>
         <location filename="../src/io/ols/MapAutoDetect.cpp" line="429"/>
         <source>1D %1 %2pt @ 0x%3, %4B %5 cells</source>
         <translation>1D %1 %2点 @ 0x%3, %4B %5单元格</translation>
+    </message>
+    <message>
+        <source>%1×%2 map</source>
+        <translation>%1×%2 映射图</translation>
+    </message>
+    <message>
+        <source>%1-point curve</source>
+        <translation>%1 点曲线</translation>
+    </message>
+    <message>
+        <source>%1-bit cells</source>
+        <translation>%1 位数据</translation>
+    </message>
+    <message>
+        <source>%1, %2, size guessed</source>
+        <translation>%1，%2，尺寸为推测</translation>
+    </message>
+    <message>
+        <source>%1, %2, size stated in the ROM, all cells equal</source>
+        <translation>%1，%2，尺寸取自 ROM，所有格子数值相同</translation>
+    </message>
+    <message>
+        <source>%1, %2, size stated in the ROM</source>
+        <translation>%1，%2，尺寸取自 ROM</translation>
+    </message>
+    <message>
+        <source>Auto-detected: %1</source>
+        <translation>自动检测：%1</translation>
     </message>
 </context>
 <context>

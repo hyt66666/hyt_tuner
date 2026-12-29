@@ -13000,6 +13000,10 @@ A family: %1 · B family: %2</translation>
         <source>1D %1 %2pt @ 0x%3, %4B %5 cells</source>
         <translation>1D %1 %2pt @ 0x%3, %4B %5 cells</translation>
     </message>
+    <message>
+        <source>Auto-detected: %1</source>
+        <translation>Auto-detected: %1</translation>
+    </message>
 </context>
 <context>
     <name>ols::OlsHeader</name>

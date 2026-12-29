@@ -50,6 +50,7 @@
 #include "io/ols/OlsProjectBuilder.h"
 #include "io/ols/OlsExporter.h"
 #include "io/ols/MapAutoDetect.h"
+#include "edit/MapGrid.h"
 #include "io/ols/EcuAutoDetect.h"
 #include "io/ols/KpImporter.h"
 #include <QDesktopServices>
@@ -155,6 +156,8 @@
 #include <numeric>
 
 static const int kTreeFolderRole = Qt::UserRole + 5;
+// Large ECUs really hold thousands of maps; this only stops a runaway list.
+static const int kMaxDetectedMaps = 5000;
 
 // ADS persists a layout by dock object name. QObject addresses are only valid
 // for one process, so derive names from project/map identities that survive a
@@ -4344,7 +4347,7 @@ void MainWindow::runMapAutoDetectOnImport(Project *project)
     QFuture<QVector<ols::MapCandidate>> fut = QtConcurrent::run(
         [rom, base]() {
             ols::MapAutoDetectOptions opts;
-            opts.topN = 500;   // strict mode: don't flood the overlay list (#25)
+            opts.topN = kMaxDetectedMaps;
             return ols::MapAutoDetect::scan(rom, base, opts);
         });
     watcher->setFuture(fut);
@@ -4365,27 +4368,31 @@ void MainWindow::runMapAutoDetectOnImport(Project *project)
         auto_maps.reserve(candidates.size());
         const quint32 base = projPtr->baseAddress;
         for (const auto &c : candidates) {
-            MapInfo m;
-            m.name           = c.name;
-            m.description    = tr("Auto-detected: %1")
-                                   .arg(c.reason);
-            m.type           = (c.height <= 1) ? QStringLiteral("CURVE")
-                                               : QStringLiteral("MAP");
-            m.rawAddress     = c.romAddress;
-            m.address        = (c.romAddress >= base)
-                                 ? c.romAddress - base : c.romAddress;
-            m.dimensions.x   = int(c.width);
-            m.dimensions.y   = int(c.height);
-            m.dataSize       = c.cellBytes;
-            m.dataSigned     = c.cellSigned;
-            m.length         = m.dimensions.x * m.dimensions.y * m.dataSize;
-            m.cellDataType   = (c.cellBytes == 1) ? 1
-                                                  : (c.bigEndian ? 2 : 3);
-            m.cellBigEndian  = c.bigEndian;
-            m.linkConfidence = 100;
-            auto_maps.append(m);
+            auto_maps.append(ols::MapAutoDetect::toMapInfo(c, base));
         }
+        // Neighbours in the ROM usually belong together.
+        std::stable_sort(auto_maps.begin(), auto_maps.end(),
+                         [](const MapInfo &a, const MapInfo &b) { return a.address < b.address; });
         projPtr->autoDetectedMaps = auto_maps;
+        // Maps that state their own size prove the byte order; the guess made
+        // from the ECU name or the file size is often wrong.
+        const auto sure = std::count_if(candidates.cbegin(), candidates.cend(),
+            [](const ols::MapCandidate &c) { return c.sizeInRom && c.height > 1 && c.score > 90; });
+        if (sure >= 20) {
+            const ByteOrder order = candidates.first().bigEndian ? ByteOrder::BigEndian
+                                                                 : ByteOrder::LittleEndian;
+            if (projPtr->byteOrder != order) {
+                projPtr->byteOrder = order;
+                if (activeProject() == projPtr.data()) {
+                    m_byteOrder = order;
+                    m_actLo->blockSignals(true); m_actHi->blockSignals(true);
+                    m_actLo->setChecked(order == ByteOrder::LittleEndian);
+                    m_actHi->setChecked(order == ByteOrder::BigEndian);
+                    m_actLo->blockSignals(false); m_actHi->blockSignals(false);
+                    applyDisplayFormat();
+                }
+            }
+        }
         statusBar()->showMessage(
             tr("Auto-detected %n map(s) — visible in 2D view until an A2L is imported",
                "", auto_maps.size()),
@@ -8618,7 +8625,7 @@ void MainWindow::actAutoDetectMaps()
     QFuture<QVector<ols::MapCandidate>> fut = QtConcurrent::run(
         [romBytes, baseAddr]() {
             ols::MapAutoDetectOptions opts;
-            opts.topN = 500;   // strict mode: top candidates only (#25)
+            opts.topN = kMaxDetectedMaps;
             return ols::MapAutoDetect::scan(romBytes, baseAddr, opts);
         });
     watcher.setFuture(fut);
@@ -8639,16 +8646,42 @@ void MainWindow::actAutoDetectMaps()
     dlg.resize(900, 600);
 
     auto *layout = new QVBoxLayout(&dlg);
-    auto *info = new QLabel(tr("Found %1 candidate map(s). Select rows and click "
-                               "“Add selected” to create them in the active project.")
-                                .arg(candidates.size()), &dlg);
+    const bool guessed = !candidates.first().sizeInRom;
+    auto *info = new QLabel(
+        tr("Found %1 candidate map(s), byte order: %2. Select rows and click "
+           "“Add selected” to create them in the active project.")
+            .arg(candidates.size())
+            .arg(candidates.first().bigEndian ? tr("Big Endian") : tr("Little Endian"))
+        + QLatin1Char('\n')
+        + (guessed ? tr("This ROM does not state the size of its maps, so sizes and axes are "
+                        "guesses. Check every map before you use it.")
+                   : tr("Axis values are raw numbers; names and units are not in the ROM. "
+                        "Maps that share their axes with others cannot be found.")),
+        &dlg);
     info->setWordWrap(true);
     layout->addWidget(info);
 
-    auto *table = new QTableWidget(candidates.size(), 6, &dlg);
+    // Sorts by the number behind the text, not by the text.
+    struct NumberItem : QTableWidgetItem {
+        NumberItem(const QString &text, double key) : QTableWidgetItem(text), m_key(key) {}
+        bool operator<(const QTableWidgetItem &o) const override
+        {
+            const auto *n = dynamic_cast<const NumberItem *>(&o);
+            return n ? m_key < n->m_key : QTableWidgetItem::operator<(o);
+        }
+        double m_key;
+    };
+    const auto axisItem = [&](const AxisInfo &ax) {
+        const QVector<double> v = mapgrid::axisValues(romBytes, ax, ax.ptsCount, ByteOrder::BigEndian);
+        return v.isEmpty() ? new NumberItem(QString(), -1e9)
+                           : new NumberItem(QStringLiteral("%1 … %2").arg(v.first(), 0, 'f', 0)
+                                                .arg(v.last(), 0, 'f', 0), v.last());
+    };
+
+    auto *table = new QTableWidget(candidates.size(), 8, &dlg);
     table->setHorizontalHeaderLabels(
         QStringList() << tr("Name") << tr("Address") << tr("W × H")
-                      << tr("Bits") << tr("Score") << tr("Reason"));
+                      << tr("Bits") << tr("Score") << tr("X axis") << tr("Y axis") << tr("Reason"));
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->setSortingEnabled(false);    // populate first, then enable
@@ -8656,32 +8689,21 @@ void MainWindow::actAutoDetectMaps()
 
     for (int i = 0; i < candidates.size(); ++i) {
         const auto &c = candidates[i];
+        const MapInfo m = ols::MapAutoDetect::toMapInfo(c, baseAddr);
         auto *nameItem = new QTableWidgetItem(c.name);
         nameItem->setData(Qt::UserRole, i);     // back-ref into vector
         table->setItem(i, 0, nameItem);
-
-        auto *addrItem = new QTableWidgetItem(
-            QStringLiteral("0x%1").arg(c.romAddress, 8, 16, QLatin1Char('0')).toUpper());
-        addrItem->setData(Qt::UserRole, c.romAddress);   // numeric sort key
-        table->setItem(i, 1, addrItem);
-
-        auto *dimItem = new QTableWidgetItem(QStringLiteral("%1 × %2")
-                                                 .arg(c.width).arg(c.height));
-        dimItem->setData(Qt::UserRole, int(c.width * c.height));
-        table->setItem(i, 2, dimItem);
-
-        auto *bitsItem = new QTableWidgetItem(
-            QString::number(int(c.cellBytes) * 8) +
-            (c.cellSigned ? QStringLiteral(" s") : QStringLiteral(" u")));
-        bitsItem->setData(Qt::UserRole, int(c.cellBytes));
-        table->setItem(i, 3, bitsItem);
-
-        auto *scoreItem = new QTableWidgetItem(
-            QString::number(c.score, 'f', 3));
-        scoreItem->setData(Qt::UserRole, c.score);
-        table->setItem(i, 4, scoreItem);
-
-        table->setItem(i, 5, new QTableWidgetItem(c.reason));
+        table->setItem(i, 1, new NumberItem(
+            QStringLiteral("0x%1").arg(c.romAddress, 8, 16, QLatin1Char('0')).toUpper(), c.romAddress));
+        table->setItem(i, 2, new NumberItem(
+            QStringLiteral("%1 × %2").arg(c.width).arg(c.height), double(c.width) * c.height));
+        table->setItem(i, 3, new NumberItem(
+            QString::number(int(c.cellBytes) * 8)
+                + (c.cellSigned ? QStringLiteral(" s") : QStringLiteral(" u")), c.cellBytes));
+        table->setItem(i, 4, new NumberItem(QString::number(c.score, 'f', 0), c.score));
+        table->setItem(i, 5, axisItem(m.xAxis));
+        table->setItem(i, 6, axisItem(m.yAxis));
+        table->setItem(i, 7, new QTableWidgetItem(c.reason));
     }
     table->setSortingEnabled(true);
     table->sortByColumn(4, Qt::DescendingOrder);   // best score first
@@ -8718,22 +8740,7 @@ void MainWindow::actAutoDetectMaps()
             int idx = first->data(Qt::UserRole).toInt();
             if (idx < 0 || idx >= candidates.size()) continue;
             const auto &c = candidates[idx];
-            MapInfo m;
-            m.name           = c.name;
-            m.description    = tr("Auto-detected: %1").arg(c.reason);
-            m.type           = (c.height <= 1) ? QStringLiteral("CURVE")
-                                               : QStringLiteral("MAP");
-            m.rawAddress     = c.romAddress;
-            m.address        = (c.romAddress >= proj->baseAddress)
-                                 ? c.romAddress - proj->baseAddress : c.romAddress;
-            m.dimensions.x   = int(c.width);
-            m.dimensions.y   = int(c.height);
-            m.dataSize       = c.cellBytes;
-            m.dataSigned     = c.cellSigned;
-            m.length         = m.dimensions.x * m.dimensions.y * m.dataSize;
-            m.cellDataType   = (c.cellBytes == 1) ? 1 : (c.bigEndian ? 2 : 3);
-            m.cellBigEndian  = c.bigEndian;
-            m.linkConfidence = 100;
+            const MapInfo m = ols::MapAutoDetect::toMapInfo(c, proj->baseAddress);
             // Skip if a map with same name+address already exists.
             bool dup = false;
             for (const auto &ex : proj->maps) {

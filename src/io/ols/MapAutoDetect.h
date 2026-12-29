@@ -12,48 +12,59 @@
 #include <QVector>
 #include <cstdint>
 
+#include "../../romdata.h"
+
 class Project;
 
 namespace ols {
 
+// Finds maps in a bare ROM, without any definition file.
+//
+// Most ECUs store a map as one record: the number of breakpoints, the axes and
+// then the cells.  scan() looks for such records in both byte orders and keeps
+// the order and record format the ROM as a whole agrees on.  Only when a ROM
+// has hardly any of them does it fall back to axes that merely sit next to
+// something smooth; those results are guesses and score 70 at most.
+//
+// Maps whose axes are stored elsewhere (shared axes) are not found.
 struct MapCandidate {
+    struct Axis {
+        quint32 romAddress = 0;   ///< absolute, like MapCandidate::romAddress
+        quint8  bytes      = 2;   ///< 1 or 2
+        bool    isSigned   = false;
+    };
+
     QString  name;            ///< auto-generated, e.g. "KFR_001A30"
-    quint32  romAddress = 0;  ///< absolute flash address (= baseAddress + ROM offset)
-    quint32  width  = 1;
-    quint32  height = 1;
-    quint8   cellBytes  = 2;  ///< 1 or 2
+    quint32  romAddress = 0;  ///< first cell, absolute (= baseAddress + ROM offset)
+    quint32  width  = 1;      ///< points on the x axis
+    quint32  height = 1;      ///< points on the y axis, 1 for a curve
+    quint8   cellBytes  = 2;  ///< 1, 2 or 4
     bool     cellSigned = false;
     bool     bigEndian  = false;
+    bool     columnMajor = false;  ///< same meaning as MapInfo::columnMajor
+    bool     sizeInRom  = false;   ///< the ROM states the size; false = guessed
+    Axis     xAxis, yAxis;         ///< yAxis only when height > 1
     double   score      = 0;  ///< 0..100, higher = more confident
-    QString  reason;          ///< short human description ("2D map 16×12 at 0x1A30, 2-byte cells")
+    QString  reason;          ///< short human description
 };
 
 struct MapAutoDetectOptions {
-    bool tryBigEndianAxes        = false;  ///< also test u16 BE axes (rare; Mazda Denso)
-    int  minScore2D              = 60;     ///< drop 2D candidates below this
-    int  minScore1D              = 65;     ///< drop 1D curves below this
-    int  maxCandidatesPerRegion  = 20000;
-    int  maxAxesPerRegion        = 2048;   ///< cap axis-search work per cell-type
-    int  topN                    = 0;      ///< keep only the N best-scoring candidates (0 = unlimited)
-
-    // Cell-size priors. Defaults are tuned to a Bosch-heavy corpus where 2-byte
-    // cells dominate; other vendors legitimately use other widths (e.g. Denso
-    // Mazda SKYACTIV-D / Toyota carry real 4-byte maps), so these are tunable
-    // per vendor profile without recompiling. See community #29.
-    double cellPrior2B           = 3.0;    ///< bonus for 2-byte data cells
-    double cellPrior1B           = -5.0;   ///< penalty for 1-byte data cells
-    double cellPrior4B           = -12.0;  ///< penalty for 4-byte data cells (soften for Denso/float)
+    int topN = 0;             ///< keep only the N best-scoring candidates (0 = unlimited)
 };
 
 class MapAutoDetect {
     Q_DECLARE_TR_FUNCTIONS(ols::MapAutoDetect)
 public:
+    /// Candidates in descending score order.
     static QVector<MapCandidate> scan(const QByteArray &rom,
                                        quint32 baseAddress,
                                        const MapAutoDetectOptions &opts = {});
 
     static QVector<MapCandidate> scanProject(const Project &project,
                                               const MapAutoDetectOptions &opts = {});
+
+    /// Ready to put into a project: axes, byte order and cell type included.
+    static MapInfo toMapInfo(const MapCandidate &c, quint32 baseAddress);
 };
 
 } // namespace ols
