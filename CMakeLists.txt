@@ -230,6 +230,8 @@ set(SOURCES
     src/edit/BatchEditDlg.cpp
     src/edit/AxisEdit.cpp
     src/edit/AxisEditDlg.cpp
+    src/edit/ChangeTransfer.cpp
+    src/edit/ChangeTransferDlg.cpp
     src/annotations/AnnotationStore.cpp
     src/io/MapListExporter.cpp
     src/io/TuneReport.cpp
@@ -373,6 +375,8 @@ set(HEADERS
     src/edit/BatchEditDlg.h
     src/edit/AxisEdit.h
     src/edit/AxisEditDlg.h
+    src/edit/ChangeTransfer.h
+    src/edit/ChangeTransferDlg.h
     src/annotations/AnnotationStore.h
     src/io/MapListExporter.h
     src/edit/MapFingerprint.h
@@ -665,10 +669,11 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
     src/edit/Formula.cpp
     src/edit/BatchEdit.cpp
     src/edit/AxisEdit.cpp
+    src/edit/ChangeTransfer.cpp
 )
 target_include_directories(rx14_editcore PUBLIC src)
 target_link_libraries(rx14_editcore PUBLIC Qt6::Core Qt6::Gui)
-foreach(core batchedit axisedit)
+foreach(core batchedit axisedit changetransfer)
     add_executable(test_${core} tests/test_${core}.cpp tests/testutil.h)
     target_link_libraries(test_${core} PRIVATE rx14_editcore)
     add_test(NAME ${core} COMMAND test_${core})

@@ -82,6 +82,7 @@
 #include "commandpalette.h"
 #include "edit/AxisEditDlg.h"
 #include "edit/BatchEditDlg.h"
+#include "edit/ChangeTransferDlg.h"
 #include <QAbstractButton>
 #include <QScreen>
 #include <QShowEvent>
@@ -3195,6 +3196,8 @@ void MainWindow::retranslateUi()
     m_menuProject->addAction(m_actImportLinkedVer);
     m_menuProject->addAction(m_actCompareRoms);
     m_menuProject->addAction(m_actCompareHex);
+    m_menuProject->addAction(tr("&Transfer Changes to Another Version…"),
+                             this, [this]() { transferChanges(); });
     m_menuProject->addSeparator();
     m_menuProject->addAction(m_actImportMapPack);
     m_menuProject->addAction(m_actImportCsvList);
@@ -11088,6 +11091,47 @@ QVector<MapInfo> MainWindow::selectedTreeMaps(const Project *project) const
         maps.append(map);
     }
     return maps;
+}
+
+void MainWindow::transferChanges()
+{
+    Project *source = activeProject();
+    if (!source || source->maps.isEmpty()
+        || source->originalData.size() != source->currentData.size()
+        || source->originalData == source->currentData) {
+        QMessageBox::information(this, tr("Transfer changes"),
+            tr("Open a project that has maps and that was changed compared with its "
+               "original ROM. Its changes can then be carried over to another ROM."));
+        return;
+    }
+    QVector<Project *> targets;
+    for (Project *p : std::as_const(m_projects))
+        if (p != source && !p->currentData.isEmpty()) targets.append(p);
+
+    ChangeTransferDlg dlg(source, targets, this);
+    if (dlg.exec() != QDialog::Accepted) return;
+
+    Project *target = dlg.targetProject();
+    if (!target) {
+        // A plain ROM file becomes a project of its own; the file stays as it is.
+        target = new Project(this);
+        target->name         = QFileInfo(dlg.targetFile()).completeBaseName();
+        target->romPath      = dlg.targetFile();
+        target->brand        = source->brand;
+        target->model        = source->model;
+        target->ecuType      = source->ecuType;
+        target->byteOrder    = source->byteOrder;
+        target->baseAddress  = source->baseAddress;
+        target->originalData = dlg.targetRom();
+        target->currentData  = dlg.targetRom();
+        target->maps         = dlg.targetMaps();
+        target->modified     = true;
+    }
+    openProject(target);
+    if (target->applyRomPatches(dlg.patches(),
+                                tr("Changes from %1").arg(source->displayName())))
+        statusBar()->showMessage(
+            tr("%1 maps transferred. Ctrl+Z to undo.").arg(dlg.selectedCount()), 8000);
 }
 
 void MainWindow::runAxisEdit(Project *project, const MapInfo &map)
