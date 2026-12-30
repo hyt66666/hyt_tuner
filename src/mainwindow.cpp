@@ -938,6 +938,16 @@ MainWindow::MainWindow(QWidget *parent)
 #endif
 }
 
+MainWindow::~MainWindow()
+{
+    // The docks and projects die after the members of this window; their
+    // "destroyed" handlers would then work on members that are gone.
+    QObjectList senders = findChildren<QObject *>();
+    if (m_dockManager)                          // a tab in the background has no parent
+        for (auto *dock : m_dockManager->dockWidgetsMap()) senders << dock << dock->findChildren<QObject *>();
+    for (QObject *sender : std::as_const(senders)) sender->disconnect(this);
+}
+
 // ── Language loading ──────────────────────────────────────────────────────────
 
 // Qt's own translation files are not shipped with every package, so the texts of

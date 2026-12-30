@@ -71,6 +71,7 @@ public:
     // Opens a project file, or brings it to the front if it is open already.
     void openProjectFile(const QString &path);
     explicit MainWindow(QWidget *parent = nullptr);
+    ~MainWindow() override;
 
     enum class PanelFilter { All, Modified, Starred, Recent, TypeValue, TypeCurve, TypeMap };
 
