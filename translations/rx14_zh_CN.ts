@@ -1344,7 +1344,7 @@ Proceed?</source>
     <message>
         <location filename="../src/aboutdialog.cpp" line="337"/>
         <source>%ABOUT_EXTRA%</source>
-        <translation>开发者：刘彦鹏</translation>
+        <translation>原作者：刘彦鹏</translation>
     </message>
     <message>
         <location filename="../src/aboutdialog.cpp" line="197"/>
@@ -1435,6 +1435,22 @@ Proceed?</source>
         <location filename="../src/aboutdialog.cpp" line="328"/>
         <source>BANGKOK</source>
         <translation>曼谷</translation>
+    </message>
+    <message>
+        <source>Author of this modified edition</source>
+        <translation>修改版作者</translation>
+    </message>
+    <message>
+        <source>Added: Siemens SIMK4x support, map names and units, automatic map search, definition library, change log with side-by-side comparison, batch and axis editing, new interface.</source>
+        <translation>新增：西门子 SIMK4x 支持、映射图中文名称和单位、自动找图、定义库、改动记录和改前改后对比、批量编辑和坐标轴编辑、全新界面。</translation>
+    </message>
+    <message>
+        <source>Based on romHEX 14 Community Edition by %1, CT14 Garage</source>
+        <translation>基于 romHEX 14 社区版，原作者：%1，CT14 Garage</translation>
+    </message>
+    <message>
+        <source>Modified version © 2026 %1</source>
+        <translation>修改版 © 2026 %1</translation>
     </message>
 </context>
 <context>

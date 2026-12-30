@@ -199,6 +199,7 @@ romHEX14-community/
 ```
 romHEX 14 社区版
 Copyright (C) 2026 Cristian Tabuyo <contact@romhex14.com>
+修改版：Copyright (C) 2026 hyt66666
 
 本程序是自由软件：您可以根据自由软件基金会发布的
 GNU通用公共许可证（第3版或更高版本）的条款进行

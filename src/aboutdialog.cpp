@@ -16,7 +16,6 @@
 #include <QFrame>
 #include <QPixmap>
 #include <QPainter>
-#include <QPainterPath>
 #include <QLinearGradient>
 #include <QFont>
 #include <QWidget>
@@ -39,58 +38,26 @@ QFrame *makeCard(const QString &extraStyle = QString())
     return card;
 }
 
-QLabel *makeChip(const QString &text)
-{
-    auto *chip = new QLabel(text);
-    chip->setAlignment(Qt::AlignCenter);
-    chip->setStyleSheet(Theme::css(
-        "QLabel {"
-        "  color: #8b949e;"
-        "  background: rgba(88, 166, 255, 0.08);"
-        "  border: 1px solid #30363d;"
-        "  border-radius: 9px;"
-        "  padding: 2px 10px;"
-        "  font-size: 9pt;"
-        "  font-weight: bold;"
-        "  letter-spacing: 0.8px;"
-        "}"));
-    return chip;
-}
+// Who maintains this edition.  The author of the original program is named
+// below, as its licence asks for.
+constexpr char kMaintainer[] = "hyt66666";
 
 QPixmap makeAvatar(int D)
 {
-    QPixmap src(":/author-1.jpg");
     QPixmap out(D, D);
     out.fill(Qt::transparent);
     QPainter p(&out);
     p.setRenderHint(QPainter::Antialiasing);
-    p.setRenderHint(QPainter::SmoothPixmapTransform);
 
-    QPainterPath clip;
-    clip.addEllipse(2, 2, D - 4, D - 4);
-
-    if (!src.isNull()) {
-        p.setClipPath(clip);
-        QPixmap scaled = src.scaled(D - 4, D - 4,
-                                    Qt::KeepAspectRatioByExpanding,
-                                    Qt::SmoothTransformation);
-        int xo = (scaled.width()  - (D - 4)) / 2;
-        int yo = (scaled.height() - (D - 4)) / 2;
-        p.drawPixmap(2 - xo, 2 - yo, scaled);
-        p.setClipping(false);
-    } else {
-        // Fallback: gradient circle with initials "CT"
-        QLinearGradient g(0, 0, D, D);
-        g.setColorAt(0.0, Theme::color("#1f6feb"));
-        g.setColorAt(1.0, Theme::color("#0d1117"));
-        p.setPen(Qt::NoPen);
-        p.setBrush(g);
-        p.drawEllipse(2, 2, D - 4, D - 4);
-        p.setPen(Theme::color("#c9d1d9"));
-        QFont f(Theme::uiFamily(), D / 4, QFont::Bold);
-        p.setFont(f);
-        p.drawText(QRect(0, 0, D, D), Qt::AlignCenter, "CT");
-    }
+    QLinearGradient g(0, 0, D, D);
+    g.setColorAt(0.0, QColor(0x3b, 0x82, 0xf6));
+    g.setColorAt(1.0, QColor(0x1e, 0x40, 0xaf));
+    p.setPen(Qt::NoPen);
+    p.setBrush(g);
+    p.drawEllipse(2, 2, D - 4, D - 4);
+    p.setPen(Qt::white);
+    p.setFont(QFont(Theme::uiFamily(), D / 4, QFont::Bold));
+    p.drawText(QRect(0, 0, D, D), Qt::AlignCenter, QString::fromLatin1(kMaintainer).left(2).toUpper());
 
     // Outer ring (gradient)
     QLinearGradient ringGrad(0, 0, D, D);
@@ -288,21 +255,16 @@ AboutDialog::AboutDialog(QWidget *parent)
     auto *nameRow = new QHBoxLayout();
     nameRow->setSpacing(10);
 
-    auto *enName = new QLabel("CTABUYO");
+    auto *enName = new QLabel(QString::fromLatin1(kMaintainer));
     enName->setStyleSheet(Theme::css(
         "color: #c9d1d9; font-size: 16pt; font-weight: 800; "
-        "letter-spacing: 2px; background: transparent;"));
+        "letter-spacing: 1px; background: transparent;"));
     nameRow->addWidget(enName, 0, Qt::AlignBottom);
 
-    auto *cnName = new QLabel(QString::fromUtf8("\xE5\x88\x98\xE5\xBD\xA6\xE9\xB9\x8F")); // 刘彦鹏
-    cnName->setStyleSheet(Theme::css(
-        "color: #f0883e; font-size: 13pt; font-weight: 700; "
-        "background: transparent; padding-bottom: 2px;"));
-    nameRow->addWidget(cnName, 0, Qt::AlignBottom);
     nameRow->addStretch();
     aRight->addLayout(nameRow);
 
-    auto *role = new QLabel(tr("Creator  \u00B7  Lead Developer"));
+    auto *role = new QLabel(tr("Author of this modified edition"));
     role->setStyleSheet(Theme::css(
         "color: #8b949e; font-size: 10pt; background: transparent; "
         "letter-spacing: 1px; font-weight: 600;"));
@@ -311,9 +273,8 @@ AboutDialog::AboutDialog(QWidget *parent)
     aRight->addSpacing(6);
 
     auto *bio = new QLabel(tr(
-        "Automotive software engineer and founder of CT14 Garage. "
-        "Passionate about ECU tuning, reverse engineering, and building "
-        "tools that bridge AI with deep automotive expertise."));
+        "Added: Siemens SIMK4x support, map names and units, automatic map search, definition library, "
+        "change log with side-by-side comparison, batch and axis editing, new interface."));
     bio->setStyleSheet(Theme::css(
         "color: #c9d1d9; font-size: 10pt; background: transparent;"));
     bio->setWordWrap(true);
@@ -321,14 +282,14 @@ AboutDialog::AboutDialog(QWidget *parent)
 
     aRight->addSpacing(8);
 
-    // Chips row
-    auto *chipsRow = new QHBoxLayout();
-    chipsRow->setSpacing(6);
-    chipsRow->setContentsMargins(0, 0, 0, 0);
-    chipsRow->addWidget(makeChip(tr("CT14 GARAGE")));
-    chipsRow->addWidget(makeChip(tr("BANGKOK")));
-    chipsRow->addStretch();
-    aRight->addLayout(chipsRow);
+    auto *original = new QLabel(
+        tr("Based on romHEX 14 Community Edition by %1, CT14 Garage")
+            .arg(QString::fromUtf8("Cristian Tabuyo (CTABUYO, \xE5\x88\x98\xE5\xBD\xA6\xE9\xB9\x8F)")));   // 刘彦鹏
+    original->setObjectName("originalAuthor");
+    original->setStyleSheet(Theme::css(
+        "color: #8b949e; font-size: 9pt; background: transparent;"));
+    original->setWordWrap(true);
+    aRight->addWidget(original);
 
     aLay->addLayout(aRight, 1);
 
@@ -414,8 +375,11 @@ AboutDialog::AboutDialog(QWidget *parent)
     // ── Footer ────────────────────────────────────────────────────────────────
     auto *footer = new QHBoxLayout();
     footer->setContentsMargins(0, 4, 0, 0);
+    // The notice of the original program stays as it is.
     auto *copy = new QLabel(
-        tr("\u00A9 2025 CT14 GARAGE CO., LTD — Bangkok, Thailand. All rights reserved."));
+        tr("\u00A9 2025 CT14 GARAGE CO., LTD — Bangkok, Thailand. All rights reserved.")
+        + QLatin1Char('\n') + tr("Modified version \u00A9 2026 %1").arg(QString::fromLatin1(kMaintainer))
+        + QStringLiteral("  \u00B7  GPL-3.0-or-later"));
     copy->setStyleSheet(Theme::css(
         "color: #484f58; font-size: 9pt; background: transparent;"));
     footer->addWidget(copy);

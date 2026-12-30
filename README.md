@@ -200,6 +200,7 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines 
 ```
 romHEX 14 Community Edition
 Copyright (C) 2026 Cristian Tabuyo <contact@romhex14.com>
+Modified version: Copyright (C) 2026 hyt66666
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
