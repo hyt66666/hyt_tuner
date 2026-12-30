@@ -1,0 +1,1235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<XDFFORMAT version="1.60">
+    <XDFHEADER>
+        <description>ca655018</description>
+        <BASEOFFSET offset="0" subtract="0"/>
+        <DEFAULTS datasizeinbits="8" sigdigits="2" outputtype="1" signed="0" lsbfirst="1" float="0"/>
+        <REGION type="0xFFFFFFFF" startaddress="0x0" size="0x80000" regionflags="0x0" name="Binary File" desc="Binary edited by this XDF"/>
+        <CATEGORY index="0x0" name="Engine Speed"/>
+        <CATEGORY index="0x1" name="Ignition"/>
+        <CATEGORY index="0x2" name="Fuel"/>
+        <CATEGORY index="0x3" name="Axis"/>
+        <CATEGORY index="0x4" name="Sensor Definitions"/>
+        <CATEGORY index="0x5" name="Engine Cooling"/>
+        <CATEGORY index="0x6" name="Identification"/>
+        <CATEGORY index="0x7" name="Air"/>
+    </XDFHEADER>
+    <XDFTABLE uniqueid="0x1">
+        <title>IP_ISAPWM_DHP__N__TPS</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8b05" mmedelementsizebits="8" mmedcolcount="5"/>
+            <indexcount>5</indexcount>
+            <units>%</units>
+            <MATH equation="X*0.390625">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8afd" mmedelementsizebits="8" mmedcolcount="7"/>
+            <indexcount>7</indexcount>
+            <units>RPM</units>
+            <MATH equation="X*32">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0xa58a" mmedelementsizebits="8" mmedrowcount="7" mmedcolcount="5"/>
+            <units>PWM percent</units>
+            <MATH equation="X*0.390625">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x2">
+        <title>IP_ISAPWM_DHP_AT__N__TPS</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8b05" mmedelementsizebits="8" mmedcolcount="5"/>
+            <indexcount>5</indexcount>
+            <units>%</units>
+            <MATH equation="X*0.390625">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8afd" mmedelementsizebits="8" mmedcolcount="7"/>
+            <indexcount>7</indexcount>
+            <units>RPM</units>
+            <MATH equation="X*32">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0xa5ad" mmedelementsizebits="8" mmedrowcount="7" mmedcolcount="5"/>
+            <units>PWM percent</units>
+            <MATH equation="X*0.390625">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x3">
+        <title>16x12 8bit Ignition Table</title>
+        <CATEGORYMEM index="0" category="2"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x9220" mmedelementsizebits="16" mmedcolcount="12"/>
+            <indexcount>12</indexcount>
+            <units>mg/stroke</units>
+            <MATH equation="X*0.021194781">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x8f9a" mmedelementsizebits="16" mmedcolcount="16"/>
+            <indexcount>16</indexcount>
+            <units>RPM</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0xa466" mmedelementsizebits="8" mmedrowcount="16" mmedcolcount="12"/>
+            <units>Degrees of Advance</units>
+            <MATH equation="X*0.375-23.625">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x4">
+        <title>Injection Time Multiplier</title>
+        <CATEGORYMEM index="0" category="3"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="6"/>
+            <indexcount>6</indexcount>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x80a2" mmedelementsizebits="8" mmedrowcount="6" mmedcolcount="1"/>
+            <units>%</units>
+            <MATH equation="X*0.0078125">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x5">
+        <title>4x4 8bit Ignition Table Idle</title>
+        <CATEGORYMEM index="0" category="2"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x03" mmedaddress="0x9244" mmedelementsizebits="16" mmedcolcount="4"/>
+            <indexcount>4</indexcount>
+            <units>mg/stroke</units>
+            <MATH equation="X*0.021193771626">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x03" mmedaddress="0x923a" mmedelementsizebits="16" mmedcolcount="4"/>
+            <indexcount>4</indexcount>
+            <units>RPM</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0xa52a" mmedelementsizebits="8" mmedrowcount="4" mmedcolcount="4"/>
+            <units>Degrees of Advance</units>
+            <MATH equation="X*0.375-23.625">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x6">
+        <title>Dynamic IGA corr. in Idle</title>
+        <CATEGORYMEM index="0" category="2"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <units>Spark correction</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x91c8" mmedelementsizebits="16" mmedcolcount="12"/>
+            <indexcount>12</indexcount>
+            <units>RPM to correct</units>
+            <MATH equation="X*1-32768">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0xa314" mmedelementsizebits="8" mmedrowcount="12" mmedcolcount="1"/>
+            <MATH equation="X*0.375-48">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x7">
+        <title>Dynamic IGA corr. in Idle AT</title>
+        <CATEGORYMEM index="0" category="2"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x91c8" mmedelementsizebits="16" mmedcolcount="12"/>
+            <indexcount>12</indexcount>
+            <units>rpm</units>
+            <MATH equation="X*1-32768">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0xa320" mmedelementsizebits="8" mmedrowcount="12" mmedcolcount="1"/>
+            <MATH equation="X*0.375-48">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x8">
+        <title>rpm 16 axis</title>
+        <CATEGORYMEM index="0" category="4"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="16"/>
+            <indexcount>16</indexcount>
+            <LABEL index="0" value="1"/>
+            <LABEL index="1" value="2"/>
+            <LABEL index="2" value="3"/>
+            <LABEL index="3" value="4"/>
+            <LABEL index="4" value="5"/>
+            <LABEL index="5" value="6"/>
+            <LABEL index="6" value="7"/>
+            <LABEL index="7" value="8"/>
+            <LABEL index="8" value="9"/>
+            <LABEL index="9" value="10"/>
+            <LABEL index="10" value="11"/>
+            <LABEL index="11" value="12"/>
+            <LABEL index="12" value="13"/>
+            <LABEL index="13" value="14"/>
+            <LABEL index="14" value="15"/>
+            <LABEL index="15" value="16"/>
+            <units>16</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x8f9a" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="1"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x9">
+        <title>hpa 6 axis</title>
+        <CATEGORYMEM index="0" category="4"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="6"/>
+            <indexcount>6</indexcount>
+            <LABEL index="0" value="0"/>
+            <LABEL index="1" value="0"/>
+            <LABEL index="2" value="0"/>
+            <LABEL index="3" value="0"/>
+            <LABEL index="4" value="0"/>
+            <LABEL index="5" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x91a6" mmedelementsizebits="16" mmedcolcount="6"/>
+            <MATH equation="X*0.165834715312">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0xa">
+        <title>sstm_n_7_3</title>
+        <CATEGORYMEM index="0" category="4"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <units>RPM</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="7"/>
+            <indexcount>7</indexcount>
+            <LABEL index="0" value="0"/>
+            <LABEL index="1" value="0"/>
+            <LABEL index="2" value="0"/>
+            <LABEL index="3" value="0"/>
+            <LABEL index="4" value="0"/>
+            <LABEL index="5" value="0"/>
+            <LABEL index="6" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8afd" mmedelementsizebits="8" mmedrowcount="7" mmedcolcount="1"/>
+            <units>RPM</units>
+            <MATH equation="X*32">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0xb">
+        <title>sstm_dk_2_3</title>
+        <CATEGORYMEM index="0" category="4"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="5"/>
+            <indexcount>5</indexcount>
+            <LABEL index="0" value="0"/>
+            <LABEL index="1" value="0"/>
+            <LABEL index="2" value="0"/>
+            <LABEL index="3" value="0"/>
+            <LABEL index="4" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8b05" mmedelementsizebits="8" mmedcolcount="5"/>
+            <MATH equation="X*0.390625">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0xc">
+        <title>IP_ISAPWM_TPS__N__TPS</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8b05" mmedelementsizebits="8" mmedcolcount="5"/>
+            <indexcount>5</indexcount>
+            <MATH equation="X*0.390625">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8afd" mmedelementsizebits="8" mmedcolcount="7"/>
+            <indexcount>7</indexcount>
+            <units>RPM</units>
+            <MATH equation="X*32">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0xa73d" mmedelementsizebits="8" mmedrowcount="7" mmedcolcount="5"/>
+            <MATH equation="X*0.390625-19.921875">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0xd">
+        <title>ISAPWM_LGRD</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <units>%</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8b29" mmedelementsizebits="8" mmedcolcount="5"/>
+            <indexcount>5</indexcount>
+            <units>RPM</units>
+            <MATH equation="X*32">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0xa698" mmedelementsizebits="8" mmedrowcount="5" mmedcolcount="1"/>
+            <MATH equation="X*0.097656">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0xe">
+        <title>temp 6 axis</title>
+        <CATEGORYMEM index="0" category="4"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="6"/>
+            <indexcount>6</indexcount>
+            <LABEL index="0" value="0"/>
+            <LABEL index="1" value="0"/>
+            <LABEL index="2" value="0"/>
+            <LABEL index="3" value="0"/>
+            <LABEL index="4" value="0"/>
+            <LABEL index="5" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8815" mmedelementsizebits="8" mmedrowcount="6" mmedcolcount="1"/>
+            <units>C</units>
+            <MATH equation="X*0.75-48">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0xf">
+        <title>voltage iat 16 axis</title>
+        <CATEGORYMEM index="0" category="4"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <units>V</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0xb6f7" mmedelementsizebits="8" mmedcolcount="16"/>
+            <indexcount>16</indexcount>
+            <units>°C</units>
+            <MATH equation="X*0.75-48">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8e7a" mmedelementsizebits="8" mmedrowcount="16" mmedcolcount="1"/>
+            <units>C</units>
+            <MATH equation="X*0.019553-0.000107">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x10">
+        <title>load 12 axis</title>
+        <CATEGORYMEM index="0" category="4"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="12"/>
+            <indexcount>12</indexcount>
+            <LABEL index="0" value="1"/>
+            <LABEL index="1" value="2"/>
+            <LABEL index="2" value="3"/>
+            <LABEL index="3" value="4"/>
+            <LABEL index="4" value="5"/>
+            <LABEL index="5" value="6"/>
+            <LABEL index="6" value="7"/>
+            <LABEL index="7" value="8"/>
+            <LABEL index="8" value="9"/>
+            <LABEL index="9" value="10"/>
+            <LABEL index="10" value="11"/>
+            <LABEL index="11" value="12"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x9220" mmedelementsizebits="16" mmedrowcount="12" mmedcolcount="1"/>
+            <MATH equation="X*0.021194781">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x11">
+        <title>IAT Definition</title>
+        <CATEGORYMEM index="0" category="5"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <units>°C</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x8e7a" mmedelementsizebits="8" mmedcolcount="16"/>
+            <indexcount>16</indexcount>
+            <units>C</units>
+            <MATH equation="X*0.019553-0.000107">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0xb6f7" mmedelementsizebits="8" mmedrowcount="16" mmedcolcount="1"/>
+            <MATH equation="X*0.75-48">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x12">
+        <title>12x16 16bit Closed Loop Pulse Width</title>
+        <CATEGORYMEM index="0" category="3"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x9220" mmedelementsizebits="16" mmedcolcount="12"/>
+            <indexcount>12</indexcount>
+            <units>mg/stroke</units>
+            <MATH equation="X*0.021194781">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x8f9a" mmedelementsizebits="16" mmedcolcount="16"/>
+            <indexcount>16</indexcount>
+            <units>RPM</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0xdbe2" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="12"/>
+            <MATH equation="X*0.004">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x13">
+        <title>8x8 16bit Idle Closed Loop Pulse Width</title>
+        <CATEGORYMEM index="0" category="3"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x94ba" mmedelementsizebits="16" mmedcolcount="8"/>
+            <indexcount>8</indexcount>
+            <units>mg/stroke</units>
+            <MATH equation="X*0.021194781">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x94a8" mmedelementsizebits="16" mmedcolcount="8"/>
+            <indexcount>8</indexcount>
+            <units>RPM</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0xdd62" mmedelementsizebits="16" mmedrowcount="8" mmedcolcount="8"/>
+            <MATH equation="X*0.004">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x14">
+        <title>16x16 16bit MAF Definition</title>
+        <CATEGORYMEM index="0" category="5"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="16"/>
+            <indexcount>16</indexcount>
+            <LABEL index="0" value="0"/>
+            <LABEL index="1" value="1"/>
+            <LABEL index="2" value="2"/>
+            <LABEL index="3" value="3"/>
+            <LABEL index="4" value="4"/>
+            <LABEL index="5" value="5"/>
+            <LABEL index="6" value="6"/>
+            <LABEL index="7" value="7"/>
+            <LABEL index="8" value="8"/>
+            <LABEL index="9" value="9"/>
+            <LABEL index="10" value="10"/>
+            <LABEL index="11" value="11"/>
+            <LABEL index="12" value="12"/>
+            <LABEL index="13" value="13"/>
+            <LABEL index="14" value="14"/>
+            <LABEL index="15" value="15"/>
+            <MATH equation="X*7.629510948e-05">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="16"/>
+            <indexcount>16</indexcount>
+            <LABEL index="0" value="0"/>
+            <LABEL index="1" value="16"/>
+            <LABEL index="2" value="32"/>
+            <LABEL index="3" value="48"/>
+            <LABEL index="4" value="64"/>
+            <LABEL index="5" value="80"/>
+            <LABEL index="6" value="96"/>
+            <LABEL index="7" value="112"/>
+            <LABEL index="8" value="128"/>
+            <LABEL index="9" value="144"/>
+            <LABEL index="10" value="160"/>
+            <LABEL index="11" value="176"/>
+            <LABEL index="12" value="192"/>
+            <LABEL index="13" value="208"/>
+            <LABEL index="14" value="224"/>
+            <LABEL index="15" value="240"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0xc000" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16"/>
+            <units>kg/h</units>
+            <MATH equation="X*0.015625">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFCONSTANT uniqueid="0x15">
+        <title>RPM Launch Limit 1</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x821b" mmedelementsizebits="8" mmedcolcount="1"/>
+        <MATH equation="X*32">
+            <VAR id="X"/>
+        </MATH>
+    </XDFCONSTANT>
+    <XDFCONSTANT uniqueid="0x16">
+        <title>RPM Launch Limit 2</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x822c" mmedelementsizebits="8" mmedcolcount="1"/>
+        <MATH equation="X*32">
+            <VAR id="X"/>
+        </MATH>
+    </XDFCONSTANT>
+    <XDFCONSTANT uniqueid="0x17">
+        <title>RPM Soft Limit</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8224" mmedelementsizebits="8" mmedcolcount="1"/>
+        <MATH equation="X*32">
+            <VAR id="X"/>
+        </MATH>
+    </XDFCONSTANT>
+    <XDFCONSTANT uniqueid="0x18">
+        <title>RPM Hard Limit</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8233" mmedelementsizebits="8" mmedcolcount="1"/>
+        <MATH equation="X*32">
+            <VAR id="X"/>
+        </MATH>
+    </XDFCONSTANT>
+    <XDFCONSTANT uniqueid="0x19">
+        <title>RPM Limit Hysterisis 1</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x822e" mmedelementsizebits="8" mmedcolcount="1"/>
+        <MATH equation="X*32">
+            <VAR id="X"/>
+        </MATH>
+    </XDFCONSTANT>
+    <XDFCONSTANT uniqueid="0x1a">
+        <title>RPM Limit Hysterisis 2</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x822f" mmedelementsizebits="8" mmedcolcount="1"/>
+        <MATH equation="X*32">
+            <VAR id="X"/>
+        </MATH>
+    </XDFCONSTANT>
+    <XDFCONSTANT uniqueid="0x1b">
+        <title>RPM VS Diag Limit</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8236" mmedelementsizebits="8" mmedcolcount="1"/>
+        <MATH equation="X*32">
+            <VAR id="X"/>
+        </MATH>
+    </XDFCONSTANT>
+    <XDFCONSTANT uniqueid="0x1c">
+        <title>Vehicle Speed Limiter 1 (MPH)</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8385" mmedelementsizebits="8" mmedcolcount="1"/>
+        <MATH equation="X*0.621371">
+            <VAR id="X"/>
+        </MATH>
+    </XDFCONSTANT>
+    <XDFCONSTANT uniqueid="0x1d">
+        <title>Vehicle Speed Limiter 1 (KMH)</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8385" mmedelementsizebits="8" mmedcolcount="1"/>
+        <MATH equation="X">
+            <VAR id="X"/>
+        </MATH>
+    </XDFCONSTANT>
+    <XDFCONSTANT uniqueid="0x1e">
+        <title>Vehicle Speed Limiter 2 (MPH)</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8386" mmedelementsizebits="8" mmedcolcount="1"/>
+        <MATH equation="X*0.621371">
+            <VAR id="X"/>
+        </MATH>
+    </XDFCONSTANT>
+    <XDFCONSTANT uniqueid="0x1f">
+        <title>Vehicle Speed Limiter 2 (KMH)</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8386" mmedelementsizebits="8" mmedcolcount="1"/>
+        <MATH equation="X">
+            <VAR id="X"/>
+        </MATH>
+    </XDFCONSTANT>
+    <XDFTABLE uniqueid="0x20">
+        <title>Radiator Fan Trigger Temperature (C)</title>
+        <CATEGORYMEM index="0" category="6"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="3"/>
+            <indexcount>3</indexcount>
+            <LABEL index="0" value="0"/>
+            <LABEL index="1" value="0"/>
+            <LABEL index="2" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x86da" mmedelementsizebits="8" mmedrowcount="3" mmedcolcount="1"/>
+            <MATH equation="X*0.75-48">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x21">
+        <title>Radiator Fan Trigger Temperature (F)</title>
+        <CATEGORYMEM index="0" category="6"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="3"/>
+            <indexcount>3</indexcount>
+            <LABEL index="0" value="0"/>
+            <LABEL index="1" value="0"/>
+            <LABEL index="2" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x86da" mmedelementsizebits="8" mmedrowcount="3" mmedcolcount="1"/>
+            <MATH equation="X*1.35-54.4">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x22">
+        <title>Radiator Fan Duty Cycle Map</title>
+        <CATEGORYMEM index="0" category="6"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x942c" mmedelementsizebits="16" mmedcolcount="6"/>
+            <indexcount>6</indexcount>
+            <units>mg/stroke</units>
+            <MATH equation="X*0.021194781">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x8d25" mmedelementsizebits="8" mmedcolcount="10"/>
+            <indexcount>10</indexcount>
+            <units>RPM</units>
+            <MATH equation="X*32">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0xd262" mmedelementsizebits="16" mmedrowcount="10" mmedcolcount="6"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x23">
+        <title>Calibration Version</title>
+        <CATEGORYMEM index="0" category="7"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="6"/>
+            <indexcount>6</indexcount>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8008" mmedelementsizebits="8" mmedcolcount="6"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x24">
+        <title>Platform Version</title>
+        <CATEGORYMEM index="0" category="7"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="8"/>
+            <indexcount>8</indexcount>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8000" mmedelementsizebits="8" mmedcolcount="8"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x25">
+        <title>Machine Code Version</title>
+        <CATEGORYMEM index="0" category="7"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="10"/>
+            <indexcount>10</indexcount>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1005c" mmedelementsizebits="8" mmedcolcount="10"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x26">
+        <title>Idle Speed With Load</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x88c2" mmedelementsizebits="8" mmedcolcount="6"/>
+            <indexcount>6</indexcount>
+            <units>°C</units>
+            <MATH equation="X*0.75-48">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0xc310" mmedelementsizebits="16" mmedcolcount="6"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x27">
+        <title>Idle Speed With Load AT</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x88c2" mmedelementsizebits="8" mmedcolcount="6"/>
+            <indexcount>6</indexcount>
+            <units>°C</units>
+            <MATH equation="X*0.75-48">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0xc46e" mmedelementsizebits="16" mmedcolcount="6"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x28">
+        <title>Idle Speed Without Load AT</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x88c2" mmedelementsizebits="8" mmedcolcount="6"/>
+            <indexcount>6</indexcount>
+            <units>°C</units>
+            <MATH equation="X*0.75-48">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0xc496" mmedelementsizebits="16" mmedcolcount="6"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x29">
+        <title>Idle Speed Without Load</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x88c2" mmedelementsizebits="8" mmedcolcount="6"/>
+            <indexcount>6</indexcount>
+            <units>°C</units>
+            <MATH equation="X*0.75-48">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0xcc8a" mmedelementsizebits="16" mmedcolcount="6"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x2a">
+        <title>12x6 8bit WOT Enrichment</title>
+        <CATEGORYMEM index="0" category="3"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x91a6" mmedelementsizebits="16" mmedcolcount="6"/>
+            <indexcount>6</indexcount>
+            <MATH equation="X*0.165834715312">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x8f9a" mmedelementsizebits="16" mmedcolcount="16"/>
+            <indexcount>16</indexcount>
+            <units>RPM</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0xb045" mmedelementsizebits="8" mmedrowcount="16" mmedcolcount="6"/>
+            <MATH equation="X*0.00390625098">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x2b">
+        <title>12x1 8bit WOT TPS Trigger</title>
+        <CATEGORYMEM index="0" category="3"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <units>%</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x8f9a" mmedelementsizebits="16" mmedcolcount="16"/>
+            <indexcount>16</indexcount>
+            <units>RPM</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x9bce" mmedelementsizebits="8" mmedrowcount="16" mmedcolcount="1"/>
+            <MATH equation="X*0.468627">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x2c">
+        <title>Injection Dead Times</title>
+        <CATEGORYMEM index="0" category="3"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <units>ms</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x88ea" mmedelementsizebits="8" mmedcolcount="8"/>
+            <indexcount>8</indexcount>
+            <units>V</units>
+            <MATH equation="X*0.1016">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0xada0" mmedelementsizebits="8" mmedrowcount="8" mmedcolcount="1"/>
+            <units>ms</units>
+            <MATH equation="X*0.032">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFCONSTANT uniqueid="0x2d">
+        <title>MAF Max</title>
+        <CATEGORYMEM index="0" category="8"/>
+        <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x81be" mmedelementsizebits="8" mmedcolcount="1"/>
+        <units>mg/stk</units>
+        <MATH equation="X*5.44705882353">
+            <VAR id="X"/>
+        </MATH>
+    </XDFCONSTANT>
+    <XDFCONSTANT uniqueid="0x2e">
+        <title>MAF MAX DIAG</title>
+        <CATEGORYMEM index="0" category="8"/>
+        <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x84b0" mmedelementsizebits="16" mmedcolcount="1"/>
+        <units>kg/hr</units>
+        <MATH equation="X*0.25">
+            <VAR id="X"/>
+        </MATH>
+    </XDFCONSTANT>
+    <XDFCONSTANT uniqueid="0x2f">
+        <title>Launch Control Enable 1</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x82fa" mmedelementsizebits="8" mmedcolcount="1"/>
+        <MATH equation="X">
+            <VAR id="X"/>
+        </MATH>
+    </XDFCONSTANT>
+    <XDFTABLE uniqueid="0x30">
+        <title>Launch Control Enable 2</title>
+        <CATEGORYMEM index="0" category="1"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="2"/>
+            <indexcount>2</indexcount>
+            <LABEL index="0" value="0"/>
+            <LABEL index="1" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8566" mmedelementsizebits="8" mmedrowcount="2" mmedcolcount="1"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x31">
+        <title>load 4 axis</title>
+        <CATEGORYMEM index="0" category="4"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="4"/>
+            <indexcount>4</indexcount>
+            <LABEL index="0" value="0"/>
+            <LABEL index="1" value="0"/>
+            <LABEL index="2" value="0"/>
+            <LABEL index="3" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x03" mmedaddress="0x9244" mmedelementsizebits="16" mmedrowcount="4" mmedcolcount="1"/>
+            <MATH equation="X*0.021193771626">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x32">
+        <title>rpm 4 axis</title>
+        <CATEGORYMEM index="0" category="4"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="4"/>
+            <indexcount>4</indexcount>
+            <LABEL index="0" value="0"/>
+            <LABEL index="1" value="0"/>
+            <LABEL index="2" value="0"/>
+            <LABEL index="3" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x03" mmedaddress="0x923a" mmedelementsizebits="16" mmedrowcount="4" mmedcolcount="1"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x33">
+        <title>sstm_n_dif_kor_6_6</title>
+        <CATEGORYMEM index="0" category="4"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="12"/>
+            <indexcount>12</indexcount>
+            <LABEL index="0" value="0"/>
+            <LABEL index="1" value="0"/>
+            <LABEL index="2" value="0"/>
+            <LABEL index="3" value="0"/>
+            <LABEL index="4" value="0"/>
+            <LABEL index="5" value="0"/>
+            <LABEL index="6" value="0"/>
+            <LABEL index="7" value="0"/>
+            <LABEL index="8" value="0"/>
+            <LABEL index="9" value="0"/>
+            <LABEL index="10" value="0"/>
+            <LABEL index="11" value="0"/>
+            <units>rpm</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x91c8" mmedelementsizebits="16" mmedrowcount="12" mmedcolcount="1"/>
+            <MATH equation="X*1-32768">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+    <XDFTABLE uniqueid="0x34">
+        <title>sstm_n_4_3</title>
+        <CATEGORYMEM index="0" category="4"/>
+        <XDFAXIS id="x">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="1"/>
+            <indexcount>1</indexcount>
+            <LABEL index="0" value="0"/>
+            <units>RPM</units>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="y">
+            <EMBEDDEDDATA mmedtypeflags="0x02" mmedelementsizebits="16" mmedcolcount="5"/>
+            <indexcount>5</indexcount>
+            <LABEL index="0" value="0"/>
+            <LABEL index="1" value="0"/>
+            <LABEL index="2" value="0"/>
+            <LABEL index="3" value="0"/>
+            <LABEL index="4" value="0"/>
+            <MATH equation="X">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+        <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x8b29" mmedelementsizebits="8" mmedrowcount="5" mmedcolcount="1"/>
+            <MATH equation="X*32">
+                <VAR id="X"/>
+            </MATH>
+        </XDFAXIS>
+    </XDFTABLE>
+</XDFFORMAT>
