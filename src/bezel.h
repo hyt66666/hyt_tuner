@@ -91,6 +91,7 @@ public:
 protected:
     void resizeEvent(QResizeEvent *e) override;
     void drawRow(QPainter *p, const QStyleOptionViewItem &opt, const QModelIndex &idx) const override;
+    void initViewItemOption(QStyleOptionViewItem *option) const override;
 private:
     bool m_fitting = false;
 };

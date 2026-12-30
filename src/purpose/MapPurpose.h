@@ -12,6 +12,7 @@
 #include <QStringList>
 #include <QVector>
 #include "romdata.h"
+#include "threadtr.h"
 
 // Guesses what an unnamed map is for, from its numbers alone.
 //
@@ -23,7 +24,7 @@
 //
 // The result is a hint for the user to confirm, never a definition.
 class MapPurpose {
-    Q_DECLARE_TR_FUNCTIONS(MapPurpose)
+    THREAD_TR_FUNCTIONS(MapPurpose)
 public:
     struct Scale {                   // physical = raw × factor + offset
         QString name, unit;

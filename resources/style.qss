@@ -222,6 +222,8 @@ QTreeWidget#projectTree {
 QTreeWidget#projectTree::item { padding: 2px 4px; min-height: 22px; }
 QTreeWidget#projectTree::item:hover, QTreeWidget#projectTree::item:selected,
 QTreeWidget#projectTree::branch:selected, QTreeWidget#projectTree::branch:hover:!selected { background: transparent; }
+QTreeWidget#historyChanges::item:hover, QTreeWidget#historyChanges::item:selected,
+QTreeWidget#historyChanges::branch:selected, QTreeWidget#historyChanges::branch:hover:!selected { background: transparent; }
 QTreeWidget#projectTree QHeaderView, QTreeWidget#projectTree QHeaderView::section { background: ${treeBg}; }
 QTreeWidget#projectTree QHeaderView::section { border-right: none; padding: 3px 8px; font-weight: 400; }
 QWidget#panelHead, QWidget#panelFoot { background: ${uiBg}; }

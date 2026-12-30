@@ -8,8 +8,13 @@
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QMap>
+#include <QFile>
 #include <QRandomGenerator>
+#include <QTemporaryDir>
+#include <QTranslator>
+#include <atomic>
 #include <functional>
+#include <thread>
 #include <utility>
 
 // The layouts below (which axes, which scaling, which size) are those that
@@ -352,6 +357,37 @@ int main(int argc, char **argv)
         t.start();
         MapPurpose::guess(big.data, big.maps, ByteOrder::BigEndian, {});
         qInfo() << big.maps.size() << "maps in" << t.elapsed() << "ms";
+    }
+    // A worker that looks for purposes and a window that opens meanwhile must
+    // not take the translation away from each other.
+    {
+        // MapPurpose/"Temperature-dependent value" is "T", Window/"Confirm" is "C".
+        const QByteArray qm = QByteArray::fromHex(
+            "3cb86418caef9c95cd211cbf60a1bddda7000000057a685f434e420000001008144755000000000a64d0cd00"
+            "00003c6900000060030000000200540800000000060000001b54656d70657261747572652d646570656e6465"
+            "6e742076616c7565070000000a4d6170507572706f7365010300000002004308000000000600000007436f6e"
+            "6669726d070000000657696e646f7701");
+        QTemporaryDir dir;
+        const QString file = dir.filePath("test.qm");
+        QFile f(file);
+        CHECK(f.open(QIODevice::WriteOnly) && f.write(qm) == qm.size(), "translation written");
+        f.close();
+        QTranslator window;
+        CHECK(window.load(file), "translation loaded");
+        QCoreApplication::installTranslator(&window);
+        threadtr::use(file);
+        std::atomic<bool> stop{false};
+        int inWorker = 0, inWindow = 0;
+        const auto translated = [] { return MapPurpose::names().contains(QStringLiteral("T")); };
+        std::thread worker([&] { while (!stop) inWorker += !translated(); });
+        for (int i = 0; i < 100000; ++i)
+            inWindow += QCoreApplication::translate("Window", "Confirm") != QLatin1String("C");
+        stop = true;
+        worker.join();
+        CHECK(inWindow == 0 && inWorker == 0, "texts stay translated");
+        threadtr::use(QString());
+        QCoreApplication::removeTranslator(&window);
+        CHECK(!translated(), "without a translator: as written");
     }
     return finish();
 }

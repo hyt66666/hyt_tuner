@@ -9,6 +9,7 @@
 #include <QWidget>
 
 #include "MapChanges.h"
+#include "MapCompareView.h"
 
 class Project;
 class QButtonGroup;
@@ -36,12 +37,16 @@ public:
 
     void goBack();
     void restoreSelectedMap();
+    void selectMap(const MapInfo &map);     // in the list of changes
 
 signals:
     void mapRequested(const MapInfo &map, Project *project);
     void offsetRequested(Project *project, uint32_t offset);
     void openRequested(Project *project, const QByteArray &rom, const QString &label);
     void statusMessage(const QString &text);
+    // The selected difference as pairs of maps. `open`: the user asked to see
+    // it; otherwise only a view that is already there has to follow.
+    void comparisonChanged(Project *project, const MapComparison &comparison, bool open);
 
 protected:
     void showEvent(QShowEvent *) override;
@@ -52,6 +57,7 @@ private:
     void refresh();                         // the list, when the panel is visible
     void showDetails();
     void fitColumns();
+    void showComparison(bool open);
     void rename();
     void exportRom();
     void fillMenu(QMenu *menu);
@@ -60,6 +66,7 @@ private:
 
     QPointer<Project>  m_project;
     mapchanges::Result m_result;
+    MapComparison      m_comparison;
     Compare            m_compare = Compare::Step;
     int                m_shownId = -1;       // what is selected, kept over a refresh
     bool               m_followNewest = true;

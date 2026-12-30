@@ -13,6 +13,7 @@
 #include <QStringList>
 #include <QVector>
 #include "romdata.h"
+#include "threadtr.h"
 
 // The user's own collection of map definitions, kept on this computer only.
 //
@@ -21,7 +22,7 @@
 // match() then recognises the same maps in a ROM that comes without any
 // definition file.  All functions may be called from any thread.
 class DefLibrary {
-    Q_DECLARE_TR_FUNCTIONS(DefLibrary)
+    THREAD_TR_FUNCTIONS(DefLibrary)
 public:
     struct Source {
         QString   label, producer, ecu, software;

@@ -232,6 +232,7 @@ set(SOURCES
     src/history/RomHistory.cpp
     src/history/MapChanges.cpp
     src/history/HistoryPanel.cpp
+    src/history/MapCompareView.cpp
     src/edit/SliderEditDlg.cpp
     src/edit/MapGrid.cpp
     src/edit/Formula.cpp
@@ -408,6 +409,8 @@ set(HEADERS
     src/history/RomHistory.h
     src/history/MapChanges.h
     src/history/HistoryPanel.h
+    src/history/MapCompareView.h
+    src/mapcelldelegate.h
     src/edit/SliderEditDlg.h
     src/edit/MapGrid.h
     src/edit/Formula.h
@@ -463,6 +466,7 @@ set(HEADERS
     src/crm/CustomerStore.h
     src/crm/CustomersDlg.h
     src/deflib/DefLibrary.h
+    src/threadtr.h
     src/purpose/MapPurpose.h
     src/purpose/MapPurposeDlg.h
     src/deflib/DefLibraryDlg.h

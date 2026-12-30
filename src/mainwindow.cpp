@@ -92,6 +92,7 @@
 #include "edit/AxisEditDlg.h"
 #include "crm/CustomersDlg.h"
 #include "deflib/DefLibraryDlg.h"
+#include "threadtr.h"
 #include "deflib/DefMatchDlg.h"
 #include "deflib/DefProject.h"
 #include "purpose/MapPurposeDlg.h"
@@ -839,9 +840,13 @@ MainWindow::MainWindow(QWidget *parent)
     });
     connect(m_historyPanel, &HistoryPanel::statusMessage, this,
             [this](const QString &text) { statusBar()->showMessage(text, 6000); });
-    connect(m_historyPanel, &HistoryPanel::mapRequested, this, &MainWindow::onMapActivated);
+    connect(m_historyPanel, &HistoryPanel::mapRequested, this, [this](const MapInfo &map, Project *project) {
+        onMapActivated(map, project);
+        openMapViewer(project, map);
+    });
     connect(m_historyPanel, &HistoryPanel::offsetRequested, this, &MainWindow::showOffset);
     connect(m_historyPanel, &HistoryPanel::openRequested, this, &MainWindow::openCopy);
+    connect(m_historyPanel, &HistoryPanel::comparisonChanged, this, &MainWindow::showComparison);
 
     // ── Control-module panel (BCM) — hidden until a module dump is detected,
     // then auto-revealed and pinned on the right. Read-only in this build. ──
@@ -930,6 +935,7 @@ void MainWindow::loadLanguage(const QString &lang)
     qWarning() << "loadLanguage:" << lang
                << "app loaded:" << appOk << "Qt loaded:" << qtOk;
 
+    threadtr::use(appOk ? m_appTr.filePath() : QString());
     qApp->installTranslator(&m_qtTr);
     qApp->installTranslator(&m_appTr);
 
@@ -6654,7 +6660,7 @@ void MainWindow::retileWindows()
         record.dock->toggleView(true);
     }
     for (const auto &record : m_workspaceViews) {
-        if (record.kind != WorkspaceViewRecord::Kind::MapEditor || !record.dock)
+        if (record.kind == WorkspaceViewRecord::Kind::HexView || !record.dock)
             continue;
         if (auto *hex = projectDock(record.project))
             m_dockManager->addDockWidget(ads::CenterDockWidgetArea, record.dock,
@@ -7100,6 +7106,43 @@ void MainWindow::onWorkspaceDockActivated()
     // Apply current toolbar display params and font size to the newly activated view
     applyDisplayFormat();
     if (auto *v = activeView()) v->setFontSize(m_fontSize);
+}
+
+// The maps of the change log, before and after, in one tab per project.
+void MainWindow::showComparison(Project *project, const MapComparison &comparison, bool open)
+{
+    if (!project) return;
+    ads::CDockWidget *dock = nullptr;
+    MapCompareView *view = nullptr;
+    for (const auto &record : m_workspaceViews)
+        if (record.project == project && record.kind == WorkspaceViewRecord::Kind::Compare && record.dock) {
+            dock = record.dock;
+            view = qobject_cast<MapCompareView *>(record.content.data());
+        }
+    if (!view) {
+        if (!open) return;
+        view = new MapCompareView;
+        dock = new ads::CDockWidget(m_dockManager, tr("Before / After"));
+        dock->setObjectName(QStringLiteral("compare_%1").arg(workspaceProjectKey(project)));
+        dock->setFeatures(ads::CDockWidget::DefaultDockWidgetFeatures
+                          | ads::CDockWidget::DockWidgetDeleteOnClose
+                          | ads::CDockWidget::CustomCloseHandling);
+        dock->setMinimumSize(360, 280);
+        dock->setWidget(view, ads::CDockWidget::ForceNoScrollArea);
+        connect(view, &MapCompareView::mapShown, m_historyPanel, &HistoryPanel::selectMap);
+        connect(view, &MapCompareView::openRequested, this,
+                [this, target = QPointer<Project>(project)](const MapInfo &map) {
+            if (target) emit m_historyPanel->mapRequested(map, target);
+        });
+        auto *hex = projectDock(project);
+        m_dockManager->addDockWidget(ads::CenterDockWidgetArea, dock, hex ? hex->dockAreaWidget() : nullptr);
+        registerWorkspaceDock(project, dock, view, WorkspaceViewRecord::Kind::Compare, {});
+    }
+    view->setComparison(comparison);
+    if (!open) return;
+    dock->toggleView(true);
+    dock->raise();
+    m_activeWorkspaceDock = dock;
 }
 
 void MainWindow::openMapEditor(const QByteArray &romData, const MapInfo &map,
@@ -8259,15 +8302,22 @@ bool MainWindow::closeWorkspaceDock(ads::CDockWidget *dock)
 
     Project *project = nullptr;
     for (const auto &record : m_workspaceViews) {
-        if (record.dock == dock)
-            project = record.project;
+        if (record.dock != dock) continue;
+        project = record.project;
+        // Only shows what the change log holds: neither closing nor keeping it
+        // decides about the project.
+        if (record.kind == WorkspaceViewRecord::Kind::Compare) {
+            dock->closeDockWidget();
+            return true;
+        }
     }
     if (!project)
         return false;
 
     int liveViewCount = 0;
     for (const auto &record : m_workspaceViews)
-        if (record.project == project && record.dock)
+        if (record.project == project && record.dock
+            && record.kind != WorkspaceViewRecord::Kind::Compare)
             ++liveViewCount;
 
     const bool forceDocumentClose = m_forceProjectClose.contains(project);

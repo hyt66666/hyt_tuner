@@ -302,7 +302,7 @@ private:
     };
     enum class CloseIntent { UnreferencedViewClose, ExplicitProjectClose };
     struct WorkspaceViewRecord {
-        enum class Kind { HexView, MapEditor };
+        enum class Kind { HexView, MapEditor, Compare };
         Project *project = nullptr;
         QPointer<ads::CDockWidget> dock;
         QPointer<QWidget> content;
@@ -702,6 +702,7 @@ private:
     void onSavepointsSwitchProject();
     void onDiffRowActivated(quint32 address);
     void openCopy(Project *parent, const QByteArray &rom, const QString &label);
+    void showComparison(Project *project, const struct MapComparison &comparison, bool open);
     void onProjectDataChangedForDiff();   // refreshes DiffPanel when any
                                           // open project's bytes change
     void onDiffAlignmentChanged();        // re-aligns B/C views from A's

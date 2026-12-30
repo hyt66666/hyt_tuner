@@ -25,6 +25,7 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QScrollBar>
 #include <QSplitter>
 #include <QStyledItemDelegate>
@@ -284,7 +285,10 @@ HistoryPanel::HistoryPanel(QWidget *parent) : QWidget(parent)
     connect(menu, &QMenu::aboutToShow, this, [this, menu] { menu->clear(); fillMenu(menu); });
     connect(m_search, &QLineEdit::textChanged, this, &HistoryPanel::refresh);
     connect(m_onlyNamed, &QToolButton::toggled, this, &HistoryPanel::refresh);
-    connect(m_modes, &QButtonGroup::idClicked, this, [this](int id) { setCompare(Compare(id)); });
+    connect(m_modes, &QButtonGroup::idClicked, this, [this](int id) {
+        setCompare(Compare(id));
+        showComparison(true);
+    });
     connect(m_back, &QPushButton::clicked, this, &HistoryPanel::goBack);
     connect(m_name, &QPushButton::clicked, this, &HistoryPanel::rename);
     connect(m_list, &QListWidget::currentItemChanged, this, [this] {
@@ -293,7 +297,13 @@ HistoryPanel::HistoryPanel(QWidget *parent) : QWidget(parent)
         m_followNewest = m_project && i == m_project->history().size() - 1;
         m_shownId = m_project && i >= 0 ? m_project->history().at(i).id : 0;
         showDetails();
+        if (m_list->hasFocus()) showComparison(true);
     });
+    connect(m_list, &QListWidget::itemClicked, this, [this] { showComparison(true); });
+    connect(m_changes, &QTreeWidget::currentItemChanged, this, [this] {
+        if (m_changes->hasFocus()) showComparison(true);
+    });
+    connect(m_changes, &QTreeWidget::itemClicked, this, [this] { showComparison(true); });
     connect(m_list, &QListWidget::customContextMenuRequested, this, [this](const QPoint &at) {
         if (!m_list->itemAt(at) || selected() < -1) return;
         QMenu menu(this);
@@ -328,6 +338,7 @@ void HistoryPanel::retranslate()
     m_search->setPlaceholderText(tr("Search changes, maps, versions"));
     m_onlyNamed->setToolTip(tr("Show only versions with a name"));
     m_modes->button(0)->setText(tr("This change"));
+    m_list->setToolTip(tr("Click a version to see its maps before and after the change"));
     m_modes->button(0)->setToolTip(tr("What was changed in this step"));
     m_modes->button(1)->setText(tr("To now"));
     m_modes->button(1)->setToolTip(tr("What has become different between this version and now"));
@@ -475,6 +486,9 @@ const mapchanges::Map *HistoryPanel::mapAt(const QTreeWidgetItem *item) const
 
 void HistoryPanel::showDetails()
 {
+    // Whatever way this ends, the compared maps follow.
+    const auto follow = qScopeGuard([this] { showComparison(false); });
+    m_comparison = {};
     m_changes->clear();
     m_result = {};
     const int i = selected();
@@ -520,6 +534,24 @@ void HistoryPanel::showDetails()
         break;
     }
     m_result = mapchanges::compare(before, after, m_project->maps, m_project->autoDetectedMaps, m_project->byteOrder);
+
+    m_comparison.before = before;
+    m_comparison.after = after;
+    m_comparison.order = m_project->byteOrder;
+    m_comparison.leftTitle = left;
+    m_comparison.rightTitle = right;
+    auto label = [&](int k) {
+        const QString own = h.name(k);
+        const QDateTime time = k < 0 ? h.firstTime() : h.at(k).lastTime;
+        return (k < 0 ? describe(k) : QStringLiteral("#%1").arg(h.at(k).id))
+             + (own.isEmpty() ? QString() : QLatin1Char(' ') + own)
+             + time.toString(QStringLiteral("  ·  MM-dd HH:mm"));
+    };
+    m_comparison.leftNote = m_compare == Compare::Step ? label(qMax(-1, i - 1))
+                          : m_compare == Compare::Now ? label(i) : QString();
+    m_comparison.rightNote = label(m_compare == Compare::Now ? newest : i);
+    for (const auto &m : m_result.maps)
+        if (!m_comparison.maps.contains(m.map)) m_comparison.maps.append(m.map);
 
     const QString name = h.name(i);
     m_title->setText(name.isEmpty() ? describe(i) : name + QStringLiteral(" — ") + describe(i));
@@ -622,6 +654,25 @@ void HistoryPanel::showDetails()
     if (m_changes->topLevelItemCount() == 1) m_changes->topLevelItem(0)->setExpanded(true);
     fitColumns();
     m_changes->setUpdatesEnabled(true);
+}
+
+void HistoryPanel::showComparison(bool open)
+{
+    if (const auto *map = mapAt(m_changes->currentItem()))
+        m_comparison.current = int(m_comparison.maps.indexOf(map->map));
+    emit comparisonChanged(m_project, m_comparison, open && !m_comparison.maps.isEmpty());
+}
+
+void HistoryPanel::selectMap(const MapInfo &map)
+{
+    m_comparison.current = int(qMax<qsizetype>(0, m_comparison.maps.indexOf(map)));
+    for (int i = 0; i < m_changes->topLevelItemCount(); ++i)
+        if (const auto *m = mapAt(m_changes->topLevelItem(i)); m && m->map == map) {
+            const QSignalBlocker quiet(m_changes);
+            m_changes->setCurrentItem(m_changes->topLevelItem(i));
+            m_changes->viewport()->update();
+            return;
+        }
 }
 
 // The numbers that can be seen get what they need, the names the rest.

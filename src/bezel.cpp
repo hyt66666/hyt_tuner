@@ -166,7 +166,8 @@ protected:
         p.setFont(f);
         p.setPen(Theme::faint());
         const QFontMetrics fm(f);
-        const QRect r = rect().adjusted(8, 4, -6, -4);
+        const int edge = height() < 2 * fm.height() + 8 ? 1 : 4;
+        const QRect r = rect().adjusted(8, edge, -6, -edge);
         const QString right = QStringLiteral(" \u2192"), down = QStringLiteral(" \u2193");
         if (!x.isEmpty())
             p.drawText(r, Qt::AlignRight | Qt::AlignTop,
@@ -344,6 +345,14 @@ void SoftTree::drawRow(QPainter *p, const QStyleOptionViewItem &opt, const QMode
         p->restore();
     }
     QTreeWidget::drawRow(p, opt, idx);
+}
+
+void SoftTree::initViewItemOption(QStyleOptionViewItem *option) const
+{
+    QTreeWidget::initViewItemOption(option);
+    // drawRow() marks the selected row: without this the system colour shows
+    // through around its arrow.
+    option->palette.setColor(QPalette::Highlight, Qt::transparent);
 }
 
 } // namespace UI

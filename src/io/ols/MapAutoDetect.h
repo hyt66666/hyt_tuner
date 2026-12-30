@@ -13,6 +13,7 @@
 #include <cstdint>
 
 #include "../../romdata.h"
+#include "../../threadtr.h"
 
 class Project;
 
@@ -59,7 +60,7 @@ struct MapAutoDetectOptions {
 };
 
 class MapAutoDetect {
-    Q_DECLARE_TR_FUNCTIONS(ols::MapAutoDetect)
+    THREAD_TR_FUNCTIONS(ols::MapAutoDetect)
 public:
     /// Candidates in descending score order.
     static QVector<MapCandidate> scan(const QByteArray &rom,

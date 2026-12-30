@@ -8667,6 +8667,10 @@ Choose No for a customer: with the tables, anyone can copy your tune.</source>
         <source>ROM file loaded: %1</source>
         <translation>载入 ROM 文件：%1</translation>
     </message>
+    <message>
+        <source>Before / After</source>
+        <translation>改前 / 改后</translation>
+    </message>
 </context>
 <context>
     <name>Map3DSimWidget</name>
@@ -16391,6 +16395,65 @@ Maximum %4 at %5 s</source>
     <message>
         <source>Export This Version…</source>
         <translation>导出这一版…</translation>
+    </message>
+    <message>
+        <source>Click a version to see its maps before and after the change</source>
+        <translation>点一个版本，中间会并排显示改前和改后的映射图</translation>
+    </message>
+</context>
+<context>
+    <name>MapCompareView</name>
+    <message>
+        <source>Previous changed map</source>
+        <translation>上一张改过的图</translation>
+    </message>
+    <message>
+        <source>Next changed map</source>
+        <translation>下一张改过的图</translation>
+    </message>
+    <message>
+        <source>Highlight changes</source>
+        <translation>突出改动</translation>
+    </message>
+    <message>
+        <source>Lets the cells that stayed the same stand back</source>
+        <translation>没改过的格子淡下去</translation>
+    </message>
+    <message>
+        <source>Open Map</source>
+        <translation>打开映射图</translation>
+    </message>
+    <message>
+        <source>Opens this map for editing</source>
+        <translation>打开这张图来编辑</translation>
+    </message>
+    <message>
+        <source>No known map is different here.</source>
+        <translation>这里没有已知的映射图发生变化。</translation>
+    </message>
+    <message>
+        <source>This breakpoint was changed.</source>
+        <translation>这个刻度改过。</translation>
+    </message>
+    <message>
+        <source>%1 of %2 cells changed</source>
+        <translation>共 %2 格，改了 %1 格</translation>
+    </message>
+    <message>
+        <source>Only the axis changed</source>
+        <translation>只改了坐标轴</translation>
+    </message>
+    <message>
+        <source>▲ %1 up</source>
+        <translation>▲ 加大 %1 格</translation>
+    </message>
+    <message>
+        <source>▼ %1 down</source>
+        <translation>▼ 减小 %1 格</translation>
+    </message>
+    <message>
+        <source>unchanged</source>
+        <translation>没有改动</translation>
     </message>
 </context>
 </TS>

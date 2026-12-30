@@ -8,6 +8,7 @@
 #include <QByteArray>
 #include <QCoreApplication>
 #include <QString>
+#include "threadtr.h"
 
 // Siemens VDO SIMK41/SIMK43 engine ECUs of Hyundai and Kia (Infineon C167,
 // little-endian).  Header and checksum layouts follow the OpenGK
@@ -16,7 +17,7 @@
 // Maps and axes lie in separate areas and only the program code connects
 // them, so a scan for complete map records finds nothing useful here.
 class Simk4x {
-    Q_DECLARE_TR_FUNCTIONS(Simk4x)
+    THREAD_TR_FUNCTIONS(Simk4x)
 public:
     struct Info {
         bool    ok = false;
