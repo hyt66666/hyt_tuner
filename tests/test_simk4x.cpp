@@ -5,7 +5,9 @@
 #include "testutil.h"
 #include "checksummanager.h"
 #include "ecu/Simk4x.h"
+#include "ecu/Simk4xMaps.h"
 #include "ecu/Simk4xMover.h"
+#include "io/ols/MapAutoDetect.h"
 #include "ecudetector.h"
 #include "io/XdfIo.h"
 #include <QCoreApplication>
@@ -141,6 +143,147 @@ void testMove()
           && Simk4xMover::versionIn("AAAA-20250207-155136").isEmpty() && Simk4xMover::versionIn("1655022").isEmpty(), "versionIn");
 }
 
+// ── Maps read from the program code ──────────────────────────────────────────
+
+// Writes a program into a ROM.
+struct Assembler {
+    QByteArray &d;
+    int at;
+    void word(quint16 w) { put16(d, at, w); at += 2; }
+    void op(quint8 o, quint8 arg) { word(quint16(o | arg << 8)); }
+    void op(quint8 o, quint8 arg, quint16 operand) { op(o, arg); word(operand); }
+    void point(int reg, int file) { op(0xE6, quint8(0xF0 + reg), operand(file)); }           // MOV Rn, #address
+    void input(quint16 variable, int bytes) { op(bytes == 1 ? 0xC2 : 0xF2, 0xFD, variable); }  // … r13, variable
+    void call(int file) { op(0xDA, quint8(8 + (file >> 16)), quint16(file)); }
+    void ret() { op(0xDB, 0); }
+    void jump(int from, quint8 condition, int to) { d[from] = char(condition << 4 | 0xD); d[from + 1] = char((to - from - 2) / 2); }
+};
+
+void testMaps()
+{
+    using Role = Simk4xMaps::Role;
+    QByteArray d = build({0x80000, 0x8000, 0xEEE0, 0x10010, 0x80000});
+    std::fill(d.begin() + 0x10200, d.end(), char(0xFF));
+    const auto put8 = [&](int at, const QVector<int> &v) { d[at] = char(v.size()); for (int i = 0; i < v.size(); ++i) d[at + 1 + i] = char(v[i]); };
+    const auto putWords = [&](int at, const QVector<int> &v) { put16(d, at, quint16(v.size())); for (int i = 0; i < v.size(); ++i) put16(d, at + 2 + 2 * i, quint16(v[i])); };
+    putWords(0x8800, {700, 1000, 1500, 2000, 3000, 4000, 5000, 6000});      // rpm
+    putWords(0x8820, {2359, 4718, 7077, 9436});                              // load
+    put8(0x8840, {24, 51, 77, 104, 131, 184});                               // temperature
+    put8(0x8850, {24, 37, 51, 64, 77, 91, 117, 144});                        // the same variable
+    put8(0x8860, {15, 33, 55});                                              // upper half of the load
+    put8(0x8870, {50, 20, 90});                                              // not sorted
+    put8(0x8878, {90, 50, 20});                                              // downwards
+    put8(0x8880, {11, 13, 17, 23, 29});                                      // says nothing
+
+    // Routines: made up, only their fingerprints matter.
+    QVector<Simk4xMaps::Routine> routines;
+    Assembler lib{d, 0x40000};
+    const auto routine = [&](Role role, int bytes) {
+        const int start = lib.at;
+        lib.op(0xF0, quint8(0x10 + routines.size()));
+        lib.op(0xF2, 0xF4, quint16(0xF000 + routines.size()));
+        lib.ret();
+        routines.append({lib.at - start, Simk4xMaps::fingerprint(d, start, lib.at - start), role, bytes});
+        return start;
+    };
+    const int rows1 = routine(Role::Rows, 1), rows2 = routine(Role::Rows, 2), columns1 = routine(Role::Columns, 1),
+              columns2 = routine(Role::Columns, 2), curve1 = routine(Role::Curve, 1), map1 = routine(Role::Map, 1),
+              map2 = routine(Role::Map, 2);
+    Assembler c{d, 0x20000};
+    c.op(0xE6, 0, 0x22); c.op(0xE6, 2, 0x23);                                // data pages
+    const auto axis = [&](int header, quint16 variable, int bytes, int call) { c.point(12, header); c.input(variable, bytes); c.call(call); };
+    // a plain map, then a second one with the same axes
+    axis(0x8800, 0xF564, 2, rows2); axis(0x8820, 0xF4E8, 2, columns2);
+    c.point(12, 0xA000); c.call(map1); c.point(12, 0xC100); c.call(map2); c.ret();
+    // two variants, one lookup
+    axis(0x8840, 0xC58A, 1, rows1);
+    const int branch = c.at; c.word(0); c.point(12, 0xA100);
+    const int over = c.at; c.word(0);
+    c.jump(branch, 3, c.at); c.point(12, 0xA110);
+    c.jump(over, 0, c.at); c.call(curve1); c.ret();
+    // the address survives a call in r6, not in r1; a calculated one is unknown
+    c.point(6, 0xA200); c.point(1, 0xA280);
+    axis(0x8850, 0xC58A, 1, rows1);
+    c.op(0xF0, 0xC6); c.call(curve1);
+    c.op(0xF0, 0xC1); c.call(curve1);
+    c.point(12, 0xA2C0); c.op(0x00, 0xC4); c.call(curve1); c.ret();
+    // axes that are or are not usable, an address outside, a loop
+    axis(0x8870, 0xC600, 1, rows1); c.point(12, 0xA300); c.call(curve1);
+    axis(0x8878, 0xC602, 1, rows1); c.point(12, 0xA310); c.call(curve1);
+    const int loop = c.at;
+    axis(0x8880, 0xC604, 1, rows1); axis(0x8860, 0xF4E9, 1, columns1); c.point(12, 0xA320); c.call(map1);
+    c.op(0xE6, 0xFC, 0x5000); c.call(map1);
+    const int back = c.at; c.word(0); c.jump(back, 2, loop); c.ret();
+    // paths with different axes meet; most lookups name the right one
+    for (int i = 0; i < 2; ++i) { axis(0x8840, 0xC58A, 1, rows1); c.point(12, 0xA400); c.call(curve1); c.ret(); }
+    const int skip = c.at; c.word(0); axis(0x8840, 0xC58A, 1, rows1);
+    const int join = c.at; c.word(0);
+    c.jump(skip, 2, c.at); axis(0x8880, 0xC604, 1, rows1);
+    c.jump(join, 0, c.at); c.point(12, 0xA400); c.call(curve1); c.ret();
+
+    const auto maps = Simk4xMaps::find(d, routines);
+    const auto at = [&](int address) { for (const auto &m : maps) if (m.address == address) return m; return Simk4xMaps::Map{}; };
+    const Simk4xMaps::Axis rpm{0x8802, 8, 2, 0xF564}, load{0x8822, 4, 2, 0xF4E8}, cold{0x8841, 6, 1, 0xC58A};
+    CHECK(at(0xA000) == (Simk4xMaps::Map{0xA000, 1, load, rpm}), "map");
+    CHECK(at(0xC100) == (Simk4xMaps::Map{0xC100, 2, load, rpm}), "second map on another page");
+    CHECK(at(0xA100) == (Simk4xMaps::Map{0xA100, 1, cold, {}}) && at(0xA110) == (Simk4xMaps::Map{0xA110, 1, cold, {}}), "variants");
+    CHECK(at(0xA200).columns.count == 8 && !at(0xA280).address && !at(0xA2C0).address, "registers");
+    CHECK(!at(0xA300).address && at(0xA310).columns.count == 3, "order of the axis");
+    CHECK(at(0xA320).columns.count == 3 && at(0xA320).rows.count == 5, "loop");
+    CHECK(at(0xA400).columns == cold, "majority");
+    CHECK(maps.size() == 8, "nothing else" << maps.size());
+    CHECK(Simk4xMaps::find(d).isEmpty() && ols::MapAutoDetect::scan(d, 0).isEmpty(), "unknown program: no maps rather than wrong ones");
+
+    // Units
+    const auto unit = [&](const QVector<MapInfo> &defined, const Simk4xMaps::Axis &a) { return Simk4xMaps::Units(d, maps, defined).of(a); };
+    CHECK(unit({}, cold).scaling.unit == QString::fromUtf8("°C") && !unit({}, cold).sure, "temperature from round numbers" << unit({}, cold).scaling.unit);
+    CHECK(unit({}, rpm).name == "RPM" && !unit({}, at(0xA320).rows).isKnown(), "rpm; nothing for odd numbers");
+    MapInfo known = table("Ignition", 0xB000, 4, 8, 1);
+    known.xAxis.hasPtsAddress = known.xAxis.hasScaling = true;
+    known.xAxis.ptsAddress = 0x8822; known.xAxis.ptsDataSize = 2; known.xAxis.ptsDataType = 3;
+    known.xAxis.scaling.type = CompuMethod::Type::Linear; known.xAxis.scaling.linA = 0.02; known.xAxis.scaling.unit = "mg/stroke";
+    const auto u = unit({known}, load), upper = unit({known}, at(0xA320).columns);
+    CHECK(u.sure && u.scaling.unit == "mg/stroke" && u.scaling.linA == 0.02, "from a definition");
+    CHECK(upper.sure && qFuzzyCompare(upper.scaling.linA, 5.12) && upper.scaling.unit == "mg/stroke", "upper half" << upper.scaling.linA);
+    const Simk4xMaps::Axis elsewhere{0x9000, 4, 2, 0xF4E8};
+    CHECK(unit({known}, elsewhere).scaling.linA == 0.02, "same variable, other axis");
+    // Two axes of one variable, defined differently: unknown for all others
+    MapInfo a = known, b = known;
+    a.xAxis.ptsAddress = 0x8841; b.xAxis.ptsAddress = 0x8851;
+    a.xAxis.ptsDataSize = b.xAxis.ptsDataSize = 1; a.xAxis.ptsDataType = b.xAxis.ptsDataType = 1;
+    b.xAxis.scaling.linA = 3;
+    CHECK(!unit({a, b}, {0x9000, 4, 1, 0xC58A}).isKnown() && unit({a, b}, cold).scaling.linA == 0.02, "contradiction");
+
+    // Definitions that do not match the program
+    MapInfo right = table("Right", 0xA000, 4, 8, 1), wrong = right, longer = table("Two in one", 0xA320, 3, 10, 1),
+            curve = table("Curve", 0xA100, 1, 6, 1), axisTable = table("Temperature axis", 0x8840, 6, 1, 1);
+    const auto point = [](AxisInfo &x, int address, int bytes) {
+        x.hasPtsAddress = true; x.ptsAddress = uint32_t(address); x.ptsDataSize = bytes; x.ptsDataType = bytes == 1 ? 1 : 3;
+    };
+    point(right.xAxis, 0x8822, 2); point(right.yAxis, 0x8802, 2);
+    wrong.name = "Wrong"; point(wrong.xAxis, 0x8822, 2); point(wrong.yAxis, 0x8841, 1);
+    point(curve.yAxis, 0x8840, 1);
+    curve.yAxis.hasScaling = true; curve.yAxis.scaling.unit = "K";
+    QVector<MapInfo> defined = {right, wrong, longer, curve, axisTable, table("Elsewhere", 0xB800, 5, 5, 1)};
+    const QStringList changed = Simk4xMaps::correct(d, maps, defined);
+    CHECK(changed == QStringList({"Temperature axis", "Wrong", "Two in one", "Curve"}), "corrected" << changed);
+    CHECK(defined[1].yAxis.ptsAddress == 0x8802 && defined[1].yAxis.ptsDataSize == 2 && defined[1].yAxis.scaling.unit == "1/min", "axis replaced");
+    CHECK(defined[2].dimensions.y == 5 && defined[2].length == 15 && defined[2].yAxis.ptsAddress == 0x8881, "size and missing axes");
+    CHECK(defined[3].dimensions.y == 6 && defined[3].yAxis.ptsAddress == 0x8841 && defined[3].yAxis.scaling.unit == "K", "off by one keeps the unit");
+    CHECK(defined[4].address == 0x8841 && defined[5].address == 0xB800, "axis table");
+    CHECK(Simk4xMaps::correct(d, maps, defined).isEmpty(), "nothing left to correct");
+
+    // Any bytes must be survived.
+    QRandomGenerator rnd(3);
+    for (int round = 0; round < 20; ++round) {
+        QByteArray x = d;
+        for (int i = 0; i < 4000; ++i) x[int(rnd.bounded(round % 2 ? 0x8060 : 0x20000, 0x20400))] = char(rnd.bounded(256));
+        if (round % 5 == 0) for (int i = 0x20000; i < 0x60000; ++i) x[i] = char(rnd.bounded(256));
+        for (const auto &m : Simk4xMaps::find(x, routines))
+            CHECK(m.address >= 0x8060 && m.address + m.bytes * m.columns.count * qMax(1, m.rows.count) <= 0x10000, "inside the calibration");
+    }
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -230,5 +373,6 @@ int main(int argc, char **argv)
         CHECK(res.maps[2].xAxis.ptsAddress == 0x54 && res.maps[2].xAxis.ptsDataSize == 1, "short table: the same");
     }
     testMove();
+    testMaps();
     return finish();
 }

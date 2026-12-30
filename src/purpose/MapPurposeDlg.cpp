@@ -42,6 +42,15 @@ MapPurposeDlg::MapPurposeDlg(const QByteArray &rom, const MapInfo &map, ByteOrde
                              const MapPurpose::Guess &guess, const QStringList &usedNames, QWidget *parent)
     : QDialog(parent), m_rom(rom), m_map(map), m_order(order), m_guess(guess), m_used(usedNames)
 {
+    // Units that are known already need no guess.
+    const auto keep = [](MapPurpose::Scale &scale, const AxisInfo &axis) {
+        if (scale.isKnown() || !axis.hasScaling || axis.scaling.type == CompuMethod::Type::RationalFunction) return;
+        const bool linear = axis.scaling.type == CompuMethod::Type::Linear;
+        scale = {axis.inputName.isEmpty() ? axis.scaling.unit : axis.inputName, axis.scaling.unit,
+                 linear ? axis.scaling.linA : 1, linear ? axis.scaling.linB : 0};
+    };
+    keep(m_guess.x, map.xAxis);
+    keep(m_guess.y, map.yAxis);
     setWindowTitle(tr("What is %1 for?").arg(map.name));
     resize(720, 0);
     auto *root = new QVBoxLayout(this);

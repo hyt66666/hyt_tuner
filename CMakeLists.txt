@@ -140,6 +140,7 @@ set(SOURCES
     src/ecudetector.cpp
     src/ecu/Simk4x.cpp
     src/ecu/Simk4xMover.cpp
+    src/ecu/Simk4xMaps.cpp
     src/obdunlock/obdunlock.cpp
     src/obdunlock/obdunlock.h
     src/romparser.cpp
@@ -330,6 +331,8 @@ set(HEADERS
     src/ecudetector.h
     src/ecu/Simk4x.h
     src/ecu/Simk4xMover.h
+    src/ecu/Simk4xMaps.h
+    src/ecu/Simk4xCode.h
     src/romparser.h
     src/appconfig.h
     src/configdialog.h
@@ -644,6 +647,10 @@ endif()
 # tuning in MapAutoDetect.cpp can be tracked run-over-run.
 add_executable(test_mapdetect_corpus tests/test_mapdetect_corpus.cpp
     src/io/ols/MapAutoDetect.cpp
+    src/ecu/Simk4x.cpp
+    src/ecu/Simk4xMaps.cpp
+    src/edit/MapGrid.cpp
+    src/mapvaluecodec.cpp
     src/io/ols/KpImporter.cpp
     src/io/ols/ZipDecompressor.cpp
 )
@@ -720,6 +727,9 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
     src/datalog/PullDetector.cpp
     src/datalog/MapOverlay.cpp
     src/io/ols/MapAutoDetect.cpp
+    src/ecu/Simk4x.cpp
+    src/ecu/Simk4xMaps.cpp
+    src/ecu/Simk4xMover.cpp
 )
 target_include_directories(rx14_editcore PUBLIC src)
 target_link_libraries(rx14_editcore PUBLIC Qt6::Core Qt6::Gui)
@@ -731,8 +741,6 @@ endforeach()
 
 # ── Siemens SIMK4x: recognition, checksums, linked XDF axes ───────────────
 add_executable(test_simk4x tests/test_simk4x.cpp tests/testutil.h
-    src/ecu/Simk4x.cpp
-    src/ecu/Simk4xMover.cpp
     src/ecudetector.cpp
     src/checksummanager.cpp
     src/checksummanager.h

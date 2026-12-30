@@ -386,6 +386,8 @@ QStringList MapPurpose::names()
 MapPurpose::Guesses MapPurpose::guess(const QByteArray &rom, const QVector<MapInfo> &maps, ByteOrder order,
                                       const QString &ecu)
 {
+    // Siemens scalings differ; a match with the Bosch ones would be chance.
+    if (ecu.startsWith(QLatin1String("SIMK"))) return {};
     QVector<Item> items;
     for (const MapInfo &m : maps) {
         if (!mapgrid::fits(rom, m)) continue;

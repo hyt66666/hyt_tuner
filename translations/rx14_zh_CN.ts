@@ -8358,10 +8358,6 @@ Choose No for a customer: with the tables, anyone can copy your tune.</source>
         <translation>用途（推测）</translation>
     </message>
     <message>
-        <source>This ECU stores its axes apart from the maps, so maps cannot be detected automatically. Use an XDF file or the definition library.</source>
-        <translation>这款 ECU 的坐标轴和映射图是分开存放的，无法自动检测映射图。请使用 XDF 文件或定义库。</translation>
-    </message>
-    <message>
         <source>This XDF was made for %1, but this ROM is %2. Its addresses do not fit here.</source>
         <translation>这个 XDF 是为 %1 制作的，而当前 ROM 是 %2，里面的地址对不上。</translation>
     </message>
@@ -8404,6 +8400,20 @@ Choose No for a customer: with the tables, anyone can copy your tune.</source>
     <message>
         <source>Not found and left out:</source>
         <translation>没有找到，未导入：</translation>
+    </message>
+    <message>
+        <source>Places, sizes and axes were read from the program code. Units come from the maps that are defined already, or from round axis values; names are not in the ROM.</source>
+        <translation>位置、尺寸和坐标轴都是从程序代码里读出来的。单位来自已有定义的映射图，或根据坐标轴的整数刻度推断；ROM 里没有名称。</translation>
+    </message>
+    <message>
+        <source>This ECU stores its axes apart from the maps, and its program differs from the known versions. Use an XDF file or the definition library.</source>
+        <translation>这款 ECU 的坐标轴和映射图是分开存放的，而它的程序又和已知版本不同，无法自动检测。请使用 XDF 文件或定义库。</translation>
+    </message>
+    <message numerus="yes">
+        <source>The program of this ECU uses other axes or sizes for %n of these definitions. They were corrected:</source>
+        <translation>
+            <numerusform>其中 %n 条定义的坐标轴或尺寸与这款 ECU 程序实际使用的不一致，已按程序更正：</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -13353,6 +13363,22 @@ A 系列：%1 · B 系列：%2</translation>
     <message>
         <source>Auto-detected: %1</source>
         <translation>自动检测：%1</translation>
+    </message>
+    <message>
+        <source>%1: %2 (presumably)</source>
+        <translation>%1：%2（推断）</translation>
+    </message>
+    <message>
+        <source>same axes as “%1”</source>
+        <translation>坐标轴与“%1”相同</translation>
+    </message>
+    <message>
+        <source>%1, %2, read from the program code</source>
+        <translation>%1，%2，读自程序代码</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1：%2</translation>
     </message>
 </context>
 <context>

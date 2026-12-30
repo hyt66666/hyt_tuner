@@ -68,6 +68,7 @@
 #include "accountwidget.h"
 #include "ecudetector.h"
 #include "ecu/Simk4x.h"
+#include "ecu/Simk4xMaps.h"
 #include "ecu/Simk4xMover.h"
 #include "romparser.h"
 #include "mappackdlg.h"
@@ -4293,14 +4294,6 @@ void MainWindow::cancelMapScan(Project *project)
 void MainWindow::runMapAutoDetectOnImport(Project *project)
 {
     if (!project || project->currentData.isEmpty()) return;
-    // Nothing but false hits there, see Simk4x.h.
-    if (Simk4x::identify(project->currentData).ok) {
-        statusBar()->showMessage(
-            tr("This ECU stores its axes apart from the maps, so maps cannot be detected automatically. "
-               "Use an XDF file or the definition library."), 15000);
-        return;
-    }
-
     QSettings s("CT14", "RX14");
     const bool wizardShown = s.value("autoDetectWizardShown", false).toBool();
     if (!wizardShown) {
@@ -4366,9 +4359,10 @@ void MainWindow::runMapAutoDetectOnImport(Project *project)
     QPointer<Project> projPtr(project);
     Project *projectKey = project;
     QFuture<QVector<ols::MapCandidate>> fut = QtConcurrent::run(
-        [rom, base]() {
+        [rom, base, defined = project->maps]() {
             ols::MapAutoDetectOptions opts;
             opts.topN = kMaxDetectedMaps;
+            opts.defined = defined;
             return ols::MapAutoDetect::scan(rom, base, opts);
         });
     watcher->setFuture(fut);
@@ -4404,10 +4398,15 @@ void MainWindow::runMapAutoDetectOnImport(Project *project)
         if (sure >= 20 && projPtr->maps.isEmpty())
             adoptByteOrder(projPtr, candidates.first().bigEndian ? ByteOrder::BigEndian
                                                                  : ByteOrder::LittleEndian);
-        statusBar()->showMessage(
-            tr("Auto-detected %n map(s), also shown in the 2D view",
-               "", auto_maps.size()),
-            8000);
+        if (auto_maps.isEmpty() && Simk4x::identify(projPtr->currentData).ok)
+            statusBar()->showMessage(
+                tr("This ECU stores its axes apart from the maps, and its program differs from the known versions. "
+                   "Use an XDF file or the definition library."), 15000);
+        else
+            statusBar()->showMessage(
+                tr("Auto-detected %n map(s), also shown in the 2D view",
+                   "", auto_maps.size()),
+                8000);
         // Refresh tree + waveform so the new overlays show immediately.
         emit projPtr->dataChanged();
         guessPurposes(projPtr);
@@ -8694,9 +8693,10 @@ void MainWindow::actAutoDetectMaps()
             &QFutureWatcher<QVector<ols::MapCandidate>>::finished,
             &loop, &QEventLoop::quit);
     QFuture<QVector<ols::MapCandidate>> fut = QtConcurrent::run(
-        [romBytes, baseAddr]() {
+        [romBytes, baseAddr, defined = proj ? proj->maps : QVector<MapInfo>()]() {
             ols::MapAutoDetectOptions opts;
             opts.topN = kMaxDetectedMaps;
+            opts.defined = defined;
             return ols::MapAutoDetect::scan(romBytes, baseAddr, opts);
         });
     watcher.setFuture(fut);
@@ -8724,7 +8724,10 @@ void MainWindow::actAutoDetectMaps()
             .arg(candidates.size())
             .arg(candidates.first().bigEndian ? tr("Big Endian") : tr("Little Endian"))
         + QLatin1Char('\n')
-        + (guessed ? tr("This ROM does not state the size of its maps, so sizes and axes are "
+        + (candidates.first().fromCode
+               ? tr("Places, sizes and axes were read from the program code. Units come from the maps that are "
+                    "defined already, or from round axis values; names are not in the ROM.")
+           : guessed ? tr("This ROM does not state the size of its maps, so sizes and axes are "
                         "guesses. Check every map before you use it.")
                    : tr("Axis values are raw numbers; names and units are not in the ROM. "
                         "Maps that share their axes with others cannot be found.")),
@@ -10992,6 +10995,13 @@ void MainWindow::actImportXdf(const QString &droppedPath)
         return;
     }
     if (!moveXdfMaps(*proj, path, res.title, res.maps)) return;
+    if (Simk4x::identify(proj->currentData).ok) {
+        const QStringList corrected = Simk4xMaps::correct(proj->currentData, Simk4xMaps::find(proj->currentData), res.maps);
+        if (!corrected.isEmpty())
+            QMessageBox::information(this, tr("Import XDF"),
+                tr("The program of this ECU uses other axes or sizes for %n of these definitions. They were corrected:",
+                   "", int(corrected.size())) + QLatin1Char('\n') + corrected.join(QLatin1Char('\n')));
+    }
 
     // De-dupe against existing maps by (name + address), then apply. XDF carries
     // its own folder (CATEGORY) per map, so the tree groups itself.
@@ -11017,6 +11027,8 @@ void MainWindow::actImportXdf(const QString &droppedPath)
     }
     proj->modified = true;
     emit proj->dataChanged();   // tree refresh + autosave
+    // The new definitions tell the units of other axes too.
+    if (Simk4x::identify(proj->currentData).ok) runMapAutoDetectOnImport(proj);
     QString msg = tr("Imported %1 maps from XDF").arg(added);
     if (skipped)     msg += tr(", %1 already present").arg(skipped);
     if (outOfBounds) msg += tr(", %1 outside ROM").arg(outOfBounds);

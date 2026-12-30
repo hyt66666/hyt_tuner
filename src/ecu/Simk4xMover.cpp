@@ -5,6 +5,7 @@
 
 #include "Simk4xMover.h"
 #include "Simk4x.h"
+#include "Simk4xCode.h"
 #include "edit/MapGrid.h"
 #include "edit/MapLocator.h"
 
@@ -21,35 +22,12 @@ constexpr int kAround = 32;                  // bytes compared on either side
 constexpr int kMaxShift = 0x800;
 constexpr int kUncertain = 55;                // the map editor shows a warning below 60
 
-// C167 instructions are 2 or 4 bytes long; the last word of a long one is an
-// address or a constant.
-struct Instruction { quint16 head; quint16 operand; bool isLong; };
-
-bool isLong(quint8 op)
-{
-    const int low = op & 15;
-    return (low >= 2 && low <= 7) || low == 10;
-}
-
-QVector<Instruction> decode(const QByteArray &rom, int from)
-{
-    int end = int(rom.size());
-    while (end > from && rom[end - 1] == char(0xFF)) --end;
-    QVector<Instruction> out;
-    out.reserve((end - from) / 3);
-    for (int i = from; i + 4 <= end;) {
-        const char *p = rom.constData() + i;
-        const bool four = isLong(quint8(*p));
-        out.append({qFromLittleEndian<quint16>(p), four ? qFromLittleEndian<quint16>(p + 2) : quint16(0), four});
-        i += four ? 4 : 2;
-    }
-    return out;
-}
+using simk4x::Instruction;
 
 quint64 key(const QVector<Instruction> &code, int at)
 {
     quint64 h = 1469598103934665603ull;
-    for (int i = 0; i < kWindow; ++i) h = (h ^ code[at + i].head) * 1099511628211ull;
+    for (int i = 0; i < kWindow; ++i) h = (h ^ code[at + i].head()) * 1099511628211ull;
     return h;
 }
 
@@ -74,15 +52,15 @@ Simk4xMover::Simk4xMover(const QByteArray &source, const QByteArray &target) : m
 
 void Simk4xMover::compareCode(int sourceCode, int targetCode)
 {
-    const auto a = decode(m_a, sourceCode), b = decode(m_b, targetCode);
+    const auto a = simk4x::decode(m_a, sourceCode, int(m_a.size())), b = simk4x::decode(m_b, targetCode, int(m_b.size()));
     const auto wa = windows(a), wb = windows(b);
     QVector<int> pair(a.size(), -1);
     // The code around a match belongs together, even where it is repetitive
     // and would prove nothing by itself.
     const auto join = [&](int i, int j) {
-        for (int d = 0; i + d < a.size() && j + d < b.size() && a[i + d].head == b[j + d].head && pair[i + d] < 0; ++d)
+        for (int d = 0; i + d < a.size() && j + d < b.size() && a[i + d].head() == b[j + d].head() && pair[i + d] < 0; ++d)
             pair[i + d] = j + d;
-        for (int d = 1; i - d >= 0 && j - d >= 0 && a[i - d].head == b[j - d].head && pair[i - d] < 0; ++d)
+        for (int d = 1; i - d >= 0 && j - d >= 0 && a[i - d].head() == b[j - d].head() && pair[i - d] < 0; ++d)
             pair[i - d] = j - d;
     };
     // First code that occurs once, then code that occurs a few times and
@@ -97,7 +75,7 @@ void Simk4xMover::compareCode(int sourceCode, int targetCode)
             join(i, theirs->at(mine.indexOf(i)));
         }
     for (int i = 0; i < a.size(); ++i) {
-        const quint8 op = quint8(a[i].head);
+        const quint8 op = a[i].op;
         if (pair[i] < 0 || !a[i].isLong || op == 0xDA || op == 0xFA) continue;     // calls and jumps
         ++m_operands[a[i].operand][b[pair[i]].operand];
     }

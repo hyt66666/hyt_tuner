@@ -5,6 +5,8 @@
  */
 
 #include "MapAutoDetect.h"
+#include "../../ecu/Simk4x.h"
+#include "../../ecu/Simk4xMaps.h"
 #include "../../project.h"
 
 #include <QSet>
@@ -397,8 +399,62 @@ QVector<Hit> scanRecords(const Reader &r, double needed)
     return all;
 }
 
+QString autoName(bool map, int address)
+{
+    return QStringLiteral("%1_%2").arg(map ? QLatin1String("KFR") : QLatin1String("KFC"))
+                                  .arg(address, 6, 16, QLatin1Char('0')).toUpper();
+}
+
 } // namespace
 
+QVector<MapCandidate> MapAutoDetect::scanSimk4x(const QByteArray &rom, quint32 baseAddress, const MapAutoDetectOptions &opts)
+{
+    const QVector<Simk4xMaps::Map> maps = Simk4xMaps::find(rom);
+    const Simk4xMaps::Units units(rom, maps, opts.defined);
+    // A map with the axes of a known one is often its variant.
+    QMultiHash<QPair<int, int>, const MapInfo *> byAxes;
+    for (const MapInfo &m : opts.defined)
+        if (m.xAxis.hasPtsAddress && m.yAxis.hasPtsAddress && !isAutoName(m.name))
+            byAxes.insert({int(m.xAxis.ptsAddress), int(m.yAxis.ptsAddress)}, &m);
+
+    QVector<MapCandidate> result;
+    for (const Simk4xMaps::Map &m : maps) {
+        MapCandidate c;
+        const bool curve = m.rows.count == 0;
+        c.name       = autoName(!curve, m.address);
+        c.romAddress = baseAddress + quint32(m.address);
+        c.width      = quint32(m.columns.count);
+        c.height     = quint32(qMax(1, m.rows.count));
+        c.cellBytes  = quint8(m.bytes);
+        c.sizeInRom  = c.fromCode = true;
+        c.score      = 100;
+        QStringList about;
+        const auto axis = [&](MapCandidate::Axis &out, const Simk4xMaps::Axis &a, QLatin1Char letter) {
+            out.romAddress = baseAddress + quint32(a.address);
+            out.bytes = quint8(a.bytes);
+            const Simk4xMaps::Unit u = units.of(a);
+            if (!u.isKnown()) return;
+            out.name = u.name.isEmpty() ? u.scaling.unit : u.name;
+            out.scaling = u.scaling;
+            out.hasScaling = true;
+            about << (u.sure ? tr("%1: %2") : tr("%1: %2 (presumably)")).arg(letter, out.name);
+        };
+        axis(c.xAxis, m.columns, QLatin1Char('X'));
+        if (!curve) axis(c.yAxis, m.rows, QLatin1Char('Y'));
+        for (const MapInfo *like : byAxes.values({m.columns.address, m.rows.address}))
+            if (!curve && int(like->cellDataStart()) != m.address && like->dimensions.x == m.columns.count
+                && like->dimensions.y == m.rows.count) {
+                about << tr("same axes as “%1”").arg(like->name);
+                break;
+            }
+        about << tr("%1, %2, read from the program code")
+                     .arg(curve ? tr("%1-point curve").arg(c.width) : tr("%1×%2 map").arg(c.width).arg(c.height),
+                          tr("%1-bit cells").arg(m.bytes * 8));
+        c.reason = about.join(QStringLiteral(", "));
+        result.append(c);
+    }
+    return result;
+}
 
 QVector<MapCandidate> MapAutoDetect::scan(const QByteArray &rom,
                                            quint32 baseAddress,
@@ -406,6 +462,11 @@ QVector<MapCandidate> MapAutoDetect::scan(const QByteArray &rom,
 {
     QVector<MapCandidate> result;
     if (rom.size() < 64) return result;
+    if (Simk4x::identify(rom).ok) {                  // anything but the code would mislead there
+        result = scanSimk4x(rom, baseAddress, opts);
+        if (opts.topN > 0 && result.size() > opts.topN) result.resize(opts.topN);
+        return result;
+    }
     const auto *p = reinterpret_cast<const uint8_t *>(rom.constData());
     const Reader le{p, int(rom.size()), false}, be{p, int(rom.size()), true};
     const double needed = std::log2(double(rom.size())) + 6;
@@ -453,9 +514,7 @@ QVector<MapCandidate> MapAutoDetect::scan(const QByteArray &rom,
         if (h.ny > 1)
             c.yAxis   = {baseAddress + quint32(h.yOff), quint8(h.yBytes), h.ySigned};
         c.score       = (c.sizeInRom ? 100 : 70) - 50 * std::exp((needed - h.bits) / 30);
-        c.name        = QStringLiteral("%1_%2")
-                            .arg(h.ny > 1 ? QLatin1String("KFR") : QLatin1String("KFC"))
-                            .arg(h.cells, 6, 16, QLatin1Char('0')).toUpper();
+        c.name        = autoName(h.ny > 1, h.cells);
         const QString shape = h.ny > 1 ? tr("%1×%2 map").arg(h.nx).arg(h.ny)
                                        : tr("%1-point curve").arg(h.nx);
         const QString type = tr("%1-bit cells").arg(h.cellBytes * 8);
@@ -475,7 +534,9 @@ QVector<MapCandidate> MapAutoDetect::scan(const QByteArray &rom,
 QVector<MapCandidate> MapAutoDetect::scanProject(const Project &project,
                                                   const MapAutoDetectOptions &opts)
 {
-    return scan(project.currentData, project.baseAddress, opts);
+    MapAutoDetectOptions all = opts;
+    all.defined += project.maps;
+    return scan(project.currentData, project.baseAddress, all);
 }
 
 bool MapAutoDetect::isAutoName(const QString &name)
@@ -499,6 +560,9 @@ MapInfo MapAutoDetect::toMapInfo(const MapCandidate &c, quint32 baseAddress)
         ax.ptsSigned     = a.isSigned;
         ax.ptsDataType   = dataType(a.bytes);
         ax.ptsBigEndian  = c.bigEndian && a.bytes > 1;
+        ax.inputName     = a.name;
+        ax.scaling       = a.scaling;
+        ax.hasScaling    = a.hasScaling;
         return ax;
     };
     MapInfo m;
