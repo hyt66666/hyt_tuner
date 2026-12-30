@@ -13,6 +13,7 @@
 #include <QSet>
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <optional>
 #include <utility>
 
@@ -55,7 +56,8 @@ private:
 struct State {
     int reg[16] = {};
     int rows = 0, columns = 0;                       // axes whose position is stored
-    bool operator==(const State &) const = default;
+    bool operator==(const State &o) const
+    { return std::equal(std::begin(reg), std::end(reg), std::begin(o.reg)) && rows == o.rows && columns == o.columns; }
 };
 
 int valueAt(const QByteArray &rom, int at, int bytes)

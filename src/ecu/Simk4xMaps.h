@@ -26,12 +26,14 @@ public:
         int     address = 0;             // first value, behind the number of points
         int     count = 0, bytes = 1;
         quint16 input = 0;               // variable compared with the axis, 0 = calculated
-        bool operator==(const Axis &) const = default;
+        bool operator==(const Axis &o) const
+        { return address == o.address && count == o.count && bytes == o.bytes && input == o.input; }
     };
     struct Map {
         int  address = 0, bytes = 1;     // cells, row by row
         Axis columns, rows;              // rows.count is 0 for a curve
-        bool operator==(const Map &) const = default;
+        bool operator==(const Map &o) const
+        { return address == o.address && bytes == o.bytes && columns == o.columns && rows == o.rows; }
     };
     // The axis routines store the position of the input value; the others read
     // the cells there.  A curve uses the position on the row axis.

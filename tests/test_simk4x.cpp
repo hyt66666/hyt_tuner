@@ -45,7 +45,8 @@ QByteArray build(const Shape &s)
     put16(d, s.calTable, slowCrc(d, s.cal, s.calTable - 0x101, qFromLittleEndian<quint16>(d.constData() + s.cal + 0x0C)));
     d[s.progTable + 2] = 2;                          // two zones, the second continues the first
     const int a = s.progTable + 0x200, b = a + 0x4000, c = b + 0x100, e = s.size - 0x4001;
-    for (int i = 0; const int v : {a, b, c, e}) put32(d, s.progTable + 4 + 4 * i++, s.cpu + v);
+    int i = 0;
+    for (const int v : {a, b, c, e}) put32(d, s.progTable + 4 + 4 * i++, s.cpu + v);
     const quint16 seed = qFromLittleEndian<quint16>(d.constData() + s.progTable + 0x42);
     put16(d, s.progTable, slowCrc(d, c, e, slowCrc(d, a, b, seed)));
     return d;

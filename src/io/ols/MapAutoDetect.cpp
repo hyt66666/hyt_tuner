@@ -437,7 +437,7 @@ QVector<MapCandidate> MapAutoDetect::scanSimk4x(const QByteArray &rom, quint32 b
             out.name = u.name.isEmpty() ? u.scaling.unit : u.name;
             out.scaling = u.scaling;
             out.hasScaling = true;
-            about << (u.sure ? tr("%1: %2") : tr("%1: %2 (presumably)")).arg(letter, out.name);
+            about << (u.sure ? tr("%1: %2") : tr("%1: %2 (presumably)")).arg(QString(letter), out.name);
         };
         axis(c.xAxis, m.columns, QLatin1Char('X'));
         if (!curve) axis(c.yAxis, m.rows, QLatin1Char('Y'));
