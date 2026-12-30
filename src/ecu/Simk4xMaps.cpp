@@ -35,9 +35,11 @@ public:
     int add(const Values &v)
     {
         if (v.isEmpty()) return 0;
-        auto [it, fresh] = m_index.tryEmplace(v, int(m_sets.size()));
-        if (fresh) m_sets.append(v);
-        return *it;
+        const auto it = m_index.constFind(v);
+        if (it != m_index.cend()) return *it;
+        m_sets.append(v);
+        m_index.insert(v, int(m_sets.size()) - 1);
+        return int(m_sets.size()) - 1;
     }
     int add(quint64 v) { return add(Values{v}); }
     const Values &operator[](int i) const { return m_sets[i]; }
@@ -417,9 +419,10 @@ Simk4xMaps::Units::Units(const QByteArray &rom, const QVector<Map> &maps, const 
 
     // What the definitions say.  Those with a unit count more, and variables
     // with contradicting definitions stay unknown.
-    struct Claim { Unit unit; int weight = 0; bool contradicted = false; };
+    struct Claim { Unit unit; int weight = 0; bool contradicted = false, table = false; };
     QHash<quint32, Claim> claims;
-    const auto claim = [&](int address, int bytes, const CompuMethod &c, QString name) {
+    QHash<quint32, QString> names;                   // of quantities without a known unit
+    const auto claim = [&](int address, int bytes, const CompuMethod &c, QString name, bool table = false) {
         if (c.type == CompuMethod::Type::RationalFunction) return;
         const double a = c.type == CompuMethod::Type::Linear ? c.linA : 1, b = c.type == CompuMethod::Type::Linear ? c.linB : 0;
         const int weight = 2 * !c.unit.isEmpty() + (a != 1 || b != 0);
@@ -430,7 +433,13 @@ Simk4xMaps::Units::Units(const QByteArray &rom, const QVector<Map> &maps, const 
         for (const quint32 k : inputs.value(address)) {
             if (int(k & 0xFF) != bytes) continue;
             Claim &old = claims[k];
-            if (weight > old.weight) { old = {u, weight, false}; continue; }
+            if (weight > old.weight) {
+                const QString before = old.table ? QString() : old.unit.name;
+                old = {u, weight, false, table};
+                if (u.name.isEmpty()) old.unit.name = before;
+                continue;
+            }
+            if (old.unit.name.isEmpty() && !table) old.unit.name = u.name;      // "rpm 16 axis" names the table
             if (weight < old.weight) continue;
             const CompuMethod &o = old.unit.scaling;
             const double oa = o.type == CompuMethod::Type::Linear ? o.linA : 1, ob = o.type == CompuMethod::Type::Linear ? o.linB : 0;
@@ -439,9 +448,12 @@ Simk4xMaps::Units::Units(const QByteArray &rom, const QVector<Map> &maps, const 
     };
     for (const MapInfo &m : defined) {
         if (m.hasScaling || !m.scaling.unit.isEmpty())           // the axis itself may be defined as a table
-            claim(int(m.cellDataStart()), mapgrid::cellWidth(m), m.scaling, m.scaling.unit.isEmpty() ? m.name : QString());
+            claim(int(m.cellDataStart()), mapgrid::cellWidth(m), m.scaling, m.scaling.unit.isEmpty() ? m.name : QString(), true);
         for (const AxisInfo *a : {&m.xAxis, &m.yAxis})
-            if (a->hasPtsAddress && a->hasScaling)
+            if (a->hasPtsAddress && !a->hasScaling && !a->inputName.isEmpty()) {
+                for (const quint32 k : inputs.value(int(a->ptsAddress)))
+                    if (!names.contains(k)) names.insert(k, a->inputName);
+            } else if (a->hasPtsAddress && a->hasScaling)
                 claim(int(a->ptsAddress), mapgrid::cellWidth(mapgrid::axisAsMap(*a, 1)), a->scaling, a->inputName);
     }
     for (auto c = claims.cbegin(); c != claims.cend(); ++c)
@@ -450,6 +462,8 @@ Simk4xMaps::Units::Units(const QByteArray &rom, const QVector<Map> &maps, const 
         if (claims.contains(v.key())) continue;
         if (const Unit u = fromRoundNumbers(int(v.key() & 0xFF), *v); u.isKnown()) m_units.insert(v.key(), u);
     }
+    for (auto n = names.cbegin(); n != names.cend(); ++n)
+        if (!m_units.contains(n.key())) m_units.insert(n.key(), {{}, *n, true});
     // The byte behind a known word is its upper half.
     for (auto v = values.cbegin(); v != values.cend(); ++v) {
         const quint16 input = quint16(v.key() >> 8);
@@ -464,8 +478,13 @@ Simk4xMaps::Units::Units(const QByteArray &rom, const QVector<Map> &maps, const 
 
 Simk4xMaps::Unit Simk4xMaps::Units::of(const Axis &axis) const
 {
-    if (const auto a = m_axes.constFind(axis.address); a != m_axes.cend()) return *a;
-    return axis.input ? m_units.value(key(axis.input, axis.bytes)) : Unit();
+    const Unit all = axis.input ? m_units.value(key(axis.input, axis.bytes)) : Unit();
+    if (const auto a = m_axes.constFind(axis.address); a != m_axes.cend()) {
+        Unit u = *a;
+        if (u.name.isEmpty()) u.name = all.name;
+        return u;
+    }
+    return all;
 }
 
 QStringList Simk4xMaps::correct(const QByteArray &rom, const QVector<Map> &maps, QVector<MapInfo> &defined)

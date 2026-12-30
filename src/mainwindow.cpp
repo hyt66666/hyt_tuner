@@ -73,6 +73,8 @@
 #include "ecu/Simk4x.h"
 #include "ecu/Simk4xMaps.h"
 #include "ecu/Simk4xMover.h"
+#include "ecu/Simk4xNames.h"
+#include "ecu/SiemensNames.h"
 #include "romparser.h"
 #include "mappackdlg.h"
 #include "patcheditordlg.h"
@@ -5589,6 +5591,11 @@ void MainWindow::refreshProjectTreeNow()
     boldFont.setBold(true);
     QFont monoFont(Theme::monoFamily(), qMax(9, leafSize - 1));
     monoFont.setStyleHint(QFont::Monospace);
+    // No more digits than the ROM needs: the names want the room.
+    const auto addressDigits = [](const Project *p) {
+        return quint64(p->baseAddress) + quint64(p->currentData.size()) > 0x100000 ? 8 : 5;
+    };
+    qsizetype addressWidth = 0;                      // characters
 
     const QIcon iconMap   = Icons::get(QStringLiteral("grid-3x3"),     Icons::Tint::Accent);
     const QIcon iconCurve = Icons::get(QStringLiteral("chart-spline"), Icons::Tint::Special);
@@ -5636,6 +5643,16 @@ void MainWindow::refreshProjectTreeNow()
             const MapPurpose::Guess purpose = MapPurpose::isOpen(m)
                 ? p->purposes.value(m.cellDataStart()) : MapPurpose::Guess();
             if (purpose.isUseful()) displayName += QStringLiteral("  ") + purpose.label();
+            else if (MapPurpose::isOpen(m)) {
+                QStringList by;                       // at least what it is looked up with
+                for (const AxisInfo *axis : {&m.yAxis, &m.xAxis}) if (!axis->inputName.isEmpty()) by << axis->inputName;
+                if (!by.isEmpty()) displayName += QStringLiteral("  ") + tr("by %1").arg(by.join(QStringLiteral(" × ")));
+            }
+            // The words first: few people can read the abbreviations.
+            const QString siemens = SiemensNames::of(m);
+            if (const QString text = SiemensNames::explain(siemens, false); !text.isEmpty())
+                displayName = m.name.startsWith(siemens, Qt::CaseInsensitive) ? text + QStringLiteral("  ") + m.name
+                                                                             : m.name + QStringLiteral("  ") + text;
             if (AppConfig::instance().showLongMapNames
                 && !m.description.isEmpty() && m.description != m.name)
                 displayName += "  " + m.description;
@@ -5647,8 +5664,10 @@ void MainWindow::refreshProjectTreeNow()
             // be applied and removed without disturbing modified/star/note
             // prefixes or translated names.
             mi->setData(0, Qt::UserRole + 15, displayName);
-            mi->setText(1, QStringLiteral("0x%1")
-                .arg(m.address, 8, 16, QChar('0')).toUpper());
+            const QString address = QStringLiteral("0x") + QStringLiteral("%1")
+                .arg(m.address, addressDigits(p), 16, QChar('0')).toUpper();
+            addressWidth = qMax(addressWidth, address.size());
+            mi->setText(1, address);
             mi->setText(2, mapIdentifier);
             mi->setText(3, m.type);
             mi->setText(4, QStringLiteral("%1x%2")
@@ -5672,6 +5691,7 @@ void MainWindow::refreshProjectTreeNow()
             if (!isLargeProject) {
                 QString tip = m.name;
                 if (tx)  tip += "\n" + tx->translation;
+                if (!siemens.isEmpty()) tip += QLatin1Char('\n') + SiemensNames::explain(siemens);
                 if (!m.description.isEmpty() && m.description != m.name)
                     tip += "\n\n" + m.description;
                 if (!purpose.reasons.isEmpty())
@@ -5998,6 +6018,9 @@ void MainWindow::refreshProjectTreeNow()
 
     m_projectTree->setUpdatesEnabled(true);
     m_projectTree->doItemsLayout();                // recalc scroll range after bulk add
+    if (addressWidth)
+        static_cast<UI::SoftTree *>(m_projectTree)->fit(
+            QFontMetrics(monoFont).horizontalAdvance(QString(addressWidth, QLatin1Char('0'))) + Theme::px(14));
     updateMapTreeEditorAccents();
     applyTreeFilter();
 
@@ -10153,7 +10176,26 @@ void MainWindow::openExtractedRom(const QByteArray &romBytes, const QString &sug
         tr("Opened extracted ROM: %1 (%2 bytes)").arg(suggestedName).arg(romBytes.size()), 5000);
 }
 
-bool MainWindow::moveXdfMaps(const Project &project, const QString &xdfPath, const QString &title, QVector<MapInfo> &maps)
+void MainWindow::takeOverNames(Project &project, const QString &version, const QVector<MapInfo> &from)
+{
+    const QByteArray &rom = project.originalData.isEmpty() ? project.currentData : project.originalData;
+    const auto result = Simk4xNames::apply(rom, from, version, project.maps);
+    if (!result.total() && result.completed.isEmpty()) {
+        QMessageBox::information(this, tr("Import XDF"), tr("No new names were found for the maps of this ROM."));
+        return;
+    }
+    project.modified = true;
+    emit project.dataChanged();
+    runMapAutoDetectOnImport(&project);              // the new definitions tell the units of other axes too
+    QStringList text{tr("%n map(s) got a name and units.", "", result.total())};
+    if (result.resized) text << tr("%n of them have another size than in %1. Check their values before you change them.", "", result.resized).arg(version);
+    if (result.group) text << tr("%n belong to a group whose members cannot be told apart. They are named after the group.", "", result.group);
+    if (!result.completed.isEmpty()) text << tr("Missing units and axes were filled in for %n of your own definitions.", "", int(result.completed.size()));
+    if (result.unnamed) text << tr("%n map(s) stay without a name. What lies next to them tells what they are about.", "", result.unnamed);
+    QMessageBox::information(this, tr("Import XDF"), text.join(QStringLiteral("\n\n")));
+}
+
+bool MainWindow::moveXdfMaps(Project &project, const QString &xdfPath, const QString &title, QVector<MapInfo> &maps)
 {
     const QByteArray &rom = project.originalData.isEmpty() ? project.currentData : project.originalData;
     const auto here = Simk4x::identify(rom);
@@ -10163,6 +10205,23 @@ bool MainWindow::moveXdfMaps(const Project &project, const QString &xdfPath, con
     if (version.isEmpty()) version = Simk4xMover::versionIn(title);
     if (version.isEmpty() || here.software.endsWith(version)) return true;
     version.prepend(QLatin1String("ca"));
+
+    if (Simk4xNames::references(maps).size() >= 20) {
+        QMessageBox ask(QMessageBox::Question, tr("Import XDF"),
+                        tr("This XDF was made for %1, but this ROM is %2. Its addresses do not fit here.").arg(version, here.software),
+                        QMessageBox::Cancel, this);
+        ask.setInformativeText(tr("But the maps of both are in the same order. romHEX14 can take over the names and units "
+                                  "and leaves your own definitions as they are."));
+        auto *names = ask.addButton(tr("Take Over Names"), QMessageBox::AcceptRole);
+        ask.addButton(tr("Other Ways…"), QMessageBox::ActionRole);
+        ask.setDefaultButton(names);
+        ask.exec();
+        if (ask.clickedButton() == names) {
+            takeOverNames(project, version, maps);
+            return false;
+        }
+        if (ask.clickedButton() == ask.button(QMessageBox::Cancel)) return false;
+    }
 
     QMessageBox box(QMessageBox::Question, tr("Import XDF"),
                     tr("This XDF was made for %1, but this ROM is %2. Its addresses do not fit here.").arg(version, here.software),

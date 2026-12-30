@@ -144,6 +144,8 @@ set(SOURCES
     src/ecu/Simk4x.cpp
     src/ecu/Simk4xMover.cpp
     src/ecu/Simk4xMaps.cpp
+    src/ecu/Simk4xNames.cpp
+    src/ecu/SiemensNames.cpp
     src/obdunlock/obdunlock.cpp
     src/obdunlock/obdunlock.h
     src/romparser.cpp
@@ -349,6 +351,8 @@ set(HEADERS
     src/ecu/Simk4x.h
     src/ecu/Simk4xMover.h
     src/ecu/Simk4xMaps.h
+    src/ecu/Simk4xNames.h
+    src/ecu/SiemensNames.h
     src/ecu/Simk4xCode.h
     src/romparser.h
     src/appconfig.h
@@ -768,6 +772,8 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
     src/io/ols/MapAutoDetect.cpp
     src/ecu/Simk4x.cpp
     src/ecu/Simk4xMaps.cpp
+    src/ecu/Simk4xNames.cpp
+    src/ecu/SiemensNames.cpp
     src/ecu/Simk4xMover.cpp
 )
 target_include_directories(rx14_editcore PUBLIC src)

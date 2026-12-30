@@ -62,6 +62,7 @@ public:
 
     // Has nobody named or scaled this map yet?
     static bool isOpen(const MapInfo &m);
+    static Guesses guessByOrder(const QVector<MapInfo> &maps);      // for Siemens names
     // Every purpose this class knows, for a selection list.
     static QStringList names();
 };

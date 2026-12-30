@@ -4,6 +4,7 @@
  */
 
 #include "MapPurpose.h"
+#include "ecu/SiemensNames.h"
 #include "edit/MapGrid.h"
 #include "io/ols/MapAutoDetect.h"
 
@@ -383,11 +384,54 @@ QStringList MapPurpose::names()
     return out;
 }
 
+// The maps of these ECUs lie in alphabetical order, so what the names on both
+// sides have in common holds for everything between them.
+MapPurpose::Guesses MapPurpose::guessByOrder(const QVector<MapInfo> &maps)
+{
+    struct Item { const MapInfo *map; QString name; };
+    QVector<Item> items;
+    for (const MapInfo &m : maps) {
+        const QString name = SiemensNames::of(m);
+        if (!name.isEmpty() || isOpen(m)) items.append({&m, name});
+    }
+    std::stable_sort(items.begin(), items.end(), [](const Item &a, const Item &b) {
+        return a.map->cellDataStart() < b.map->cellDataStart();
+    });
+    Guesses out;
+    for (qsizetype i = 0; i < items.size(); ++i) {
+        const MapInfo &m = *items[i].map;
+        if (!items[i].name.isEmpty()) continue;
+        const Item *side[2] = {nullptr, nullptr};
+        for (const int way : {-1, 1})
+            for (qsizetype k = i + way; k >= 0 && k < items.size(); k += way)
+                if (!items[k].name.isEmpty()) { side[way > 0] = &items[k]; break; }
+        if (!side[0] || !side[1]) continue;
+        // 8-bit and 16-bit maps are sorted separately, and so are ID and IP.
+        if (side[0]->map->dataSize != m.dataSize || side[1]->map->dataSize != m.dataSize
+            || side[0]->name.left(3) != side[1]->name.left(3)) continue;
+        const QStringList a = SiemensNames::words(side[0]->name), b = SiemensNames::words(side[1]->name);
+        QStringList shared;
+        while (shared.size() < qMin(a.size(), b.size()) && a[shared.size()] == b[shared.size()]) shared << a[shared.size()];
+        Guess g;
+        const QString name = side[0]->name.left(3) + shared.join(QLatin1Char('_'));
+        if (!shared.isEmpty()) {
+            Option o;
+            o.name = SiemensNames::explain(name);
+            o.probability = 0.9;
+            g.options.append(o);
+        }
+        const auto told = [](const QString &n) { return tr("%1 [%2]").arg(n, SiemensNames::explain(n, false)); };
+        g.reasons << tr("Lies between %1 and %2; the maps of this ECU are in alphabetical order").arg(told(side[0]->name), told(side[1]->name));
+        out.insert(m.cellDataStart(), g);
+    }
+    return out;
+}
+
 MapPurpose::Guesses MapPurpose::guess(const QByteArray &rom, const QVector<MapInfo> &maps, ByteOrder order,
                                       const QString &ecu)
 {
     // Siemens scalings differ; a match with the Bosch ones would be chance.
-    if (ecu.startsWith(QLatin1String("SIMK"))) return {};
+    if (ecu.startsWith(QLatin1String("SIMK"))) return guessByOrder(maps);
     QVector<Item> items;
     for (const MapInfo &m : maps) {
         if (!mapgrid::fits(rom, m)) continue;

@@ -653,7 +653,8 @@ private:
     void actImportXdf(const QString &droppedPath = {});
     // Moves the maps of an XDF made for another software version of the same
     // ECU.  Returns false if the user cancels.
-    bool moveXdfMaps(const Project &project, const QString &xdfPath, const QString &title, QVector<MapInfo> &maps);
+    void takeOverNames(Project &project, const QString &version, const QVector<MapInfo> &from);
+    bool moveXdfMaps(Project &project, const QString &xdfPath, const QString &title, QVector<MapInfo> &maps);
     // OLS map-pack JSON (definition-only, same shape as the OLS-Files exporter).
     void actImportOlsJson(const QString &droppedPath = {});
     void actExportOlsJson();

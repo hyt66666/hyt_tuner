@@ -88,6 +88,8 @@ class SoftTree : public QTreeWidget {
 public:
     explicit SoftTree(QWidget *parent = nullptr);
     bool isFitting() const { return m_fitting; }     // the tree itself sets a width
+    // Name and address fill the panel, unless the name was given a width by hand.
+    void fit(int addressWidth = 0);
 protected:
     void resizeEvent(QResizeEvent *e) override;
     void drawRow(QPainter *p, const QStyleOptionViewItem &opt, const QModelIndex &idx) const override;

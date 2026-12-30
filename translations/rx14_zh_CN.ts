@@ -8671,6 +8671,56 @@ Choose No for a customer: with the tables, anyone can copy your tune.</source>
         <source>Before / After</source>
         <translation>改前 / 改后</translation>
     </message>
+    <message>
+        <source>No new names were found for the maps of this ROM.</source>
+        <translation>没有给这份 ROM 找到新的名字。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n map(s) got a name and units.</source>
+        <translation>
+            <numerusform>%n 张映射图有了名字和单位。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them have another size than in %1. Check their values before you change them.</source>
+        <translation>
+            <numerusform>其中 %n 张的尺寸和 %1 不同，改之前先核对数值。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n belong to a group whose members cannot be told apart. They are named after the group.</source>
+        <translation>
+            <numerusform>有 %n 张只能确定属于哪一组，分不清是组里的哪张，名字用的是组名。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Missing units and axes were filled in for %n of your own definitions.</source>
+        <translation>
+            <numerusform>已有的定义里，有 %n 张补上了缺的单位和坐标轴。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n map(s) stay without a name. What lies next to them tells what they are about.</source>
+        <translation>
+            <numerusform>还有 %n 张没有名字，按前后相邻的映射图推测了用途。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>But the maps of both are in the same order. romHEX14 can take over the names and units and leaves your own definitions as they are.</source>
+        <translation>不过两边映射图的排列顺序是一样的。romHEX14 可以把名字和单位搬过来，已有的定义保持不变。</translation>
+    </message>
+    <message>
+        <source>Take Over Names</source>
+        <translation>搬移名称</translation>
+    </message>
+    <message>
+        <source>Other Ways…</source>
+        <translation>其他方式…</translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation>按 %1 查</translation>
+    </message>
 </context>
 <context>
     <name>Map3DSimWidget</name>
@@ -15640,6 +15690,14 @@ Maximum %4 at %5 s</source>
         <source>Uncertain: the factors may differ</source>
         <translation>不确定：系数可能不同</translation>
     </message>
+    <message>
+        <source>%1 [%2]</source>
+        <translation>%1（%2）</translation>
+    </message>
+    <message>
+        <source>Lies between %1 and %2; the maps of this ECU are in alphabetical order</source>
+        <translation>夹在 %1 和 %2 之间；这种电脑的映射图是按字母顺序存的</translation>
+    </message>
 </context>
 <context>
     <name>MapPurposeDlg</name>
@@ -16454,6 +16512,784 @@ Maximum %4 at %5 s</source>
     <message>
         <source>unchanged</source>
         <translation>没有改动</translation>
+    </message>
+</context>
+<context>
+    <name>SiemensNames</name>
+    <message>
+        <source>Basic ignition angle</source>
+        <translation>基本点火提前角</translation>
+    </message>
+    <message>
+        <source>Ignition angle</source>
+        <translation>点火提前角</translation>
+    </message>
+    <message>
+        <source>Ignition coil</source>
+        <translation>点火线圈</translation>
+    </message>
+    <message>
+        <source>Coil dwell time</source>
+        <translation>点火线圈充电时间</translation>
+    </message>
+    <message>
+        <source>Start of the knock window</source>
+        <translation>爆震检测窗口起点</translation>
+    </message>
+    <message>
+        <source>End of the knock window</source>
+        <translation>爆震检测窗口终点</translation>
+    </message>
+    <message>
+        <source>Noise level</source>
+        <translation>噪声电平</translation>
+    </message>
+    <message>
+        <source>Knock sensor amplification</source>
+        <translation>爆震信号增益</translation>
+    </message>
+    <message>
+        <source>Basic injection time</source>
+        <translation>基本喷油时间</translation>
+    </message>
+    <message>
+        <source>Pre-injection time</source>
+        <translation>预喷油时间</translation>
+    </message>
+    <message>
+        <source>Injection time</source>
+        <translation>喷油时间</translation>
+    </message>
+    <message>
+        <source>Start of injection</source>
+        <translation>喷油起始角</translation>
+    </message>
+    <message>
+        <source>End of injection</source>
+        <translation>喷油结束角</translation>
+    </message>
+    <message>
+        <source>Pattern of the injectors switched off</source>
+        <translation>断缸方式</translation>
+    </message>
+    <message>
+        <source>Segment counter</source>
+        <translation>点火段计数</translation>
+    </message>
+    <message>
+        <source>Idle valve duty cycle</source>
+        <translation>怠速阀占空比</translation>
+    </message>
+    <message>
+        <source>Idle speed actuator</source>
+        <translation>怠速执行器</translation>
+    </message>
+    <message>
+        <source>Target speed</source>
+        <translation>目标转速</translation>
+    </message>
+    <message>
+        <source>Air mass flow</source>
+        <translation>进气流量</translation>
+    </message>
+    <message>
+        <source>Air mass per stroke</source>
+        <translation>每冲程进气量</translation>
+    </message>
+    <message>
+        <source>Throttle speed</source>
+        <translation>节气门变化速度</translation>
+    </message>
+    <message>
+        <source>Throttle position</source>
+        <translation>节气门开度</translation>
+    </message>
+    <message>
+        <source>Variable intake manifold</source>
+        <translation>可变进气歧管</translation>
+    </message>
+    <message>
+        <source>Manifold pressure</source>
+        <translation>进气歧管压力</translation>
+    </message>
+    <message>
+        <source>Ambient pressure</source>
+        <translation>大气压力</translation>
+    </message>
+    <message>
+        <source>Speed gradient</source>
+        <translation>转速变化率</translation>
+    </message>
+    <message>
+        <source>Engine speed</source>
+        <translation>转速</translation>
+    </message>
+    <message>
+        <source>Crankshaft segment</source>
+        <translation>曲轴信号段</translation>
+    </message>
+    <message>
+        <source>Lambda controller</source>
+        <translation>空燃比闭环</translation>
+    </message>
+    <message>
+        <source>O2 sensor heater duty cycle</source>
+        <translation>氧传感器加热占空比</translation>
+    </message>
+    <message>
+        <source>O2 sensor heater</source>
+        <translation>氧传感器加热</translation>
+    </message>
+    <message>
+        <source>O2 sensor voltage</source>
+        <translation>氧传感器电压</translation>
+    </message>
+    <message>
+        <source>Coolant sensor voltage</source>
+        <translation>水温传感器电压</translation>
+    </message>
+    <message>
+        <source>Intake air sensor voltage</source>
+        <translation>进气温度传感器电压</translation>
+    </message>
+    <message>
+        <source>Coolant temperature</source>
+        <translation>冷却液温度</translation>
+    </message>
+    <message>
+        <source>Intake air temperature</source>
+        <translation>进气温度</translation>
+    </message>
+    <message>
+        <source>Oil temperature</source>
+        <translation>机油温度</translation>
+    </message>
+    <message>
+        <source>Exhaust gas temperature</source>
+        <translation>排气温度</translation>
+    </message>
+    <message>
+        <source>Ambient temperature</source>
+        <translation>环境温度</translation>
+    </message>
+    <message>
+        <source>Temperature</source>
+        <translation>温度</translation>
+    </message>
+    <message>
+        <source>Cooling fan</source>
+        <translation>冷却风扇</translation>
+    </message>
+    <message>
+        <source>Purge valve duty cycle</source>
+        <translation>碳罐阀占空比</translation>
+    </message>
+    <message>
+        <source>Fuel tank level</source>
+        <translation>油箱液位</translation>
+    </message>
+    <message>
+        <source>Tank pressure difference</source>
+        <translation>油箱压差</translation>
+    </message>
+    <message>
+        <source>Purge system diagnosis</source>
+        <translation>碳罐系统诊断</translation>
+    </message>
+    <message>
+        <source>Engine roughness threshold</source>
+        <translation>失火判定阈值</translation>
+    </message>
+    <message>
+        <source>Misfire</source>
+        <translation>失火</translation>
+    </message>
+    <message>
+        <source>Fuel system diagnosis</source>
+        <translation>燃油系统诊断</translation>
+    </message>
+    <message>
+        <source>Indicated torque</source>
+        <translation>指示扭矩</translation>
+    </message>
+    <message>
+        <source>Friction torque</source>
+        <translation>摩擦扭矩</translation>
+    </message>
+    <message>
+        <source>Torque reduction</source>
+        <translation>降扭矩干预</translation>
+    </message>
+    <message>
+        <source>Wheel speed</source>
+        <translation>车轮转速</translation>
+    </message>
+    <message>
+        <source>Vehicle speed</source>
+        <translation>车速</translation>
+    </message>
+    <message>
+        <source>Speed to engine speed ratio</source>
+        <translation>车速与转速之比</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>挡位</translation>
+    </message>
+    <message>
+        <source>Battery voltage</source>
+        <translation>电池电压</translation>
+    </message>
+    <message>
+        <source>Time after start</source>
+        <translation>起动后时间</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>时间</translation>
+    </message>
+    <message>
+        <source>factor</source>
+        <translation>系数</translation>
+    </message>
+    <message>
+        <source>added</source>
+        <translation>附加量</translation>
+    </message>
+    <message>
+        <source>filter constant</source>
+        <translation>滤波常数</translation>
+    </message>
+    <message>
+        <source>automatic</source>
+        <translation>自动挡</translation>
+    </message>
+    <message>
+        <source>gear engaged</source>
+        <translation>挂挡时</translation>
+    </message>
+    <message>
+        <source>idle</source>
+        <translation>怠速</translation>
+    </message>
+    <message>
+        <source>part load</source>
+        <translation>部分负荷</translation>
+    </message>
+    <message>
+        <source>full load</source>
+        <translation>全负荷</translation>
+    </message>
+    <message>
+        <source>start</source>
+        <translation>起动</translation>
+    </message>
+    <message>
+        <source>after start</source>
+        <translation>起动后</translation>
+    </message>
+    <message>
+        <source>cold start</source>
+        <translation>冷起动</translation>
+    </message>
+    <message>
+        <source>after a cold start</source>
+        <translation>冷起动后</translation>
+    </message>
+    <message>
+        <source>warm-up</source>
+        <translation>暖机</translation>
+    </message>
+    <message>
+        <source>catalyst heating</source>
+        <translation>催化器加热</translation>
+    </message>
+    <message>
+        <source>catalyst</source>
+        <translation>催化器</translation>
+    </message>
+    <message>
+        <source>catalyst overheating protection</source>
+        <translation>催化器过热保护</translation>
+    </message>
+    <message>
+        <source>not</source>
+        <translation>非</translation>
+    </message>
+    <message>
+        <source>acceleration enrichment</source>
+        <translation>加速加浓</translation>
+    </message>
+    <message>
+        <source>enrichment cut on lifting off</source>
+        <translation>收油减油</translation>
+    </message>
+    <message>
+        <source>overrun fuel cut-off</source>
+        <translation>滑行断油</translation>
+    </message>
+    <message>
+        <source>overrun</source>
+        <translation>滑行</translation>
+    </message>
+    <message>
+        <source>return to part load</source>
+        <translation>恢复到部分负荷</translation>
+    </message>
+    <message>
+        <source>return to idle</source>
+        <translation>恢复到怠速</translation>
+    </message>
+    <message>
+        <source>reactivation</source>
+        <translation>恢复供油</translation>
+    </message>
+    <message>
+        <source>dashpot</source>
+        <translation>收油缓冲</translation>
+    </message>
+    <message>
+        <source>anti-jerk</source>
+        <translation>防抖动</translation>
+    </message>
+    <message>
+        <source>knock control</source>
+        <translation>爆震控制</translation>
+    </message>
+    <message>
+        <source>transient</source>
+        <translation>过渡工况</translation>
+    </message>
+    <message>
+        <source>single cylinder cut-off</source>
+        <translation>单缸断油</translation>
+    </message>
+    <message>
+        <source>learned</source>
+        <translation>自学习</translation>
+    </message>
+    <message>
+        <source>closed loop</source>
+        <translation>闭环</translation>
+    </message>
+    <message>
+        <source>wall film</source>
+        <translation>油膜</translation>
+    </message>
+    <message>
+        <source>reset</source>
+        <translation>复位</translation>
+    </message>
+    <message>
+        <source>restart</source>
+        <translation>再次起动</translation>
+    </message>
+    <message>
+        <source>fading out</source>
+        <translation>逐渐退出</translation>
+    </message>
+    <message>
+        <source>switching on</source>
+        <translation>接通时</translation>
+    </message>
+    <message>
+        <source>A/C compressor</source>
+        <translation>空调压缩机</translation>
+    </message>
+    <message>
+        <source>A/C on</source>
+        <translation>空调开启</translation>
+    </message>
+    <message>
+        <source>power steering</source>
+        <translation>转向助力</translation>
+    </message>
+    <message>
+        <source>load</source>
+        <translation>负载</translation>
+    </message>
+    <message>
+        <source>altitude</source>
+        <translation>海拔</translation>
+    </message>
+    <message>
+        <source>correction</source>
+        <translation>修正</translation>
+    </message>
+    <message>
+        <source>rate limit</source>
+        <translation>变化速率限制</translation>
+    </message>
+    <message>
+        <source>gradient</source>
+        <translation>变化率</translation>
+    </message>
+    <message>
+        <source>minimum</source>
+        <translation>下限</translation>
+    </message>
+    <message>
+        <source>maximum</source>
+        <translation>上限</translation>
+    </message>
+    <message>
+        <source>lower limit</source>
+        <translation>下限</translation>
+    </message>
+    <message>
+        <source>upper limit</source>
+        <translation>上限</translation>
+    </message>
+    <message>
+        <source>difference</source>
+        <translation>差值</translation>
+    </message>
+    <message>
+        <source>decrease</source>
+        <translation>减小</translation>
+    </message>
+    <message>
+        <source>increase</source>
+        <translation>增大</translation>
+    </message>
+    <message>
+        <source>positive</source>
+        <translation>正向</translation>
+    </message>
+    <message>
+        <source>negative</source>
+        <translation>负向</translation>
+    </message>
+    <message>
+        <source>P part</source>
+        <translation>比例项</translation>
+    </message>
+    <message>
+        <source>I part</source>
+        <translation>积分项</translation>
+    </message>
+    <message>
+        <source>D part</source>
+        <translation>微分项</translation>
+    </message>
+    <message>
+        <source>delay</source>
+        <translation>延迟</translation>
+    </message>
+    <message>
+        <source>number of cycles</source>
+        <translation>循环数</translation>
+    </message>
+    <message>
+        <source>cycles</source>
+        <translation>循环</translation>
+    </message>
+    <message>
+        <source>substitute</source>
+        <translation>替代值</translation>
+    </message>
+    <message>
+        <source>measured</source>
+        <translation>实测值</translation>
+    </message>
+    <message>
+        <source>moving average</source>
+        <translation>滑动平均</translation>
+    </message>
+    <message>
+        <source>mean value</source>
+        <translation>平均值</translation>
+    </message>
+    <message>
+        <source>model</source>
+        <translation>模型</translation>
+    </message>
+    <message>
+        <source>estimated</source>
+        <translation>估算</translation>
+    </message>
+    <message>
+        <source>diagnosis</source>
+        <translation>诊断</translation>
+    </message>
+    <message>
+        <source>engine roughness</source>
+        <translation>运转粗暴度</translation>
+    </message>
+    <message>
+        <source>oscillation</source>
+        <translation>波动</translation>
+    </message>
+    <message>
+        <source>threshold</source>
+        <translation>阈值</translation>
+    </message>
+    <message>
+        <source>value</source>
+        <translation>原值</translation>
+    </message>
+    <message>
+        <source>2nd derivative</source>
+        <translation>二阶导数</translation>
+    </message>
+    <message>
+        <source>injector</source>
+        <translation>喷油嘴</translation>
+    </message>
+    <message>
+        <source>catalyst damage</source>
+        <translation>催化器损伤级</translation>
+    </message>
+    <message>
+        <source>flow</source>
+        <translation>流量</translation>
+    </message>
+    <message>
+        <source>0.5 mm leak</source>
+        <translation>0.5 mm 泄漏</translation>
+    </message>
+    <message>
+        <source>recording</source>
+        <translation>记录</translation>
+    </message>
+    <message>
+        <source>valve area</source>
+        <translation>阀口面积</translation>
+    </message>
+    <message>
+        <source>square root</source>
+        <translation>开方</translation>
+    </message>
+    <message>
+        <source>tank ventilation</source>
+        <translation>碳罐通风</translation>
+    </message>
+    <message>
+        <source>purge valve</source>
+        <translation>碳罐阀</translation>
+    </message>
+    <message>
+        <source>service adjustment</source>
+        <translation>售后调整</translation>
+    </message>
+    <message>
+        <source>engine stop</source>
+        <translation>停机</translation>
+    </message>
+    <message>
+        <source>target</source>
+        <translation>目标值</translation>
+    </message>
+    <message>
+        <source>relative</source>
+        <translation>相对值</translation>
+    </message>
+    <message>
+        <source>gear shift</source>
+        <translation>换挡</translation>
+    </message>
+    <message>
+        <source>traction control</source>
+        <translation>牵引力控制</translation>
+    </message>
+    <message>
+        <source>sum</source>
+        <translation>累计</translation>
+    </message>
+    <message>
+        <source>trigger</source>
+        <translation>触发</translation>
+    </message>
+    <message>
+        <source>end</source>
+        <translation>结束</translation>
+    </message>
+    <message>
+        <source>steady state</source>
+        <translation>稳态</translation>
+    </message>
+    <message>
+        <source>state</source>
+        <translation>状态</translation>
+    </message>
+    <message>
+        <source>on</source>
+        <translation>开启</translation>
+    </message>
+    <message>
+        <source>stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>condition</source>
+        <translation>条件</translation>
+    </message>
+    <message>
+        <source>segment</source>
+        <translation>段</translation>
+    </message>
+    <message>
+        <source>counter</source>
+        <translation>计数</translation>
+    </message>
+    <message>
+        <source>initial value</source>
+        <translation>初始值</translation>
+    </message>
+    <message>
+        <source>integral</source>
+        <translation>积分</translation>
+    </message>
+    <message>
+        <source>influence</source>
+        <translation>影响量</translation>
+    </message>
+    <message>
+        <source>frequency</source>
+        <translation>频率</translation>
+    </message>
+    <message>
+        <source>crankshaft</source>
+        <translation>曲轴</translation>
+    </message>
+    <message>
+        <source>duration</source>
+        <translation>持续时间</translation>
+    </message>
+    <message>
+        <source>lean</source>
+        <translation>偏稀</translation>
+    </message>
+    <message>
+        <source>rich</source>
+        <translation>偏浓</translation>
+    </message>
+    <message>
+        <source>ratio</source>
+        <translation>比值</translation>
+    </message>
+    <message>
+        <source>table</source>
+        <translation>表</translation>
+    </message>
+    <message>
+        <source>multiple spark</source>
+        <translation>多次点火</translation>
+    </message>
+    <message>
+        <source>residual gas</source>
+        <translation>残余废气</translation>
+    </message>
+    <message>
+        <source>pressure</source>
+        <translation>压力</translation>
+    </message>
+    <message>
+        <source>A/C</source>
+        <translation>空调</translation>
+    </message>
+    <message>
+        <source>power</source>
+        <translation>功率</translation>
+    </message>
+    <message>
+        <source>yes or no</source>
+        <translation>开关量</translation>
+    </message>
+    <message>
+        <source>reference</source>
+        <translation>参考值</translation>
+    </message>
+    <message>
+        <source>average</source>
+        <translation>平均</translation>
+    </message>
+    <message>
+        <source>adjustment</source>
+        <translation>调整</translation>
+    </message>
+    <message>
+        <source>voltage</source>
+        <translation>电压</translation>
+    </message>
+    <message>
+        <source>total</source>
+        <translation>合计</translation>
+    </message>
+    <message>
+        <source>pattern</source>
+        <translation>方式</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation>%1（%2）</translation>
+    </message>
+    <message>
+        <source>, </source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>%1, by %2</source>
+        <translation>%1，按 %2 查</translation>
+    </message>
+    <message>
+        <source>Ignition</source>
+        <translation>点火</translation>
+    </message>
+    <message>
+        <source>Fuel</source>
+        <translation>喷油</translation>
+    </message>
+    <message>
+        <source>Idle</source>
+        <translation>怠速</translation>
+    </message>
+    <message>
+        <source>Air and load</source>
+        <translation>进气与负荷</translation>
+    </message>
+    <message>
+        <source>Knock control</source>
+        <translation>爆震控制</translation>
+    </message>
+    <message>
+        <source>Lambda control</source>
+        <translation>氧传感器与闭环</translation>
+    </message>
+    <message>
+        <source>Temperatures</source>
+        <translation>温度</translation>
+    </message>
+    <message>
+        <source>Tank ventilation</source>
+        <translation>碳罐与油箱</translation>
+    </message>
+    <message>
+        <source>Diagnosis</source>
+        <translation>诊断</translation>
+    </message>
+    <message>
+        <source>Torque</source>
+        <translation>扭矩</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>其他</translation>
+    </message>
+</context>
+<context>
+    <name>Simk4xNames</name>
+    <message>
+        <source>Named after %1; order, size and axes agree</source>
+        <translation>名字来自 %1，顺序、尺寸、坐标轴都对得上</translation>
+    </message>
+    <message>
+        <source>Named after %1 by order and axes; its size there is %2</source>
+        <translation>名字来自 %1，按顺序和坐标轴认出来的；在那边的尺寸是 %2</translation>
+    </message>
+    <message>
+        <source>Named after %1; one of: %2</source>
+        <translation>名字来自 %1，是下面其中一张：%2</translation>
     </message>
 </context>
 </TS>

@@ -245,7 +245,9 @@ static QString mapColors(const QString &text, F replace)
         out += mapped == in ? m.captured(0) : cssName(mapped);
         last = m.capturedEnd();
     }
-    return last ? out + QStringView(text).mid(last) : text;
+    if (!last) return text;
+    out += QStringView(text).mid(last);
+    return out;
 }
 
 int px(int size) { return qRound(size * qMax(1.0, UiScale::appliedTextSize())); }
@@ -266,7 +268,8 @@ static void scalePoints(QString &sheet)
         out += m.captured(1) + QString::number(m.captured(2).toDouble() * f, 'f', 1) + QStringLiteral("pt");
         last = m.capturedEnd();
     }
-    sheet = out + QStringView(sheet).mid(last);
+    out += QStringView(sheet).mid(last);
+    sheet = out;
 }
 
 QString css(const QString &sheet)

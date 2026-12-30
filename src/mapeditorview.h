@@ -231,6 +231,7 @@ private:
     QLabel  *m_warningLabel = nullptr;
     QFrame  *m_purposeBar   = nullptr;
     QLabel  *m_purposeLabel = nullptr;
+    QPushButton *m_purposeButton = nullptr;
 
     // Main area
     QStackedWidget *m_stack  = nullptr;

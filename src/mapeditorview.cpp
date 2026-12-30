@@ -5,6 +5,7 @@
  */
 
 #include "mapeditorview.h"
+#include "ecu/SiemensNames.h"
 #include "mapcelldelegate.h"
 #include "bezel.h"
 #include "icons.h"
@@ -753,10 +754,10 @@ MapEditorView::MapEditorView(QWidget *parent)
     m_purposeLabel = new QLabel();
     m_purposeLabel->setTextFormat(Qt::PlainText);
     m_purposeLabel->setWordWrap(true);
-    auto *btnPurpose = new QPushButton(tr("Confirm purpose…"));
-    connect(btnPurpose, &QPushButton::clicked, this, &MapEditorView::purposeRequested);
+    m_purposeButton = new QPushButton(tr("Confirm purpose…"));
+    connect(m_purposeButton, &QPushButton::clicked, this, &MapEditorView::purposeRequested);
     purposeRow->addWidget(m_purposeLabel, 1);
-    purposeRow->addWidget(btnPurpose);
+    purposeRow->addWidget(m_purposeButton);
     m_purposeBar->hide();
     root->addWidget(m_purposeBar);
 
@@ -1025,7 +1026,15 @@ bool MapEditorView::displaysMap(const MapInfo &map) const
 
 void MapEditorView::setPurpose(const MapPurpose::Guess &guess)
 {
-    m_purposeBar->setVisible(MapPurpose::isOpen(m_map));
+    if (!MapPurpose::isOpen(m_map)) {                 // a name few people can read
+        const QString text = SiemensNames::explain(SiemensNames::of(m_map));
+        m_purposeLabel->setText(text);
+        m_purposeButton->hide();
+        m_purposeBar->setVisible(!text.isEmpty());
+        return;
+    }
+    m_purposeButton->show();
+    m_purposeBar->show();
     const QString what = guess.isUseful() ? tr("Guess: %1").arg(guess.label().mid(2))
                                           : tr("The purpose of this map is unknown.");
     m_purposeLabel->setText((QStringList{what} + guess.reasons).join(QStringLiteral("  ·  ")));

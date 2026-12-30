@@ -7,6 +7,9 @@
 #include "ecu/Simk4x.h"
 #include "ecu/Simk4xMaps.h"
 #include "ecu/Simk4xMover.h"
+#include "ecu/Simk4xNames.h"
+#include "ecu/SiemensNames.h"
+#include "purpose/MapPurpose.h"
 #include "io/ols/MapAutoDetect.h"
 #include "ecudetector.h"
 #include "io/XdfIo.h"
@@ -287,6 +290,89 @@ void testMaps()
 
 } // namespace
 
+// ── Names from another software version ──────────────────────────────────────
+
+void testNames()
+{
+    using Names = Simk4xNames;
+    using Certainty = Names::Certainty;
+    const quint16 rpm = 0xF564, load = 0xF4E8, cold = 0xC58A, throttle = 0xC590, unused = 0xC5FF;
+    const auto axis = [](int count, quint16 variable) { return Simk4xMaps::Axis{0x8800, count, 1, variable}; };
+    // rows first, as in the names; 0 rows for a curve
+    const auto map = [&](int address, int bytes, int columns, quint16 x, int rows = 0, quint16 y = 0) {
+        Simk4xMaps::Map m;
+        m.address = address; m.bytes = bytes; m.columns = axis(columns, x);
+        if (rows) m.rows = axis(rows, y);
+        return m;
+    };
+    const auto name = [](const char *n, int bytes, int columns, int rows = 0) {
+        Names::Reference r; r.name = n; r.bytes = bytes; r.columns = columns; r.rows = rows; return r;
+    };
+    const QVector<Names::Reference> refs = {
+        name("IP_CPPWM__N__MAF", 1, 8, 6),      name("IP_FAC_LAM__N__MAF", 1, 10, 6), name("IP_IGAB__N__MAF", 1, 12, 16),
+        name("IP_IGA_KNK__N", 1, 8),            name("IP_IGA_TCO__TCO", 1, 8),       name("IP_ISAPWM_DHP__TPS", 1, 6),
+        name("IP_ISAPWM_DRI__TCO", 1, 6),       name("IP_LAM_AFS__N", 1, 8),         name("IP_LAM_AFT__N", 1, 8),
+        name("IP_MAF_MAX__N__TPS", 2, 6, 6),    name("IP_TI_ADD__TCO", 2, 8)};
+    const QVector<Simk4xMaps::Map> maps = {
+        map(0xA000, 1, 8, load, 6, rpm),        // 0 CPPWM
+        map(0xA040, 1, 5, unused),              // 1 new in this version
+        map(0xA050, 1, 12, load, 16, rpm),      // 2 IGAB; FAC_LAM is gone
+        map(0xA120, 1, 8, rpm),                 // 3 IGA_KNK
+        map(0xA130, 1, 8, cold),                // 4 IGA_TCO: same size, only the variable tells
+        map(0xA140, 1, 6, throttle),            // 5 ISAPWM_DHP
+        map(0xA150, 1, 9, cold),                // 6 ISAPWM_DRI has grown
+        map(0xA160, 1, 8, rpm),                 // 7 LAM_AFS or LAM_AFT ...
+        map(0xA170, 1, 8, rpm),                 // 8 ... both there
+        map(0xB000, 2, 6, throttle, 6, rpm),    // 9 MAF_MAX
+        map(0xB080, 2, 8, cold)};               // 10 TI_ADD
+    const auto named = Names::assign(maps, refs);
+    const auto of = [&](int m) { for (const auto &n : named) if (n.map == m) return refs[n.reference].name; return QString(); };
+    const auto how = [&](int m) { for (const auto &n : named) if (n.map == m) return n.certainty; return Certainty::Group; };
+    CHECK(of(0) == "IP_CPPWM__N__MAF" && of(2) == "IP_IGAB__N__MAF" && of(1).isEmpty(), "order and size" << of(0) << of(1) << of(2));
+    CHECK(of(3) == "IP_IGA_KNK__N" && of(4) == "IP_IGA_TCO__TCO" && of(5) == "IP_ISAPWM_DHP__TPS", "axes" << of(3) << of(4) << of(5));
+    CHECK(of(6) == "IP_ISAPWM_DRI__TCO" && how(6) == Certainty::Resized, "another size" << of(6));
+    CHECK(of(7) == "IP_LAM_AFS__N" && of(8) == "IP_LAM_AFT__N" && how(7) == Certainty::Sure, "two alike" << of(7) << of(8));
+    CHECK(of(9) == "IP_MAF_MAX__N__TPS" && of(10) == "IP_TI_ADD__TCO", "16 bits" << of(9) << of(10));
+    // One of two maps that look the same is gone: which one, nobody can tell.
+    auto fewer = maps;
+    fewer.removeAt(8);
+    for (const auto &n : Names::assign(fewer, refs))
+        if (n.map == 7) CHECK(n.certainty == Certainty::Group && n.possible == QStringList({"IP_LAM_AFS__N", "IP_LAM_AFT__N"}), "either" << n.possible);
+    CHECK(Names::assign({}, refs).isEmpty() && Names::assign(maps, {}).isEmpty(), "nothing to do");
+
+    MapInfo m = table("IP_IGAB__N__MAF", 0xA050, 12, 16, 1), user = table("My ignition", 0xA050, 12, 16, 1), curve = table("ip_ti_add__tco", 0xB080, 1, 8, 2);
+    const auto r = Names::references({curve, m, user});
+    CHECK(r.size() == 2 && r[0].name == m.name && r[0].rows == 16 && r[1].name == "IP_TI_ADD__TCO" && r[1].columns == 8 && r[1].rows == 0, "references" << r.size());
+
+    // In words
+    CHECK(SiemensNames::words("IP_ISAPWM_DHP_AT__N__TPS") == QStringList({"ISAPWM", "DHP", "AT"})
+          && SiemensNames::axes("IP_ISAPWM_DHP_AT__N__TPS") == QStringList({"N", "TPS"}), "parts");
+    CHECK(SiemensNames::of(m) == m.name && SiemensNames::of(user).isEmpty(), "own name");
+    user.description = "Named after x\nIP_IGAB__N__MAF";
+    CHECK(SiemensNames::of(user) == m.name, "name in the description");
+    user.description = "IP_IGAB__N__MAF or IP_TI__N";
+    CHECK(SiemensNames::of(user).isEmpty(), "two names say nothing");
+    const QString text = SiemensNames::explain("IP_ISAPWM_DHP_AT__N__TPS");
+    CHECK(!text.isEmpty() && !text.contains("ISAPWM") && !text.contains('_'), "explained" << text);
+    CHECK(SiemensNames::group("IP_IGAB__N__MAF") != SiemensNames::group("IP_TI_ADD__TCO"), "folders");
+    const auto n32 = SiemensNames::axis("N", 1), coolant = SiemensNames::axis("TCO", 1);
+    CHECK(n32.hasScaling && n32.scaling.linA == 32 && n32.scaling.unit == "RPM", "rpm" << n32.scaling.linA);
+    CHECK(coolant.hasScaling && coolant.scaling.linA == 0.75 && coolant.scaling.linB == -48, "coolant" << coolant.scaling.linA << coolant.scaling.linB);
+    CHECK(SiemensNames::axis("NO_SUCH_THING", 1).name.isEmpty(), "unknown quantity" << SiemensNames::axis("NO_SUCH_THING", 1).name);
+    const auto cell = [](const char *n, double factor) {
+        CompuMethod c; c.type = CompuMethod::Type::Linear; c.linA = factor; return SiemensNames::cellUnit(n, c);
+    };
+    CHECK(cell("IP_IGAB__N__MAF", 0.375) == QString::fromUtf8("°CRK") && cell("IP_LAM_MAX__TCO", 0.000587) == "%"
+          && cell("IP_FAC_LAM__N", 0.0078125) == QString::fromUtf8("×") && cell("IP_IGAB__N__MAF", 7).isEmpty(), "cells");
+
+    // A map without a name between two that share the start of theirs
+    MapInfo open = table("KFC_00A120", 0xA120, 8, 1, 1), after = table("IP_IGA_TCO__TCO", 0xA130, 8, 1, 1), before = table("IP_IGA_KNK__N", 0xA110, 8, 1, 1);
+    CHECK(ols::MapAutoDetect::isAutoName(open.name), "found name");
+    const auto guesses = MapPurpose::guess(QByteArray(0x10000, 0), {after, open, before}, ByteOrder::LittleEndian, "SIMK4x");
+    CHECK(guesses.size() == 1 && guesses.contains(0xA120) && guesses[0xA120].options.size() == 1, "between" << guesses.size());
+    CHECK(MapPurpose::guess(QByteArray(0x10000, 0), {open, before}, ByteOrder::LittleEndian, "SIMK4x").isEmpty(), "only one side");
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
@@ -375,5 +461,6 @@ int main(int argc, char **argv)
     }
     testMove();
     testMaps();
+    testNames();
     return finish();
 }

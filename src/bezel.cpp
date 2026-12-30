@@ -315,12 +315,16 @@ SoftTree::SoftTree(QWidget *parent) : QTreeWidget(parent)
 void SoftTree::resizeEvent(QResizeEvent *e)
 {
     QTreeWidget::resizeEvent(e);
-    // Name and address fill the panel, further columns are behind them. A
-    // width that was set by hand stays.
+    fit();
+}
+
+void SoftTree::fit(int addressWidth)
+{
     QHeaderView *h = header();
     if (property("nameByHand").toBool() || h->count() < 2 || h->isSectionHidden(1)
         || h->visualIndex(0) != 0 || h->visualIndex(1) != 1) return;
     m_fitting = true;
+    if (addressWidth) h->resizeSection(1, addressWidth);
     h->resizeSection(0, qMax(Theme::px(120), viewport()->width() - h->sectionSize(1)));
     m_fitting = false;
 }
