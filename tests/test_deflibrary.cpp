@@ -228,7 +228,9 @@ int main(int argc, char **argv)
         QFile f(dir.filePath("lib") + '/' + lib.entries().last().id + ".rxdef");
         CHECK(f.open(QFile::ReadOnly), "library file");
         CHECK(f.size() < a.rom.size(), "smaller than the ROM");
+#ifndef Q_OS_WIN                                     // the user folder protects it there
         CHECK(!(f.permissions() & (QFile::ReadOther | QFile::ReadGroup)), "private file");
+#endif
         QByteArray secret = a.rom;
         const int end = int(a.maps.last().cellDataStart()) + 2;      // code behind the last map
         for (int i = end; i < secret.size(); ++i) secret[i] = char(~secret[i]);
