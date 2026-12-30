@@ -487,13 +487,16 @@ int main(int argc, char *argv[])
         app.setStyleSheet(styleSheet);
     }
 
+#ifndef Q_OS_MACOS
+    // macOS takes the Dock icon from the bundle (icon.icns); setting one here
+    // would replace it with this edge-to-edge image, larger than its neighbours.
     app.setWindowIcon(QIcon(":/icon.png"));
+#endif
 
     // ── Main window ────────────────────────────────────────────────────────
     int exitCode = 0;
     try {
         MainWindow w;
-        w.setWindowIcon(QIcon(":/icon.png"));
 #ifdef RX14_PRO_BUILD
         w.setWindowTitle("romHEX 14");
 #else
