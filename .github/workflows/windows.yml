@@ -1,0 +1,139 @@
+name: Windows
+
+# Builds, tests and packages the Windows version without publishing anything.
+# By hand, as part of a release, or by a push that changes this file.
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/windows.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: 'windows'
+          target: 'desktop'
+          arch: 'win64_mingw'
+          tools: 'tools_mingw1310'
+      - name: Configure
+        shell: bash
+        run: |
+          # Use Qt's bundled MinGW 13.1, not the system GCC 15
+          MINGW_BIN="$IQTA_TOOLS/mingw1310_64/bin"
+          if [ -d "$MINGW_BIN" ]; then
+            echo "Using Qt MinGW: $MINGW_BIN"
+            echo "$MINGW_BIN" >> "$GITHUB_PATH"
+          else
+            echo "WARNING: Qt MinGW not found at $MINGW_BIN"
+            ls "$IQTA_TOOLS/" || true
+          fi
+      - name: CMake Configure
+        run: cmake -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DRX14_PRO_BUILD=OFF
+      # As many jobs as cores: a bare --parallel starts all compilers at once.
+      - name: Build
+        shell: bash
+        run: |
+          set -o pipefail
+          cmake --build build --parallel "$NUMBER_OF_PROCESSORS" 2>&1 | tee build.log
+      - name: Show build errors
+        if: failure()
+        shell: bash
+        run: |
+          { echo '```'; grep -E -A6 'error:|undefined reference|\*\*\*' build.log | head -150; echo '```'; } 2>/dev/null >> "$GITHUB_STEP_SUMMARY"
+      - name: Deploy
+        shell: cmd
+        run: |
+          mkdir deploy
+          copy build\rx14.exe deploy\
+          copy build\libqtadvanceddocking-qt6.dll deploy\
+          rem Checksum verify/correct on Windows needs the 32-bit helper and the
+          rem ChecksumDLL folder (with its VC++ 2005 runtime) next to rx14.exe.
+          copy checksumhelper.exe deploy\ || exit /b 1
+          xcopy /E /I /Y /Q ChecksumDLL deploy\ChecksumDLL || exit /b 1
+          rem Leftover disassembler databases, not needed at runtime.
+          del /Q deploy\ChecksumDLL\*.id0 deploy\ChecksumDLL\*.id1 deploy\ChecksumDLL\*.id2 deploy\ChecksumDLL\*.nam deploy\ChecksumDLL\*.til
+          windeployqt deploy\rx14.exe --no-translations --no-opengl-sw
+      - name: Check checksum files are packaged
+        shell: pwsh
+        run: |
+          $required = 'checksumhelper.exe', 'ChecksumDLL/DEV001.dll', 'ChecksumDLL/checksumhelper.sxs.manifest',
+                      'ChecksumDLL/msvcr80.dll', 'ChecksumDLL/msvcp80.dll', 'ChecksumDLL/mfc80.dll', 'ChecksumDLL/gmp.dll'
+          foreach ($f in $required) {
+            if (-not (Test-Path "deploy/$f")) { throw "Missing from package: $f" }
+          }
+          $want = (Get-ChildItem ChecksumDLL -Filter 'DEV*.dll').Count
+          $got  = (Get-ChildItem deploy/ChecksumDLL -Filter 'DEV*.dll').Count
+          if ($got -ne $want) { throw "Expected $want checksum DLLs in the package, found $got" }
+          Write-Host "Packaged $got checksum DLLs"
+      # Advisory only: a blank ROM may upset a vendor DLL, so never block a build
+      # on this. Helper exit code 2 means the DLL itself could not be loaded.
+      - name: Try loading a checksum DLL
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          [IO.File]::WriteAllBytes("$PWD/blank.bin", [byte[]]::new(1MB))
+          & ./deploy/checksumhelper.exe "$PWD/deploy/ChecksumDLL/DEV001.dll" "$PWD/blank.bin" "$PWD/blank_out.bin" 102
+          $code = $LASTEXITCODE
+          Write-Host "checksumhelper exit code: $code"
+          if ($code -eq 2) { Write-Host "::warning::Checksum DLL could not be loaded on this machine" }
+          exit 0
+      - name: Package
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          cd deploy
+          7z a ../romHEX14-Community-$version-windows-x64.zip *
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: romHEX14-Community-*.zip
+
+      - name: Unit tests
+        shell: bash
+        run: |
+          set -o pipefail
+          ctest --test-dir build --output-on-failure 2>&1 | tee ctest.log ||
+            { { echo '```'; tail -80 ctest.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+      # Does the packaged program start here at all, and what does it look like?
+      - name: Start the program
+        shell: pwsh
+        run: |
+          New-Item -Path HKCU:\Software\CT14\romHEX14 -Force | Out-Null
+          Set-ItemProperty -Path HKCU:\Software\CT14\romHEX14 -Name language -Value zh_CN
+          # Only what is in the package may be used, not the Qt of this machine.
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          Remove-Item Env:QT_PLUGIN_PATH -ErrorAction SilentlyContinue
+          $start = @{ FilePath = "$PWD/deploy/rx14.exe"; PassThru = $true }
+          $project = Get-ChildItem my-definitions -Filter *.rx14proj -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($project) { $start.ArgumentList = '"' + $project.FullName + '"' }
+          $p = Start-Process @start
+          Start-Sleep -Seconds 20
+          $p.Refresh()
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $shot = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($shot).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $shot.Save("$PWD/start.png")
+          Get-ChildItem "$env:APPDATA/CT14" -Recurse -Filter rx14.log -ErrorAction SilentlyContinue | Copy-Item -Destination "$PWD/start.log"
+          if ($p.HasExited) { throw "rx14.exe ended by itself, exit code $($p.ExitCode)" }
+          Write-Host "Running, window: $($p.MainWindowTitle)"
+          Stop-Process -Id $p.Id
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-check
+          path: |
+            build.log
+            ctest.log
+            start.png
+            start.log
