@@ -42,7 +42,7 @@ ByteSearchDlg::ByteSearchDlg(Project *project, std::function<int()> cursor, QWid
 
     auto *help = new QLabel();
     help->setWordWrap(true);
-    help->setStyleSheet(QStringLiteral("color:%1;").arg(Theme::textMuted()));
+    help->setStyleSheet(Theme::css(QStringLiteral("color:%1;").arg(Theme::textMuted())));
     root->addWidget(help);
 
     m_case = new QCheckBox(tr("Match case"));

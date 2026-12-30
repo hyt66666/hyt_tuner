@@ -5,6 +5,7 @@
  */
 
 #include "diffpanel.h"
+#include "theme.h"
 
 #include "debug/DebugLog.h"
 #include "project.h"
@@ -111,12 +112,13 @@ void DiffPanel::buildUi()
         lay->setSpacing(2);
 
         auto *lbl = new QLabel(label);
-        lbl->setStyleSheet("color:#8b949e;");
+        lbl->setStyleSheet(Theme::css("color:#8b949e;"));
         lay->addWidget(lbl);
 
         auto makeBtn = [&](const QString &text, int delta) {
             auto *b = new QPushButton(text);
-            b->setFixedWidth(28);
+            b->setFixedWidth(38);
+            b->setStyleSheet(QStringLiteral("padding:4px 0; font-size:9pt;"));
             b->setFocusPolicy(Qt::NoFocus);   // panel keeps focus for arrow keys
             b->setToolTip(tr("Nudge by %1 byte%2")
                               .arg(delta).arg(qAbs(delta) == 1 ? "" : "s"));
@@ -186,15 +188,15 @@ void DiffPanel::buildUi()
     root->addLayout(rowBtn);
 
     // ── Severity legend ──────────────────────────────────────────────
-    auto *legend = new QLabel(tr(
+    auto *legend = new QLabel(Theme::css(tr(
         "<span style='color:#ff6b6b;'>● B &gt; A (+)</span>&nbsp;&nbsp;"
-        "<span style='color:#6ba8ff;'>● B &lt; A (−)</span>"));
-    legend->setStyleSheet("font-size:8pt; color:#8b949e;");
+        "<span style='color:#6ba8ff;'>● B &lt; A (−)</span>")));
+    legend->setStyleSheet(Theme::css("font-size:9pt; color:#8b949e;"));
     root->addWidget(legend);
 
     // ── Summary label ─────────────────────────────────────────────────
     m_summary = new QLabel(tr("No differences"));
-    m_summary->setStyleSheet("color:#8b949e;");
+    m_summary->setStyleSheet(Theme::css("color:#8b949e;"));
     root->addWidget(m_summary);
 
     // ── Diff table ────────────────────────────────────────────────────
@@ -212,10 +214,10 @@ void DiffPanel::buildUi()
     m_table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
     m_table->setAlternatingRowColors(false);
     m_table->setShowGrid(false);
-    QFont mono("Consolas", 9);
+    QFont mono(Theme::monoFamily(), Theme::pt(9));
     mono.setStyleHint(QFont::Monospace);
     m_table->setFont(mono);
-    m_table->setStyleSheet(
+    m_table->setStyleSheet(Theme::css(
         "QTableWidget {"
         "  background: #0d1117;"
         "  color: #e7eefc;"
@@ -231,7 +233,7 @@ void DiffPanel::buildUi()
         "  border: none;"
         "  padding: 2px 6px;"
         "  font-weight: normal;"
-        "}");
+        "}"));
     root->addWidget(m_table, 1);
 
     // ── Wiring ────────────────────────────────────────────────────────

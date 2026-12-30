@@ -5,6 +5,7 @@
  */
 
 #include "io/winols/SimilarFilesDlg.h"
+#include "theme.h"
 #include "io/winols/BuildIndexProgressDlg.h"
 #include "io/winols/SimilarityIndex.h"
 #include "io/winols/WinOlsConfig.h"
@@ -64,15 +65,15 @@ public:
         setWindowTitle(QObject::tr("Building similarity index"));
         setModal(true);
         setMinimumSize(720, 540);
-        setStyleSheet(
+        setStyleSheet(Theme::css(
             "QDialog { background:#0d1117; color:#e6edf3; }"
             "QLabel { color:#c9d1d9; }"
             "QLabel#header  { color:#58a6ff; font-size:14pt; font-weight:600; }"
-            "QLabel#caption { color:#8b949e; font-size:9pt; "
+            "QLabel#caption { color:#8b949e; font-size:10pt; "
             "  text-transform:uppercase; letter-spacing:1px; }"
             "QLabel#big     { color:#e6edf3; font-size:18pt; "
             "  font-family:'Consolas','Courier New',monospace; }"
-            "QLabel#tiny    { color:#8b949e; font-size:8pt; }"
+            "QLabel#tiny    { color:#8b949e; font-size:9pt; }"
             "QPushButton { background:#21262d; color:#e6edf3;"
             "  border:1px solid #30363d; border-radius:4px;"
             "  padding:6px 18px; min-width:80px; }"
@@ -93,7 +94,7 @@ public:
             "QPlainTextEdit { background:#161b22; color:#8b949e;"
             "  border:1px solid #30363d; border-radius:4px;"
             "  font-family:'Consolas','Courier New',monospace; "
-            "  font-size:8pt; }");
+            "  font-size:9pt; }"));
 
         auto *root = new QVBoxLayout(this);
         root->setContentsMargins(20, 20, 20, 20);
@@ -109,7 +110,7 @@ public:
             "below the configured WinOLS roots.  This is a one-time scan; "
             "subsequent searches will be instant."));
         m_subhead->setWordWrap(true);
-        m_subhead->setStyleSheet("color:#8b949e;");
+        m_subhead->setStyleSheet(Theme::css("color:#8b949e;"));
         root->addWidget(m_subhead);
 
         // ── Big progress bar ──
@@ -143,8 +144,8 @@ public:
         curCap->setObjectName("caption");
         root->addWidget(curCap);
         m_lblCurrent = new QLabel(QObject::tr("preparing scan…"));
-        m_lblCurrent->setStyleSheet(
-            "color:#e6edf3; font-family:Consolas,monospace; font-size:9pt;");
+        m_lblCurrent->setStyleSheet(Theme::css(
+            "color:#e6edf3; font-family:Consolas,monospace; font-size:10pt;"));
         m_lblCurrent->setTextInteractionFlags(Qt::TextSelectableByMouse);
         m_lblCurrent->setWordWrap(true);
         root->addWidget(m_lblCurrent);
@@ -292,8 +293,8 @@ private:
                   .arg(processed)
             : QObject::tr("Done — %1 files indexed and ready to query.")
                   .arg(processed));
-        m_subhead->setStyleSheet(cancelled
-            ? "color:#f85149;" : "color:#3fb950;");
+        m_subhead->setStyleSheet(Theme::css(cancelled
+            ? "color:#f85149;" : "color:#3fb950;"));
         m_lblCurrent->setText(QStringLiteral("—"));
         m_lblHint->setText(QObject::tr("You can close this dialog."));
         m_pause->setEnabled(false);
@@ -377,7 +378,7 @@ SimilarFilesDlg::~SimilarFilesDlg()
 
 void SimilarFilesDlg::buildUi()
 {
-    setStyleSheet(
+    setStyleSheet(Theme::css(
         "QDialog { background:#1c2128; color:#e6edf3; }"
         "QTreeWidget { background:#0d1117; color:#e6edf3; "
         "  alternate-background-color:#111820; border:1px solid #30363d; "
@@ -393,7 +394,7 @@ void SimilarFilesDlg::buildUi()
         "QSlider::groove:horizontal { height:6px; background:#30363d; "
         "  border-radius:3px; }"
         "QSlider::handle:horizontal { background:#58a6ff; width:12px; "
-        "  margin:-4px 0; border-radius:6px; }");
+        "  margin:-4px 0; border-radius:6px; }"));
 
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(12, 12, 12, 12);
@@ -403,7 +404,7 @@ void SimilarFilesDlg::buildUi()
     auto *srcLbl = new QLabel(tr("Source:"));
     auto *srcVal = new QLabel(QFileInfo(m_sourcePath).fileName().isEmpty()
         ? tr("<active project>") : m_sourcePath);
-    srcVal->setStyleSheet("color:#e6edf3;");
+    srcVal->setStyleSheet(Theme::css("color:#e6edf3;"));
     srcVal->setToolTip(m_sourcePath);
     srcRow->addWidget(srcLbl);
     srcRow->addWidget(srcVal, 1);
@@ -999,9 +1000,9 @@ void SimilarFilesDlg::onSimilarPctResult(const QString &dbBasename,
         if (dataPct >= 0.0) {
             it->setText(1, QStringLiteral("%1%").arg(dataPct, 0, 'f', 0));
             it->setData(0, Qt::UserRole + 10, dataPct);
-            it->setForeground(1, dataPct >= 95.0 ? QColor("#3fb950")
-                               : dataPct >= 70.0 ? QColor("#d29922")
-                                                 : QColor("#f0883e"));
+            it->setForeground(1, dataPct >= 95.0 ? Theme::color("#3fb950")
+                               : dataPct >= 70.0 ? Theme::color("#d29922")
+                                                 : Theme::color("#f0883e"));
         } else {
             it->setText(1, tr("n/a"));   // file not on disk / unreadable
         }
@@ -1396,9 +1397,9 @@ void SimilarFilesDlg::onByteMatchResult(const QString &path, double pct)
         if (it->data(0, Qt::UserRole).toString() != path) continue;
         it->setText(1, QStringLiteral("%1%").arg(pct, 0, 'f', 1));
         QColor c;
-        if      (pct >= 95.0) c = QColor("#3fb950");  // green
-        else if (pct >= 70.0) c = QColor("#d29922");  // amber
-        else                  c = QColor("#f85149");  // red
+        if      (pct >= 95.0) c = Theme::color("#3fb950");  // green
+        else if (pct >= 70.0) c = Theme::color("#d29922");  // amber
+        else                  c = Theme::color("#f85149");  // red
         it->setForeground(1, c);
         break;
     }

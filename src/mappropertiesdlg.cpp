@@ -5,6 +5,8 @@
  */
 
 #include "mappropertiesdlg.h"
+#include "icons.h"
+#include "theme.h"
 #include "edit/FactorDlg.h"
 #include "appconstants.h"
 #include <QVBoxLayout>
@@ -26,29 +28,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 static const QString kStyle =
-    "QDialog          { background:#1c2128; color:#e6edf3; }"
-    "QTabWidget::pane { border:1px solid #30363d; background:#1c2128; }"
-    "QTabBar::tab     { background:#161b22; color:#8b949e; padding:5px 14px; "
-    "                   border:1px solid #30363d; border-bottom:none; }"
-    "QTabBar::tab:selected { background:#1c2128; color:#e6edf3; }"
-    "QLineEdit, QPlainTextEdit, QComboBox, QSpinBox, QDoubleSpinBox {"
-    "  background:#0d1117; color:#e6edf3; border:1px solid #30363d; "
-    "  border-radius:4px; padding:2px 4px; }"
-    "QComboBox::drop-down { border:none; }"
-    "QLabel  { color:#8b949e; }"
-    "QLabel[class='id'] { color:#58a6ff; font-family:Consolas; }"
-    "QGroupBox { border:1px solid #30363d; border-radius:4px; "
-    "            margin-top:8px; color:#8b949e; }"
-    "QGroupBox::title { subcontrol-origin:margin; left:8px; padding:0 4px; }"
-    "QCheckBox { color:#e6edf3; spacing:6px; }"
-    "QCheckBox::indicator { width:14px; height:14px; border:1px solid #30363d; "
-    "  border-radius:3px; background:#0d1117; }"
-    "QCheckBox::indicator:checked { background:#388bfd; border-color:#388bfd; }"
-    "QPushButton { background:#21262d; color:#e6edf3; border:1px solid #30363d; "
-    "              border-radius:4px; padding:4px 12px; }"
-    "QPushButton:hover { background:#2d333b; }"
-    "QPushButton:pressed { background:#161b22; }"
-    "QPushButton[default='true'] { border-color:#388bfd; }";
+    "QLabel { color:#8b949e; }"
+    "QLabel[class='id'] { color:#58a6ff; font-family:Consolas; }";
 
 static QComboBox *dataOrgCombo()
 {
@@ -86,7 +67,7 @@ QWidget *MapPropertiesDialog::makeSeparator()
 {
     auto *f = new QFrame();
     f->setFrameShape(QFrame::HLine);
-    f->setStyleSheet("color:#30363d;");
+    f->setStyleSheet(Theme::css("color:#30363d;"));
     return f;
 }
 
@@ -144,7 +125,7 @@ MapPropertiesDialog::MapPropertiesDialog(const MapInfo &map, ByteOrder byteOrder
 {
     setWindowTitle(tr("Properties of…  %1").arg(map.name));
     setMinimumSize(520, 420);
-    setStyleSheet(kStyle);
+    setStyleSheet(Theme::css(kStyle));
 
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(10, 10, 10, 10);
@@ -259,13 +240,14 @@ QWidget *MapPropertiesDialog::buildMapTab()
     auto *fl = new QFormLayout(w);
     fl->setLabelAlignment(Qt::AlignRight);
     fl->setSpacing(6);
+    fl->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     fl->setContentsMargins(12, 12, 12, 12);
 
     // Name row with ">" button
     auto *nameRow = new QHBoxLayout();
     m_nameEdit = new QLineEdit();
     auto *nameFwd = new QPushButton(">");
-    nameFwd->setFixedWidth(26); nameFwd->setToolTip(tr("Copy to all linked maps"));
+    nameFwd->setFixedSize(28, 28); nameFwd->setAutoDefault(false); nameFwd->setStyleSheet(QStringLiteral("padding:0;")); nameFwd->setText(QString()); nameFwd->setIcon(Icons::get(QStringLiteral("chevron-right"))); nameFwd->setToolTip(tr("Copy to all linked maps"));
     nameRow->addWidget(m_nameEdit);
     nameRow->addWidget(nameFwd);
     fl->addRow(tr("Name:"), nameRow);
@@ -274,7 +256,7 @@ QWidget *MapPropertiesDialog::buildMapTab()
     auto *descRow = new QHBoxLayout();
     m_descEdit = new QLineEdit();
     auto *descFwd = new QPushButton(">");
-    descFwd->setFixedWidth(26);
+    descFwd->setFixedSize(28, 28); descFwd->setAutoDefault(false); descFwd->setStyleSheet(QStringLiteral("padding:0;")); descFwd->setText(QString()); descFwd->setIcon(Icons::get(QStringLiteral("chevron-right")));
     descRow->addWidget(m_descEdit);
     descRow->addWidget(descFwd);
     fl->addRow(tr("Description:"), descRow);
@@ -286,13 +268,13 @@ QWidget *MapPropertiesDialog::buildMapTab()
 
     // Unit + Id on same row
     auto *unitIdRow = new QHBoxLayout();
-    m_unitEdit = new QLineEdit(); m_unitEdit->setFixedWidth(80);
-    auto *unitFwd = new QPushButton(">"); unitFwd->setFixedWidth(26);
+    m_unitEdit = new QLineEdit(); m_unitEdit->setMinimumWidth(110);
+    auto *unitFwd = new QPushButton(">"); unitFwd->setFixedSize(28, 28); unitFwd->setAutoDefault(false); unitFwd->setStyleSheet(QStringLiteral("padding:0;")); unitFwd->setText(QString()); unitFwd->setIcon(Icons::get(QStringLiteral("chevron-right")));
     auto *idLbl   = new QLabel(tr("Id:"));
-    idLbl->setStyleSheet("color:#8b949e;");
+    idLbl->setStyleSheet(Theme::css("color:#8b949e;"));
     m_idLabel = new QLabel();
-    m_idLabel->setStyleSheet("color:#58a6ff; font-family:Consolas;");
-    auto *idFwd = new QPushButton(">"); idFwd->setFixedWidth(26);
+    m_idLabel->setStyleSheet(Theme::css("color:#58a6ff; font-family:Consolas;"));
+    auto *idFwd = new QPushButton(">"); idFwd->setFixedSize(28, 28); idFwd->setAutoDefault(false); idFwd->setStyleSheet(QStringLiteral("padding:0;")); idFwd->setText(QString()); idFwd->setIcon(Icons::get(QStringLiteral("chevron-right")));
     unitIdRow->addWidget(m_unitEdit);
     unitIdRow->addWidget(unitFwd);
     unitIdRow->addSpacing(8);
@@ -307,7 +289,7 @@ QWidget *MapPropertiesDialog::buildMapTab()
     auto *addrRow = new QHBoxLayout();
     m_addrEdit = new QLineEdit();
     m_addrEdit->setFixedWidth(120);
-    m_addrEdit->setFont(QFont("Consolas", 9));
+    m_addrEdit->setFont(QFont(Theme::monoFamily(), Theme::pt(10)));
     auto *addrFwd = new QPushButton(tr("From hexdump cursor"));
     addrRow->addWidget(m_addrEdit);
     addrRow->addWidget(addrFwd);
@@ -322,9 +304,9 @@ QWidget *MapPropertiesDialog::buildMapTab()
 
     // Columns × rows
     auto *dimRow = new QHBoxLayout();
-    m_colsSpin = new QSpinBox(); m_colsSpin->setRange(1, 256); m_colsSpin->setFixedWidth(70);
-    m_rowsSpin = new QSpinBox(); m_rowsSpin->setRange(1, 256); m_rowsSpin->setFixedWidth(70);
-    auto *xLbl = new QLabel("x"); xLbl->setStyleSheet("color:#e6edf3;");
+    m_colsSpin = new QSpinBox(); m_colsSpin->setRange(1, 256); m_colsSpin->setMinimumWidth(74);
+    m_rowsSpin = new QSpinBox(); m_rowsSpin->setRange(1, 256); m_rowsSpin->setMinimumWidth(74);
+    auto *xLbl = new QLabel("x"); xLbl->setStyleSheet(Theme::css("color:#e6edf3;"));
     dimRow->addWidget(m_colsSpin);
     dimRow->addWidget(xLbl);
     dimRow->addWidget(m_rowsSpin);
@@ -335,11 +317,11 @@ QWidget *MapPropertiesDialog::buildMapTab()
     auto *dataOrgRow = new QHBoxLayout();
     m_dataOrgCombo  = dataOrgCombo(); m_dataOrgCombo->setMinimumWidth(140);
     auto *skipLbl   = new QLabel(tr("Skip bytes:"));
-    skipLbl->setStyleSheet("color:#8b949e;");
-    m_skipBytesSpin = new QSpinBox(); m_skipBytesSpin->setRange(0, 1024); m_skipBytesSpin->setFixedWidth(55);
+    skipLbl->setStyleSheet(Theme::css("color:#8b949e;"));
+    m_skipBytesSpin = new QSpinBox(); m_skipBytesSpin->setRange(0, 1024); m_skipBytesSpin->setMinimumWidth(74);
     auto *lineSkipLbl = new QLabel(tr("Line skip:"));
-    lineSkipLbl->setStyleSheet("color:#8b949e;");
-    m_lineSkipSpin = new QSpinBox(); m_lineSkipSpin->setRange(0, 1024); m_lineSkipSpin->setFixedWidth(55);
+    lineSkipLbl->setStyleSheet(Theme::css("color:#8b949e;"));
+    m_lineSkipSpin = new QSpinBox(); m_lineSkipSpin->setRange(0, 1024); m_lineSkipSpin->setMinimumWidth(74);
     dataOrgRow->addWidget(m_dataOrgCombo);
     dataOrgRow->addSpacing(4);
     dataOrgRow->addWidget(skipLbl);
@@ -391,9 +373,9 @@ QWidget *MapPropertiesDialog::buildMapTab()
     auto *fctRow = new QHBoxLayout();
     m_factorSpin = new QDoubleSpinBox();
     m_factorSpin->setRange(-1e9, 1e9); m_factorSpin->setDecimals(12);
-    m_factorSpin->setSingleStep(0.001); m_factorSpin->setFixedWidth(140);
+    m_factorSpin->setSingleStep(0.001); m_factorSpin->setMinimumWidth(170);
     auto *mulLbl = new QLabel("× EPROM");
-    mulLbl->setStyleSheet("color:#8b949e;");
+    mulLbl->setStyleSheet(Theme::css("color:#8b949e;"));
     fctRow->addWidget(m_factorSpin);
     fctRow->addWidget(mulLbl);
     fctRow->addStretch();
@@ -402,12 +384,12 @@ QWidget *MapPropertiesDialog::buildMapTab()
 
     auto *offRow = new QHBoxLayout();
     auto *valLbl = new QLabel(tr("Value ="));
-    valLbl->setStyleSheet("color:#8b949e;");
+    valLbl->setStyleSheet(Theme::css("color:#8b949e;"));
     m_offsetSpin = new QDoubleSpinBox();
     m_offsetSpin->setRange(-1e9, 1e9); m_offsetSpin->setDecimals(12);
-    m_offsetSpin->setSingleStep(0.001); m_offsetSpin->setFixedWidth(140);
+    m_offsetSpin->setSingleStep(0.001); m_offsetSpin->setMinimumWidth(170);
     auto *plusLbl = new QLabel("+");
-    plusLbl->setStyleSheet("color:#8b949e;");
+    plusLbl->setStyleSheet(Theme::css("color:#8b949e;"));
     offRow->addWidget(valLbl);
     offRow->addSpacing(8);
     offRow->addWidget(plusLbl);
@@ -420,7 +402,7 @@ QWidget *MapPropertiesDialog::buildMapTab()
 
     // Precision
     auto *precRow = new QHBoxLayout();
-    m_precSpin = new QSpinBox(); m_precSpin->setRange(0, 100); m_precSpin->setFixedWidth(60);
+    m_precSpin = new QSpinBox(); m_precSpin->setRange(0, 100); m_precSpin->setMinimumWidth(74);
     precRow->addWidget(new QLabel(tr("Decimals:")));
     precRow->addWidget(m_precSpin);
     precRow->addStretch();
@@ -435,6 +417,7 @@ QWidget *MapPropertiesDialog::buildAxisTab(bool isX)
     auto *fl = new QFormLayout(w);
     fl->setLabelAlignment(Qt::AlignRight);
     fl->setSpacing(6);
+    fl->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     fl->setContentsMargins(12, 12, 12, 12);
 
     QLineEdit       *&descEdit     = isX ? m_xDescEdit     : m_yDescEdit;
@@ -461,9 +444,9 @@ QWidget *MapPropertiesDialog::buildAxisTab(bool isX)
 
     // Unit + Id
     auto *unitIdRow = new QHBoxLayout();
-    unitEdit = new QLineEdit(); unitEdit->setFixedWidth(80);
+    unitEdit = new QLineEdit(); unitEdit->setMinimumWidth(110);
     idLabel  = new QLabel();
-    idLabel->setStyleSheet("color:#58a6ff; font-family:Consolas;");
+    idLabel->setStyleSheet(Theme::css("color:#58a6ff; font-family:Consolas;"));
     unitIdRow->addWidget(unitEdit);
     unitIdRow->addWidget(new QPushButton(">"));
     unitIdRow->addSpacing(8);
@@ -487,7 +470,7 @@ QWidget *MapPropertiesDialog::buildAxisTab(bool isX)
     // Start address
     auto *addrRow = new QHBoxLayout();
     addrEdit = new QLineEdit(); addrEdit->setFixedWidth(120);
-    addrEdit->setFont(QFont("Consolas", 9));
+    addrEdit->setFont(QFont(Theme::monoFamily(), Theme::pt(10)));
     addrRow->addWidget(addrEdit);
     addrRow->addWidget(new QPushButton(tr("From hexdump cursor")));
     addrRow->addStretch();
@@ -495,8 +478,8 @@ QWidget *MapPropertiesDialog::buildAxisTab(bool isX)
 
     // Skip bytes & Signature Byte
     auto *extraRow = new QHBoxLayout();
-    skipBytesSpin = new QSpinBox(); skipBytesSpin->setRange(0, 1024); skipBytesSpin->setFixedWidth(55);
-    sigByteEdit = new QLineEdit(); sigByteEdit->setFixedWidth(55); sigByteEdit->setFont(QFont("Consolas", 9));
+    skipBytesSpin = new QSpinBox(); skipBytesSpin->setRange(0, 1024); skipBytesSpin->setMinimumWidth(74);
+    sigByteEdit = new QLineEdit(); sigByteEdit->setMinimumWidth(74); sigByteEdit->setFont(QFont(Theme::monoFamily(), Theme::pt(10)));
     extraRow->addWidget(new QLabel(tr("Skip bytes:")));
     extraRow->addWidget(skipBytesSpin);
     extraRow->addSpacing(12);
@@ -543,7 +526,7 @@ QWidget *MapPropertiesDialog::buildAxisTab(bool isX)
     auto *fctRow = new QHBoxLayout();
     factorSpin = new QDoubleSpinBox();
     factorSpin->setRange(-1e9, 1e9); factorSpin->setDecimals(12);
-    factorSpin->setSingleStep(0.001); factorSpin->setFixedWidth(140);
+    factorSpin->setSingleStep(0.001); factorSpin->setMinimumWidth(170);
     fctRow->addWidget(factorSpin);
     fctRow->addWidget(new QLabel("× EPROM"));
     fctRow->addStretch();
@@ -553,7 +536,7 @@ QWidget *MapPropertiesDialog::buildAxisTab(bool isX)
     auto *offRow = new QHBoxLayout();
     offsetSpin = new QDoubleSpinBox();
     offsetSpin->setRange(-1e9, 1e9); offsetSpin->setDecimals(12);
-    offsetSpin->setSingleStep(0.001); offsetSpin->setFixedWidth(140);
+    offsetSpin->setSingleStep(0.001); offsetSpin->setMinimumWidth(170);
     offRow->addWidget(new QLabel(tr("Value =")));
     offRow->addSpacing(8);
     offRow->addWidget(new QLabel("+"));
@@ -564,7 +547,7 @@ QWidget *MapPropertiesDialog::buildAxisTab(bool isX)
 
     // Precision
     auto *precRow = new QHBoxLayout();
-    precSpin = new QSpinBox(); precSpin->setRange(0, 100); precSpin->setFixedWidth(60);
+    precSpin = new QSpinBox(); precSpin->setRange(0, 100); precSpin->setMinimumWidth(74);
     precRow->addWidget(precSpin);
     precRow->addStretch();
     fl->addRow(tr("Precision:"), precRow);
@@ -580,9 +563,9 @@ QWidget *MapPropertiesDialog::buildCommentTab()
     vl->setSpacing(6);
 
     auto *lbl = new QLabel(tr("User notes / comments:"));
-    lbl->setStyleSheet("color:#8b949e;");
+    lbl->setStyleSheet(Theme::css("color:#8b949e;"));
     m_commentEdit = new QPlainTextEdit();
-    m_commentEdit->setFont(QFont("Segoe UI", 9));
+    m_commentEdit->setFont(QFont(Theme::uiFamily(), Theme::pt(10)));
     vl->addWidget(lbl);
     vl->addWidget(m_commentEdit, 1);
     return w;

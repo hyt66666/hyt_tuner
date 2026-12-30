@@ -119,6 +119,8 @@ set(SOURCES
     src/mainwindow.cpp
     src/commandpalette.cpp
     src/uiwidgets.cpp
+    src/theme.cpp
+    src/icons.cpp
     src/brandlogo.cpp
     src/hexwidget.cpp
     src/a2lparser.cpp
@@ -320,6 +322,8 @@ set(HEADERS
     src/mainwindow.h
     src/commandpalette.h
     src/uiwidgets.h
+    src/theme.h
+    src/icons.h
     src/brandlogo.h
     src/hexwidget.h
     src/a2lparser.h

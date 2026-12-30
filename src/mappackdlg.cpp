@@ -133,7 +133,7 @@ void MapPackDlg::buildUi()
 
     // Title
     m_titleLabel = new QLabel();
-    m_titleLabel->setStyleSheet("color:#c9d1d9; font-size:9pt;");
+    m_titleLabel->setStyleSheet(Theme::css("color:#c9d1d9; font-size:10pt;"));
     root->addWidget(m_titleLabel);
 
     // Label
@@ -153,15 +153,15 @@ void MapPackDlg::buildUi()
     m_table->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
-    m_table->setStyleSheet(
-        "QTableWidget { background:#0d1117; color:#c9d1d9; gridline-color:#21262d; font-size:8pt; }"
+    m_table->setStyleSheet(Theme::css(
+        "QTableWidget { background:#0d1117; color:#c9d1d9; gridline-color:#21262d; font-size:9pt; }"
         "QTableWidget::item:selected { background:#1f6feb; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }");
+        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }"));
     root->addWidget(m_table, 1);
 
     // Status
     m_statusLabel = new QLabel();
-    m_statusLabel->setStyleSheet("color:#8b949e; font-size:8pt;");
+    m_statusLabel->setStyleSheet(Theme::css("color:#8b949e; font-size:9pt;"));
     root->addWidget(m_statusLabel);
 
     // Buttons
@@ -172,9 +172,9 @@ void MapPackDlg::buildUi()
     noneBtn->setFixedWidth(88);
 
     auto *actionBtn = new QPushButton();    // "Save" or "Apply"
-    actionBtn->setStyleSheet(
+    actionBtn->setStyleSheet(Theme::css(
         "QPushButton { background:#238636; color:#fff; border-radius:4px; padding:4px 12px; }"
-        "QPushButton:hover { background:#2ea043; }");
+        "QPushButton:hover { background:#2ea043; }"));
 
     auto *closeBtn = new QPushButton(tr("Close"));
     closeBtn->setFixedWidth(72);
@@ -209,7 +209,7 @@ void MapPackDlg::populateTable(const MapPack &pack)
 
         auto *chk = new QCheckBox();
         chk->setChecked(true);
-        chk->setStyleSheet("margin-left:8px;");
+        chk->setStyleSheet(Theme::css("margin-left:8px;"));
         m_table->setCellWidget(i, 0, chk);
 
         m_table->setItem(i, 1, new QTableWidgetItem(e.name));

@@ -5,6 +5,7 @@
  */
 
 #include "folderpropertiesdlg.h"
+#include "theme.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFormLayout>
@@ -40,7 +41,7 @@ FolderPropertiesDialog::FolderPropertiesDialog(const FolderInfo &info,
     form->addRow(tr("Parent Folder:"), m_parentCombo);
 
     m_fullPathLabel = new QLabel(info.fullPath, this);
-    m_fullPathLabel->setStyleSheet(QStringLiteral("font-weight: bold; color: #808080;"));
+    m_fullPathLabel->setStyleSheet(Theme::css(QStringLiteral("font-weight: bold; color: #808080;")));
     form->addRow(tr("Full Path:"), m_fullPathLabel);
 
     m_mapCountLabel = new QLabel(QString::number(info.mapCount), this);

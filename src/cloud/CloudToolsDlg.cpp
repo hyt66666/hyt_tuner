@@ -5,6 +5,7 @@
  */
 
 #include "cloud/CloudToolsDlg.h"
+#include "theme.h"
 
 #include "cloud/CloudClient.h"
 #include "project.h"
@@ -91,12 +92,12 @@ void CloudToolsDlg::buildUi()
     {
         auto *h = new QHBoxLayout();
         m_ecuLabel = new QLabel(tr("ECU: (not detected yet)"));
-        m_ecuLabel->setStyleSheet("font-weight:600; color:#e7eefc;");
+        m_ecuLabel->setStyleSheet(Theme::css("font-weight:600; color:#e7eefc;"));
         h->addWidget(m_ecuLabel, 1);
 
         m_authBadge = new QLabel();
-        m_authBadge->setStyleSheet("padding:2px 8px; border-radius:8px;"
-                                   "color:white; font-size:9pt;");
+        m_authBadge->setStyleSheet(Theme::css("padding:2px 8px; border-radius:8px;"
+                                   "color:white; font-size:10pt;"));
         h->addWidget(m_authBadge);
 
         m_btnConfig = new QPushButton(tr("Configure…"));
@@ -118,7 +119,7 @@ void CloudToolsDlg::buildUi()
         auto *info = new QLabel(hint.isEmpty()
             ? tr("Hint: (none — auto-detect on server)")
             : tr("Hint from Project Properties → Producer: <b>%1</b>").arg(hint));
-        info->setStyleSheet("color:#8b949e; font-size:9pt;");
+        info->setStyleSheet(Theme::css("color:#8b949e; font-size:10pt;"));
         root->addWidget(info);
     }
 
@@ -131,7 +132,7 @@ void CloudToolsDlg::buildUi()
         auto *v = new QVBoxLayout(page);
 
         m_dtcSummary = new QLabel(tr("Click Analyse to fetch DTC list."));
-        m_dtcSummary->setStyleSheet("color:#8b949e;");
+        m_dtcSummary->setStyleSheet(Theme::css("color:#8b949e;"));
         v->addWidget(m_dtcSummary);
 
         // Search + bulk-select toolbar above the table
@@ -178,7 +179,7 @@ void CloudToolsDlg::buildUi()
         // Footer — selection count + Disable button
         auto *foot = new QHBoxLayout();
         m_dtcSelCount = new QLabel(tr("0 selected"));
-        m_dtcSelCount->setStyleSheet("color:#8b949e; font-size:9pt;");
+        m_dtcSelCount->setStyleSheet(Theme::css("color:#8b949e; font-size:10pt;"));
         foot->addWidget(m_dtcSelCount);
         foot->addStretch();
         m_btnDisableDtcs = new QPushButton(tr("Disable selected → save patched ROM"));
@@ -197,7 +198,7 @@ void CloudToolsDlg::buildUi()
         auto *v = new QVBoxLayout(page);
 
         m_featuresSummary = new QLabel(tr("Pro tier — requires API token."));
-        m_featuresSummary->setStyleSheet("color:#8b949e;");
+        m_featuresSummary->setStyleSheet(Theme::css("color:#8b949e;"));
         v->addWidget(m_featuresSummary);
 
         m_featuresList = new QListWidget();
@@ -232,7 +233,7 @@ void CloudToolsDlg::buildUi()
         h->addWidget(m_progress);
 
         m_status = new QLabel();
-        m_status->setStyleSheet("color:#8b949e; font-size:9pt;");
+        m_status->setStyleSheet(Theme::css("color:#8b949e; font-size:10pt;"));
         h->addWidget(m_status, 1);
 
         auto *bb = new QDialogButtonBox(QDialogButtonBox::Close);
@@ -247,14 +248,14 @@ void CloudToolsDlg::refreshAuthBadge()
     bool pro = m_client->hasProToken();
     if (pro) {
         m_authBadge->setText(tr("PRO"));
-        m_authBadge->setStyleSheet(
+        m_authBadge->setStyleSheet(Theme::css(
             "padding:2px 8px; border-radius:8px;"
-            "color:white; background:#2da44e; font-size:9pt; font-weight:bold;");
+            "color:white; background:#2da44e; font-size:10pt; font-weight:bold;"));
     } else {
         m_authBadge->setText(tr("FREE"));
-        m_authBadge->setStyleSheet(
+        m_authBadge->setStyleSheet(Theme::css(
             "padding:2px 8px; border-radius:8px;"
-            "color:white; background:#8b949e; font-size:9pt; font-weight:bold;");
+            "color:white; background:#8b949e; font-size:10pt; font-weight:bold;"));
     }
     if (m_featuresSummary)
         m_featuresSummary->setText(pro
@@ -296,7 +297,7 @@ void CloudToolsDlg::onConfigureClicked()
         "implementation are documented under <code>server/</code> in the "
         "source tree."), &dlg);
     blurb->setWordWrap(true);
-    blurb->setStyleSheet("color:#8b949e; font-size:9pt;");
+    blurb->setStyleSheet(Theme::css("color:#8b949e; font-size:10pt;"));
     form->addWidget(blurb);
 
     auto *urlLbl = new QLabel(tr("Server URL"), &dlg);

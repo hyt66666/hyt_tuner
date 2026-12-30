@@ -5,6 +5,7 @@
  */
 
 #include "commandpalette.h"
+#include "theme.h"
 
 #include <QAbstractItemView>
 #include <QApplication>
@@ -50,9 +51,9 @@ public:
 
         const bool selected = opt.state & QStyle::State_Selected;
         if (selected) {
-            p->fillRect(opt.rect, QColor("#2a3f5f"));
+            p->fillRect(opt.rect, Theme::color("#2a3f5f"));
         } else if (opt.state & QStyle::State_MouseOver) {
-            p->fillRect(opt.rect, QColor("#1f2a3a"));
+            p->fillRect(opt.rect, Theme::color("#1f2a3a"));
         }
 
         const QString kind     = idx.data(RoleKindLabel).toString();
@@ -70,13 +71,13 @@ public:
 
         // Kind label (e.g. "[Map]") in muted blue
         p->setFont(kindFont);
-        p->setPen(QColor("#58a6ff"));
+        p->setPen(Theme::color("#58a6ff"));
         const int kindW = kfm.horizontalAdvance(kind);
         p->drawText(r, Qt::AlignVCenter | Qt::AlignLeft, kind);
 
         // Name in primary text color
         p->setFont(opt.font);
-        p->setPen(selected ? QColor("#ffffff") : QColor("#e6edf3"));
+        p->setPen(selected ? Theme::color("#ffffff") : Theme::color("#e6edf3"));
         QRect nameRect = r.adjusted(kindW + 8, 0, 0, 0);
         const int nameW = fm.horizontalAdvance(name);
         p->drawText(nameRect, Qt::AlignVCenter | Qt::AlignLeft, name);
@@ -84,7 +85,7 @@ public:
         // Shortcut hint flush right (dim)
         int rightInset = 0;
         if (!shortcut.isEmpty()) {
-            p->setPen(QColor("#7d8590"));
+            p->setPen(Theme::color("#7d8590"));
             const int scW = fm.horizontalAdvance(shortcut);
             QRect scRect = r.adjusted(0, 0, 0, 0);
             p->drawText(scRect, Qt::AlignVCenter | Qt::AlignRight, shortcut);
@@ -93,7 +94,7 @@ public:
 
         // Subtitle in middle, dimmed, between name and shortcut
         if (!subtitle.isEmpty()) {
-            p->setPen(QColor("#8b949e"));
+            p->setPen(Theme::color("#8b949e"));
             QRect subRect = nameRect.adjusted(nameW + 12, 0, -rightInset, 0);
             const QString shown = fm.elidedText(subtitle, Qt::ElideRight,
                                                 subRect.width());
@@ -117,16 +118,16 @@ CommandPalette::CommandPalette(QWidget *parent)
 
     auto *root = new QWidget(this);
     root->setObjectName("PaletteRoot");
-    root->setStyleSheet(
+    root->setStyleSheet(Theme::css(
         "#PaletteRoot { background: #161b22; border: 1px solid #30363d; "
         "               border-radius: 8px; }"
         "QLineEdit { background: #0d1117; color: #e6edf3; border: none; "
         "            border-bottom: 1px solid #30363d; padding: 10px 12px; "
-        "            font-size: 14px; }"
+        "            font-size: 11pt; }"
         "QListView { background: #161b22; color: #e6edf3; border: none; "
         "            outline: 0; }"
         "QListView::item { border: none; }"
-    );
+    ));
 
     auto *outer = new QVBoxLayout(this);
     outer->setContentsMargins(8, 8, 8, 8);

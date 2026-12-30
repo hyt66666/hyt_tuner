@@ -5,6 +5,8 @@
  */
 
 #include "aiassistant.h"
+#include "uiwidgets.h"
+#include "theme.h"
 #include "project.h"
 
 #include <QApplication>
@@ -86,9 +88,9 @@ static const QColor kDim("#8b949e");
 // Mirrors the legend used in ConfigDialog so the same visual vocabulary shows
 // up both in the AI-assistant settings combo and the global app settings.
 static const QColor kTierColors[3] = {
-    QColor("#3fb950"),  // 0 — green (best)
-    QColor("#d29922"),  // 1 — amber (good)
-    QColor("#f85149"),  // 2 — red   (limited)
+    Theme::color("#3fb950"),  // 0 — green (best)
+    Theme::color("#d29922"),  // 1 — amber (good)
+    Theme::color("#f85149"),  // 2 — red   (limited)
 };
 
 static QIcon tierDotIcon(int tier, int diameter = 10)
@@ -151,7 +153,7 @@ protected:
         QRadialGradient grad(r.center().x() - r.width() * 0.15,
                              r.center().y() - r.height() * 0.15,
                              r.width() * 0.6);
-        grad.setColorAt(0.0, QColor("#58a6ff"));
+        grad.setColorAt(0.0, Theme::color("#58a6ff"));
         grad.setColorAt(0.4, kAccent);
         grad.setColorAt(1.0, kAccentDark);
         p.setBrush(grad);
@@ -198,7 +200,7 @@ protected:
     void paintEvent(QPaintEvent *) override {
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing);
-        p.setBrush(QColor("#1f6feb"));
+        p.setBrush(Theme::color("#1f6feb"));
         p.setPen(Qt::NoPen);
         p.drawEllipse(rect().adjusted(1,1,-1,-1));
         p.setPen(Qt::white);
@@ -364,13 +366,13 @@ public:
         setFixedSize(26, 26);
         setCursor(Qt::PointingHandCursor);
         setIconSize(QSize(14, 14));
-        setStyleSheet(
+        setStyleSheet(Theme::css(
             "QPushButton { background:#21262d; border:1px solid #30363d; "
             "              border-radius:5px; padding:0; }"
             "QPushButton:hover { background:#30363d; border-color:#58a6ff; }"
             "QPushButton:pressed { background:#161b22; }"
-            "QPushButton:checked { background:#1f3f6a; border-color:#1f6feb; }");
-        refresh(QColor("#c9d1d9"));
+            "QPushButton:checked { background:#1f3f6a; border-color:#1f6feb; }"));
+        refresh(Theme::color("#c9d1d9"));
     }
     void refresh(const QColor &iconColor) {
         const qreal dpr = devicePixelRatioF();
@@ -431,9 +433,9 @@ public:
             // readable column as assistant replies instead of content width.
             m_bubbleFrame->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
             m_textLabel->setTextFormat(Qt::PlainText);
-            m_textLabel->setStyleSheet(
+            m_textLabel->setStyleSheet(Theme::css(
                 "color:#c9d1d9; background:#1a3a5f; border-radius:12px;"
-                "padding:9px 13px; border:1px solid #1f4a7a;");
+                "padding:9px 13px; border:1px solid #1f4a7a;"));
             bubbleLay->addWidget(m_textLabel);
 
             // User bubbles dock to the right next to the avatar.
@@ -449,9 +451,9 @@ public:
             // into a very narrow column.
             m_bubbleFrame->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
             m_textLabel->setTextFormat(Qt::RichText);
-            m_textLabel->setStyleSheet(
+            m_textLabel->setStyleSheet(Theme::css(
                 "color:#c9d1d9; background:#1c2128; border-radius:12px;"
-                "padding:10px 14px; border:1px solid #30363d; font-size:10pt;");
+                "padding:10px 14px; border:1px solid #30363d; font-size:10pt;"));
             bubbleLay->addWidget(m_textLabel);
 
             m_orb = new ClaudeOrb(28);
@@ -462,29 +464,29 @@ public:
         } else if (role == Tool) {
             // Collapsible tool-call row, indented under the assistant gutter.
             m_textLabel->setTextFormat(Qt::RichText);
-            m_textLabel->setStyleSheet(
-                "color:#8b949e; font-size:8pt;"
+            m_textLabel->setStyleSheet(Theme::css(
+                "color:#8b949e; font-size:9pt;"
                 "background:#0d1117; border-radius:4px; padding:3px 8px;"
-                "border-left:2px solid #30363d;");
+                "border-left:2px solid #30363d;"));
 
             m_detail = new QLabel();
             m_detail->setWordWrap(true);
             m_detail->setTextFormat(Qt::RichText);
             m_detail->setTextInteractionFlags(Qt::TextSelectableByMouse);
             m_detail->setMinimumWidth(120);
-            m_detail->setStyleSheet(
-                "color:#484f58; font-family:Consolas,Menlo,monospace; font-size:7pt;"
+            m_detail->setStyleSheet(Theme::css(
+                "color:#484f58; font-family:Consolas,Menlo,monospace; font-size:9pt;"
                 "background:#0d1117; border-radius:4px; padding:2px 8px 4px 8px;"
-                "border-left:2px solid #21262d;");
+                "border-left:2px solid #21262d;"));
             m_detail->hide();
 
             m_collapseBtn = new QPushButton("▶");
             m_collapseBtn->setFixedSize(16, 16);
             m_collapseBtn->setFlat(true);
             m_collapseBtn->setCursor(Qt::PointingHandCursor);
-            m_collapseBtn->setStyleSheet(
-                "QPushButton{color:#484f58;font-size:7pt;border:none;background:transparent;padding:0;}"
-                "QPushButton:hover{color:#8b949e;}");
+            m_collapseBtn->setStyleSheet(Theme::css(
+                "QPushButton{color:#484f58;font-size:9pt;border:none;background:transparent;padding:0;}"
+                "QPushButton:hover{color:#8b949e;}"));
 
             auto *headerRow = new QHBoxLayout();
             headerRow->setContentsMargins(0, 0, 0, 0);
@@ -506,10 +508,10 @@ public:
 
         } else { // ToolResult
             m_textLabel->setTextFormat(Qt::RichText);
-            m_textLabel->setStyleSheet(
-                "color:#c9d1d9; font-size:8.5pt;"
+            m_textLabel->setStyleSheet(Theme::css(
+                "color:#c9d1d9; font-size:9pt;"
                 "background:#0d1117; border-radius:6px; padding:6px 10px;"
-                "border-left:3px solid #238636;");
+                "border-left:3px solid #238636;"));
             bubbleLay->addWidget(m_textLabel);
 
             hl->addSpacing(kGutter);
@@ -520,14 +522,14 @@ public:
 
     // For non-assistant bubbles (plain text)
     void setPlainContent(const QString &text) {
-        if (m_textLabel) m_textLabel->setText(text);
+        if (m_textLabel) m_textLabel->setText(Theme::css(text));
     }
 
     // Tool call: set summary label + optional detail (shown on expand)
     void setToolCall(const QString &summary, const QString &detail = {}) {
-        if (m_textLabel) m_textLabel->setText(summary);
+        if (m_textLabel) m_textLabel->setText(Theme::css(summary));
         if (m_detail && !detail.isEmpty()) {
-            m_detail->setText(detail);
+            m_detail->setText(Theme::css(detail));
             m_collapseBtn->show();
         } else if (m_collapseBtn) {
             m_collapseBtn->hide();
@@ -538,7 +540,7 @@ public:
     void setRichContent(const QString &html) {
         if (m_textLabel) {
             m_textLabel->setTextFormat(Qt::RichText);
-            m_textLabel->setText(html);
+            m_textLabel->setText(Theme::css(html));
         }
     }
 
@@ -572,7 +574,7 @@ public:
         html.replace(QRegularExpression(R"(\*(.+?)\*)"),     "<i>\\1</i>");
         html.replace(QRegularExpression(R"(`([^`]+)`)"),
             "<code style='background:#161b22;padding:1px 4px;border-radius:3px;"
-            "font-family:Consolas,Menlo,monospace;font-size:9pt;'>\\1</code>");
+            "font-family:Consolas,Menlo,monospace;font-size:10pt;'>\\1</code>");
         html.replace(QRegularExpression(R"(^• )"), "&#8226; ");
 
         // 3. Re-insert fenced code blocks as styled <pre>-equivalents. QLabel
@@ -585,12 +587,12 @@ public:
             QString rendered = QString(
                 "<div style='background:#0a0e14;border:1px solid #21262d;"
                 "border-radius:6px;padding:8px 10px;margin:4px 0;"
-                "font-family:Consolas,Menlo,monospace;font-size:9pt;color:#c9d1d9;'>"
+                "font-family:Consolas,Menlo,monospace;font-size:10pt;color:#c9d1d9;'>"
                 "%1</div>").arg(block);
             html.replace(QString("\x01" "FENCE%1" "\x01").arg(i), rendered);
         }
 
-        m_textLabel->setText(html);
+        m_textLabel->setText(Theme::css(html));
     }
 
     QLabel *textLabel()         const { return m_textLabel; }
@@ -614,9 +616,18 @@ class WelcomeWidget : public QWidget {
     Q_OBJECT
 public:
     explicit WelcomeWidget(QWidget *parent = nullptr) : QWidget(parent) {
-        auto *vl = new QVBoxLayout(this);
-        vl->setAlignment(Qt::AlignCenter);
-        vl->setSpacing(20);
+        auto *outer = new QVBoxLayout(this);
+        outer->setContentsMargins(0, 0, 0, 0);
+        auto *scroll = new QScrollArea;
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        auto *page = new QWidget;
+        scroll->setWidget(page);
+        outer->addWidget(scroll);
+        auto *vl = new QVBoxLayout(page);
+        vl->setSpacing(12);
+        vl->addStretch(1);
 
         // Big orb
         auto *orb = new ClaudeOrb(64);
@@ -624,14 +635,14 @@ public:
 
         // Title
         auto *title = new QLabel(tr("AI Assistant for RX14"));
-        title->setStyleSheet(
-            "color:#e6edf3; font-size:18pt; font-weight:bold; background:transparent;");
+        title->setStyleSheet(Theme::css(
+            "color:#e6edf3; font-size:18pt; font-weight:bold; background:transparent;"));
         title->setAlignment(Qt::AlignCenter);
         vl->addWidget(title);
 
         // Subtitle
         auto *sub = new QLabel(tr("ECU calibration AI assistant"));
-        sub->setStyleSheet("color:#8b949e; font-size:10pt; background:transparent;");
+        sub->setStyleSheet(Theme::css("color:#8b949e; font-size:10pt; background:transparent;"));
         sub->setAlignment(Qt::AlignCenter);
         vl->addWidget(sub);
 
@@ -656,19 +667,19 @@ public:
             QVector<Chip> chips;
         };
         const QVector<ChipGroup> groups = {
-            { tr("Tune"),     QColor("#1f6feb"),
+            { tr("Tune"),     Theme::color("#1f6feb"),
               { {QT_TR_NOOP("decat")}, {QT_TR_NOOP("dpf off")},
                 {QT_TR_NOOP("egr off")}, {QT_TR_NOOP("pops and bangs")} } },
-            { tr("Analyze"),  QColor("#2ea043"),
+            { tr("Analyze"),  Theme::color("#2ea043"),
               { {QT_TR_NOOP("Detect anomalies in modified maps")},
                 {QT_TR_NOOP("Describe the shape of the selected map")},
                 {QT_TR_NOOP("What does this map do?")},
                 {QT_TR_NOOP("Find maps related to the selected map")} } },
-            { tr("Review"),   QColor("#8b5cf6"),
+            { tr("Review"),   Theme::color("#8b5cf6"),
               { {QT_TR_NOOP("Show all modified maps")},
                 {QT_TR_NOOP("Summarize all differences from original")},
                 {QT_TR_NOOP("What changed from original?")} } },
-            { tr("Log"),      QColor("#d29922"),
+            { tr("Log"),      Theme::color("#d29922"),
               { {QT_TR_NOOP("Log a dyno result")},
                 {QT_TR_NOOP("Show tuning history")} } },
         };
@@ -676,30 +687,28 @@ public:
         static const QString chipStyle =
             "QPushButton { background:#21262d; color:#8b949e; "
             "  border:1px solid #30363d; border-radius:14px; "
-            "  padding:5px 14px; font-size:8.5pt; "
-            "  min-width:0; max-width:16777215; }"
+            "  padding:5px 14px; font-size:9pt; "
+            "  min-width:0; max-width:10000px; }"
             "QPushButton:hover { background:#2d333b; color:#e6edf3; "
             "  border-color:#58a6ff; }";
 
         for (const ChipGroup &grp : groups) {
             // Group label
             auto *grpLbl = new QLabel(grp.label);
-            grpLbl->setStyleSheet(QString("color:%1; font-size:7pt; font-weight:bold; "
+            grpLbl->setStyleSheet(Theme::css(QString("color:%1; font-size:9pt; font-weight:bold; "
                                           "background:transparent; letter-spacing:1px;")
-                                  .arg(grp.accentColor.name()));
+                                  .arg(grp.accentColor.name())));
             grpLbl->setAlignment(Qt::AlignCenter);
             vl->addWidget(grpLbl);
 
-            auto *row = new QHBoxLayout();
-            row->setSpacing(6);
-            row->setAlignment(Qt::AlignCenter);
+            auto *row = new UI::FlowLayout(nullptr, 6, true);
             for (const Chip &c : grp.chips) {
                 const QString english   = QString::fromUtf8(c.en);
                 const QString displayed = tr(c.en);  // runtime lookup
                 auto *chip = new QPushButton(displayed);
-                chip->setStyleSheet(chipStyle);
+                chip->setStyleSheet(Theme::css(chipStyle));
                 chip->setCursor(Qt::PointingHandCursor);
-                chip->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+                chip->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
                 // The signal always carries the canonical English phrase so
                 // the intent classifier, recipe matcher, and AI model see the
                 // same text regardless of the UI locale.
@@ -711,6 +720,7 @@ public:
             vl->addLayout(row);
             vl->addSpacing(2);
         }
+        vl->addStretch(1);
     }
 signals:
     void chipClicked(const QString &text);
@@ -740,7 +750,7 @@ static QString confidenceColor(int score)
 static QString confidenceBar(int score)
 {
     int filled = qBound(0, score / 10, 10);
-    QString bar = "<span style='font-family:Consolas;font-size:7pt;'>";
+    QString bar = "<span style='font-family:Consolas;font-size:9pt;'>";
     for (int i = 0; i < 10; ++i)
         bar += (i < filled) ? "<span style='color:%1;'>█</span>" : "<span style='color:#21262d;'>░</span>";
     bar = bar.arg(confidenceColor(score));
@@ -751,7 +761,7 @@ static QString confidenceBar(int score)
 static QString confBadge(const QString &level)
 {
     QString col = (level == "high") ? "#3fb950" : (level == "medium") ? "#d29922" : "#8b949e";
-    return QString("<span style='color:%1;font-size:7pt;background:#161b22;"
+    return QString("<span style='color:%1;font-size:9pt;background:#161b22;"
                    "padding:1px 5px;border-radius:3px;'>%2</span>").arg(col, level.toUpper());
 }
 
@@ -782,7 +792,7 @@ static QString richToolResultHtml(const QString &toolName, const QString &result
         QString html =
             QString("<b style='color:#58a6ff;'>📊 %1</b> — shape analysis<br>").arg(mapName.toHtmlEscaped()) +
             QString("<span style='color:#c9d1d9;'>%1</span><br>").arg(shape.toHtmlEscaped()) +
-            QString("<table style='color:#8b949e;font-size:8pt;margin-top:4px;'>"
+            QString("<table style='color:#8b949e;font-size:9pt;margin-top:4px;'>"
                     "<tr><td>Min:</td><td style='color:#c9d1d9;padding-right:12px;'>%1 %5</td>"
                     "<td>Max:</td><td style='color:#c9d1d9;'>%2 %5</td></tr>"
                     "<tr><td>Mean:</td><td style='color:#c9d1d9;'>%3 %5</td>"
@@ -805,7 +815,7 @@ static QString richToolResultHtml(const QString &toolName, const QString &result
         QString html =
             QString("<b style='color:#58a6ff;'>🎯 %1</b> &nbsp; %2<br>").arg(mapName.toHtmlEscaped(), confBadge(conf)) +
             QString("<span style='color:#c9d1d9;'>%1</span><br>").arg(purpose.toHtmlEscaped()) +
-            QString("<span style='color:#8b949e;font-size:8pt;'>Category: %1").arg(cat.toHtmlEscaped());
+            QString("<span style='color:#8b949e;font-size:9pt;'>Category: %1").arg(cat.toHtmlEscaped());
         if (!desc.isEmpty())
             html += QString(" &nbsp;|&nbsp; %1").arg(desc.left(80).toHtmlEscaped());
         html += "</span>";
@@ -820,7 +830,7 @@ static QString richToolResultHtml(const QString &toolName, const QString &result
             return QString("<span style='color:#8b949e;'>🔍 No maps found for &ldquo;%1&rdquo;</span>").arg(query.toHtmlEscaped());
         QString html = QString("<b style='color:#58a6ff;'>🔍 &ldquo;%1&rdquo;</b> — %2 match(es)<br>")
             .arg(query.toHtmlEscaped()).arg(results.size());
-        html += "<table style='font-size:8pt;margin-top:4px;'>";
+        html += "<table style='font-size:9pt;margin-top:4px;'>";
         int shown = 0;
         for (const auto &rv : results) {
             if (++shown > 8) break;
@@ -830,7 +840,7 @@ static QString richToolResultHtml(const QString &toolName, const QString &result
                 "<td style='padding-right:6px;'>%1</td>"
                 "<td style='color:%2;padding-right:6px;'>%3%%</td>"
                 "<td>%4</td>"
-                "<td style='color:#8b949e;font-size:7pt;padding-left:6px;'>%5</td>"
+                "<td style='color:#8b949e;font-size:9pt;padding-left:6px;'>%5</td>"
                 "</tr>")
                 .arg(r["name"].toString().toHtmlEscaped())
                 .arg(confidenceColor(score))
@@ -875,7 +885,7 @@ static QString richToolResultHtml(const QString &toolName, const QString &result
         if (safe) {
             return QString("<span style='color:#3fb950;'>✅ <b>%1</b> — %2 cells all within safe range</span>%3")
                 .arg(mapN.toHtmlEscaped()).arg(checked)
-                .arg(bounds.isEmpty() ? "" : QString(" <span style='color:#8b949e;font-size:7pt;'>(%1)</span>").arg(bounds.toHtmlEscaped()));
+                .arg(bounds.isEmpty() ? "" : QString(" <span style='color:#8b949e;font-size:9pt;'>(%1)</span>").arg(bounds.toHtmlEscaped()));
         }
         const QJsonArray vlist = obj["violation_list"].toArray();
         QString html = QString("<b style='color:#f85149;'>⚠ <span style='color:#e6edf3;'>%1</span> — %2 violation(s)</b><br>")
@@ -884,12 +894,12 @@ static QString richToolResultHtml(const QString &toolName, const QString &result
         for (const auto &v : vlist) {
             if (++shown > 5) break;
             QJsonObject vi = v.toObject();
-            html += QString("<span style='color:#8b949e;font-size:8pt;'>[%1,%2] %3 — %4</span><br>")
+            html += QString("<span style='color:#8b949e;font-size:9pt;'>[%1,%2] %3 — %4</span><br>")
                 .arg(vi["row"].toInt()).arg(vi["col"].toInt())
                 .arg(vi["value"].toDouble(), 0, 'g', 5)
                 .arg(vi["reason"].toString().toHtmlEscaped());
         }
-        if (viols > 5) html += QString("<span style='color:#8b949e;font-size:7pt;'>…and %1 more</span>").arg(viols - 5);
+        if (viols > 5) html += QString("<span style='color:#8b949e;font-size:9pt;'>…and %1 more</span>").arg(viols - 5);
         return html;
     }
 
@@ -902,7 +912,7 @@ static QString richToolResultHtml(const QString &toolName, const QString &result
             return "<span style='color:#8b949e;'>📋 No maps modified from original</span>";
         QString html = QString("<b style='color:#58a6ff;'>📋 %1 map(s) modified</b> (%2 cells total)<br>")
             .arg(mapsCh).arg(cellsCh);
-        html += "<table style='font-size:8pt;margin-top:4px;'>"
+        html += "<table style='font-size:9pt;margin-top:4px;'>"
                 "<tr style='color:#8b949e;'><td>Map</td><td>Cells</td><td>Min Δ</td><td>Max Δ</td><td>Unit</td></tr>";
         int shown = 0;
         for (const auto &mv : maps) {
@@ -941,9 +951,9 @@ static QString richToolResultHtml(const QString &toolName, const QString &result
                     "<span style='font-size:11pt;font-weight:bold;color:#e6edf3;'>%3 Nm</span>")
             .arg(pwr, 0, 'f', 1).arg(pu.toHtmlEscaped()).arg(tq, 0, 'f', 1);
         if (rpm > 0)
-            html += QString(" <span style='color:#8b949e;font-size:8pt;'>@ %1 RPM</span>").arg(rpm);
+            html += QString(" <span style='color:#8b949e;font-size:9pt;'>@ %1 RPM</span>").arg(rpm);
         if (!cmp.isEmpty())
-            html += QString("<br><span style='color:#3fb950;font-size:8pt;'>%1</span>").arg(cmp.toHtmlEscaped());
+            html += QString("<br><span style='color:#3fb950;font-size:9pt;'>%1</span>").arg(cmp.toHtmlEscaped());
         return html;
     }
 
@@ -966,8 +976,8 @@ static QString richToolResultHtml(const QString &toolName, const QString &result
                            (cat == "anomaly") ? "⚠" : (cat == "dyno") ? "🏁" : "📝";
             QString catColor = (cat == "modification") ? "#58a6ff" : (cat == "recipe") ? "#d29922" :
                                (cat == "anomaly") ? "#f85149" : (cat == "dyno") ? "#3fb950" : "#8b949e";
-            html += QString("<span style='color:#484f58;font-size:7pt;'>%1</span> "
-                            "%2 <span style='color:%3;font-size:7pt;'>%4</span> ")
+            html += QString("<span style='color:#484f58;font-size:9pt;'>%1</span> "
+                            "%2 <span style='color:%3;font-size:9pt;'>%4</span> ")
                 .arg(ts.toHtmlEscaped(), icon, catColor, cat.toHtmlEscaped());
             if (!mapN.isEmpty())
                 html += QString("<b style='color:#e6edf3;'>%1</b>: ").arg(mapN.toHtmlEscaped());
@@ -1000,7 +1010,7 @@ static QString richToolResultHtml(const QString &toolName, const QString &result
             QString html = QString("<span style='color:#3fb950;'>✅ Applied delta from <b>%1</b>: %2 maps</span>")
                 .arg(obj["source"].toString().toHtmlEscaped()).arg(obj["copied"].toInt());
             if (!maps.isEmpty()) {
-                html += "<br><span style='color:#8b949e;font-size:8pt;'>";
+                html += "<br><span style='color:#8b949e;font-size:9pt;'>";
                 QStringList names;
                 for (const auto &mv : maps) names << mv.toString();
                 html += names.join(", ").toHtmlEscaped() + "</span>";
@@ -1013,7 +1023,7 @@ static QString richToolResultHtml(const QString &toolName, const QString &result
     if (toolName == "undo_with_reason") {
         if (obj["success"].toBool()) {
             return QString("<span style='color:#3fb950;'>↩ Rolled back to <b>%1</b></span><br>"
-                           "<span style='color:#8b949e;font-size:8pt;'>%2</span>")
+                           "<span style='color:#8b949e;font-size:9pt;'>%2</span>")
                 .arg(obj["restored_to"].toString().toHtmlEscaped())
                 .arg(obj["reason"].toString().toHtmlEscaped());
         }
@@ -1030,7 +1040,7 @@ static QString richToolResultHtml(const QString &toolName, const QString &result
         for (const auto &rv : related) {
             QJsonObject r = rv.toObject();
             html += QString("&nbsp;&nbsp;<span style='color:#c9d1d9;'>%1</span>"
-                            " <span style='color:#8b949e;font-size:7pt;'>%2</span><br>")
+                            " <span style='color:#8b949e;font-size:9pt;'>%2</span><br>")
                 .arg(r["name"].toString().toHtmlEscaped())
                 .arg(r["reason"].toString().toHtmlEscaped());
         }
@@ -1124,7 +1134,7 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
         {"custom",    "Custom OpenAI-compat",  "",                                                         "",                        {}, "", false, 2},
     };
 
-    setStyleSheet("AIAssistant { background:#0d1117; }");
+    setStyleSheet(Theme::css("AIAssistant { background:#0d1117; }"));
 
     auto *masterLayout = new QVBoxLayout(this);
     masterLayout->setContentsMargins(0, 0, 0, 0);
@@ -1140,8 +1150,9 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
     // have to cram "Set API Key" into the button row.
     m_header = new QWidget(this);
     m_header->setFixedHeight(44);
-    m_header->setStyleSheet(
-        "background:#161b22; border-bottom:1px solid #30363d;");
+    m_header->setObjectName(QStringLiteral("aiHeader"));
+    m_header->setStyleSheet(Theme::css(
+        "QWidget#aiHeader { background:#161b22; border-bottom:1px solid #30363d; }"));
 
     auto *headerLay = new QHBoxLayout(m_header);
     headerLay->setContentsMargins(12, 6, 8, 6);
@@ -1151,8 +1162,8 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
     headerLay->addWidget(m_orbWidget);
 
     m_headerTitleLbl = new QLabel(tr("AI Assistant"), m_header);
-    m_headerTitleLbl->setStyleSheet(
-        "color:#e6edf3; font-weight:bold; font-size:11pt; background:transparent;");
+    m_headerTitleLbl->setStyleSheet(Theme::css(
+        "color:#e6edf3; font-weight:bold; font-size:11pt; background:transparent;"));
     headerLay->addWidget(m_headerTitleLbl);
     headerLay->addStretch();
 
@@ -1182,19 +1193,19 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
     m_menuBtn->setCursor(Qt::PointingHandCursor);
     m_menuBtn->setToolTip(tr("More actions"));
     m_menuBtn->setText(QString::fromUtf8("\xE2\x8B\xAF"));   // ⋯
-    m_menuBtn->setStyleSheet(
+    m_menuBtn->setStyleSheet(Theme::css(
         "QPushButton { background:#21262d; color:#c9d1d9; border:1px solid #30363d; "
         "              border-radius:6px; font-size:13pt; padding:0 0 6px 0; }"
         "QPushButton:hover { background:#30363d; border-color:#58a6ff; }"
-        "QPushButton::menu-indicator { image:none; width:0; }");
+        "QPushButton::menu-indicator { image:none; width:0; }"));
     auto *menu = new QMenu(m_menuBtn);
-    menu->setStyleSheet(
+    menu->setStyleSheet(Theme::css(
         "QMenu { background:#161b22; color:#c9d1d9; border:1px solid #30363d; "
         "        border-radius:6px; padding:4px; }"
         "QMenu::item { padding:6px 14px 6px 28px; border-radius:4px; }"
         "QMenu::item:selected { background:#1f3f6a; color:#e6edf3; }"
         "QMenu::separator { height:1px; background:#30363d; margin:4px 6px; }"
-        "QMenu::indicator { width:14px; height:14px; left:8px; }");
+        "QMenu::indicator { width:14px; height:14px; left:8px; }"));
 
     m_actSettings = menu->addAction(tr("API key & provider…"));
     m_actLogbook  = menu->addAction(tr("Tuning logbook & dyno history…"));
@@ -1212,8 +1223,8 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
     // Surfaces setup problems like a missing API key without fighting the
     // header buttons for space. Shown/hidden by refreshSetupBanner().
     m_setupBanner = new QWidget(this);
-    m_setupBanner->setStyleSheet(
-        "background:#3d1f1f; border-bottom:1px solid #6e2525;");
+    m_setupBanner->setStyleSheet(Theme::css(
+        "background:#3d1f1f; border-bottom:1px solid #6e2525;"));
     m_setupBanner->hide();
     auto *bannerLay = new QHBoxLayout(m_setupBanner);
     bannerLay->setContentsMargins(14, 8, 10, 8);
@@ -1221,14 +1232,14 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
     auto *bannerLbl = new QLabel(
         tr("No API key configured. Set one to start using the AI assistant."),
         m_setupBanner);
-    bannerLbl->setStyleSheet("color:#ffb3b3; font-size:9pt; background:transparent;");
+    bannerLbl->setStyleSheet(Theme::css("color:#ffb3b3; font-size:10pt; background:transparent;"));
     bannerLbl->setWordWrap(true);
     auto *bannerBtn = new QPushButton(tr("Set API key"), m_setupBanner);
     bannerBtn->setCursor(Qt::PointingHandCursor);
-    bannerBtn->setStyleSheet(
+    bannerBtn->setStyleSheet(Theme::css(
         "QPushButton { background:#1f6feb; color:#fff; border:none;"
-        "              border-radius:5px; padding:5px 12px; font-weight:bold; font-size:9pt; }"
-        "QPushButton:hover { background:#388bfd; }");
+        "              border-radius:5px; padding:5px 12px; font-weight:bold; font-size:10pt; }"
+        "QPushButton:hover { background:#388bfd; }"));
     bannerLay->addWidget(bannerLbl, 1);
     bannerLay->addWidget(bannerBtn);
     connect(bannerBtn, &QPushButton::clicked, this, &AIAssistant::onSettingsClicked);
@@ -1236,7 +1247,7 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
 
     // ── Welcome / Chat stacked widget ─────────────────────────────────────────
     m_stack = new QStackedWidget(this);
-    m_stack->setStyleSheet("background:#0d1117;");
+    m_stack->setStyleSheet(Theme::css("background:#0d1117;"));
 
     // Page 0: Welcome
     auto *welcomeOuter = new WelcomeWidget();
@@ -1251,14 +1262,14 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
     m_chatScroll = new QScrollArea();
     m_chatScroll->setWidgetResizable(true);
     m_chatScroll->setFrameShape(QFrame::NoFrame);
-    m_chatScroll->setStyleSheet("QScrollArea { background:#0d1117; border:none; }");
-    m_chatScroll->verticalScrollBar()->setStyleSheet(
+    m_chatScroll->setStyleSheet(Theme::css("QScrollArea { background:#0d1117; border:none; }"));
+    m_chatScroll->verticalScrollBar()->setStyleSheet(Theme::css(
         "QScrollBar:vertical { background:#0d1117; width:5px; border:none; }"
         "QScrollBar::handle:vertical { background:#30363d; border-radius:2px; min-height:24px; }"
-        "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height:0; }");
+        "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height:0; }"));
 
     m_chatContainer = new QWidget();
-    m_chatContainer->setStyleSheet("background:#0d1117;");
+    m_chatContainer->setStyleSheet(Theme::css("background:#0d1117;"));
     m_chatLayout = new QVBoxLayout(m_chatContainer);
     m_chatLayout->setContentsMargins(12, 16, 12, 8);
     m_chatLayout->setSpacing(12);
@@ -1271,7 +1282,7 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
 
     // ── Typing indicator ──────────────────────────────────────────────────────
     m_typingRow = new QWidget(this);
-    m_typingRow->setStyleSheet("background:#0d1117;");
+    m_typingRow->setStyleSheet(Theme::css("background:#0d1117;"));
     m_typingRow->setFixedHeight(28);
     m_typingRow->setVisible(false);
 
@@ -1283,11 +1294,11 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
     typingLay->addWidget(smallOrb);
 
     m_typingDots = new QLabel("●  ●  ●", m_typingRow);
-    m_typingDots->setStyleSheet("color:#1f6feb; font-size:9pt; background:transparent; letter-spacing:2px;");
+    m_typingDots->setStyleSheet(Theme::css("color:#1f6feb; font-size:10pt; background:transparent; letter-spacing:2px;"));
     typingLay->addWidget(m_typingDots);
 
     m_statusLabel = new QLabel(m_typingRow);
-    m_statusLabel->setStyleSheet("color:#8b949e; font-size:7pt; background:transparent;");
+    m_statusLabel->setStyleSheet(Theme::css("color:#8b949e; font-size:9pt; background:transparent;"));
     typingLay->addWidget(m_statusLabel, 1);
 
     masterLayout->addWidget(m_typingRow);
@@ -1303,8 +1314,8 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
 
     // ── Input area ────────────────────────────────────────────────────────────
     auto *inputArea = new QWidget(this);
-    inputArea->setStyleSheet(
-        "background:#161b22; border-top:1px solid #30363d;");
+    inputArea->setStyleSheet(Theme::css(
+        "background:#161b22; border-top:1px solid #30363d;"));
 
     auto *inputLay = new QHBoxLayout(inputArea);
     inputLay->setContentsMargins(10, 8, 10, 8);
@@ -1312,11 +1323,11 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
 
     m_input = new QPlainTextEdit(inputArea);
     m_input->setPlaceholderText(tr("Ask about this ECU…  (Ctrl+Enter to send)"));
-    m_input->setStyleSheet(
+    m_input->setStyleSheet(Theme::css(
         "QPlainTextEdit { background:#0d1117; color:#e6edf3; "
         "  border:1px solid #30363d; border-radius:8px; "
         "  padding:8px 10px; font-size:10pt; }"
-        "QPlainTextEdit:focus { border-color:#1f6feb; }");
+        "QPlainTextEdit:focus { border-color:#1f6feb; }"));
     QFontMetrics fm(m_input->font());
     m_input->setMinimumHeight(fm.lineSpacing() * 2 + 24);
     m_input->setMaximumHeight(fm.lineSpacing() * 5 + 24);
@@ -1325,12 +1336,12 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
     // Send button — arrow-up icon style
     m_sendBtn = new QPushButton("↑", inputArea);
     m_sendBtn->setFixedSize(40, 40);
-    m_sendBtn->setStyleSheet(
+    m_sendBtn->setStyleSheet(Theme::css(
         "QPushButton { background:qlineargradient(x1:0,y1:0,x2:0,y2:1,"
         "  stop:0 #388bfd,stop:1 #1f6feb); color:#fff; border-radius:20px; "
         "  font-size:16pt; font-weight:bold; border:none; }"
         "QPushButton:hover { background:#58a6ff; }"
-        "QPushButton:disabled { background:#21262d; color:#484f58; }");
+        "QPushButton:disabled { background:#21262d; color:#484f58; }"));
     m_sendBtn->setToolTip(tr("Send  (Ctrl+Enter)"));
     inputLay->addWidget(m_sendBtn, 0, Qt::AlignBottom);
 
@@ -1338,10 +1349,10 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
     m_cancelBtn = new QPushButton();
     m_cancelBtn->setText(tr("Stop"));
     m_cancelBtn->setCursor(Qt::PointingHandCursor);
-    m_cancelBtn->setStyleSheet(
+    m_cancelBtn->setStyleSheet(Theme::css(
         "QPushButton{background:#da3633;color:white;border:none;border-radius:14px;"
         "min-width:28px;min-height:28px;max-width:28px;max-height:28px;font-size:10pt;font-weight:bold}"
-        "QPushButton:hover{background:#f85149}");
+        "QPushButton:hover{background:#f85149}"));
     m_cancelBtn->hide();
     inputLay->addWidget(m_cancelBtn, 0, Qt::AlignBottom);
 
@@ -1549,12 +1560,12 @@ void AIAssistant::applyPermissionMode(AppConfig::PermissionMode mode)
                                                     devicePixelRatioF())));
     m_permissionBtn->setText(" " + label);
     m_permissionBtn->setToolTip(tip);
-    m_permissionBtn->setStyleSheet(QString(
+    m_permissionBtn->setStyleSheet(Theme::css(QString(
         "QPushButton { background:%1; color:%2; border:1px solid %3;"
         "              border-radius:5px; padding:0 8px 0 6px;"
-        "              font-size:8.5pt; font-weight:bold; text-align:center; }"
+        "              font-size:9pt; font-weight:bold; text-align:center; }"
         "QPushButton:hover { background:%4; }")
-        .arg(bg, fg, border, bgHover));
+        .arg(bg, fg, border, bgHover)));
     // Let the chip size itself to its contents rather than claiming a fixed
     // minimum that wastes horizontal space in the header.
     m_permissionBtn->setMinimumWidth(0);
@@ -1624,7 +1635,7 @@ void AIAssistant::showLogbookPanel()
     dlg->setWindowTitle(tr("Tuning Logbook"));
     dlg->resize(700, 500);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
-    dlg->setStyleSheet(
+    dlg->setStyleSheet(Theme::css(
         "QDialog { background:#0d1117; color:#c9d1d9; }"
         "QTabWidget::pane { border:1px solid #30363d; background:#0d1117; }"
         "QTabBar::tab { background:#161b22; color:#8b949e; padding:6px 16px; "
@@ -1635,11 +1646,11 @@ void AIAssistant::showLogbookPanel()
         "QTreeWidget::item, QListWidget::item { padding:4px 2px; }"
         "QTreeWidget::item:selected, QListWidget::item:selected { background:#1f3f6a; }"
         "QHeaderView::section { background:#161b22; color:#8b949e; "
-        "  border:1px solid #30363d; padding:4px; font-size:8pt; }"
+        "  border:1px solid #30363d; padding:4px; font-size:9pt; }"
         "QLabel { color:#c9d1d9; background:transparent; }"
         "QPushButton { background:#21262d; color:#8b949e; border:1px solid #30363d; "
         "  border-radius:4px; padding:4px 12px; }"
-        "QPushButton:hover { background:#30363d; color:#e6edf3; }");
+        "QPushButton:hover { background:#30363d; color:#e6edf3; }"));
 
     auto *mainLay = new QVBoxLayout(dlg);
     mainLay->setContentsMargins(12, 12, 12, 12);
@@ -1656,7 +1667,7 @@ void AIAssistant::showLogbookPanel()
         if (!m_project || m_project->tuningLog.isEmpty()) {
             auto *lbl = new QLabel(tr("No tuning log entries yet.\nThe AI logs notes here automatically when you ask it to use append_tuning_note."));
             lbl->setAlignment(Qt::AlignCenter);
-            lbl->setStyleSheet("color:#8b949e; font-size:10pt;");
+            lbl->setStyleSheet(Theme::css("color:#8b949e; font-size:10pt;"));
             lay->addWidget(lbl);
         } else {
             auto *tree = new QTreeWidget();
@@ -1702,7 +1713,7 @@ void AIAssistant::showLogbookPanel()
         if (!m_project || m_project->dynoLog.isEmpty()) {
             auto *lbl = new QLabel(tr("No dyno runs logged yet.\nAsk the AI to log a dyno result after a power run."));
             lbl->setAlignment(Qt::AlignCenter);
-            lbl->setStyleSheet("color:#8b949e; font-size:10pt;");
+            lbl->setStyleSheet(Theme::css("color:#8b949e; font-size:10pt;"));
             lay->addWidget(lbl);
         } else {
             const auto &dynoLog = m_project->dynoLog;
@@ -1713,16 +1724,16 @@ void AIAssistant::showLogbookPanel()
             for (const auto &r : dynoLog) bestPwr = qMax(bestPwr, r.peakPower);
             auto *summLbl = new QLabel(
                 QString("<b style='font-size:14pt;'>%1 %2</b>"
-                        "  <span style='color:#8b949e;font-size:9pt;'>latest</span>"
+                        "  <span style='color:#8b949e;font-size:10pt;'>latest</span>"
                         "  &nbsp;&nbsp;"
                         "<b style='font-size:14pt;'>%3 %2</b>"
-                        "  <span style='color:#8b949e;font-size:9pt;'>best</span>"
+                        "  <span style='color:#8b949e;font-size:10pt;'>best</span>"
                         "  &nbsp;&nbsp;"
-                        "<span style='color:#8b949e;font-size:9pt;'>%4 run(s)</span>")
+                        "<span style='color:#8b949e;font-size:10pt;'>%4 run(s)</span>")
                 .arg(latest.peakPower, 0, 'f', 1).arg(latest.powerUnit.toHtmlEscaped())
                 .arg(bestPwr, 0, 'f', 1).arg(dynoLog.size()));
             summLbl->setTextFormat(Qt::RichText);
-            summLbl->setStyleSheet("padding:8px 4px; background:#161b22; border-radius:6px;");
+            summLbl->setStyleSheet(Theme::css("padding:8px 4px; background:#161b22; border-radius:6px;"));
             lay->addWidget(summLbl);
 
             auto *tree = new QTreeWidget();
@@ -1749,7 +1760,7 @@ void AIAssistant::showLogbookPanel()
                 });
                 // Highlight best run
                 if (qAbs(r.peakPower - bestPwr) < 0.1) {
-                    item->setForeground(2, QColor("#ffd700"));
+                    item->setForeground(2, Theme::color("#ffd700"));
                     item->setToolTip(0, tr("Best run"));
                 } else if (i > 0) {
                     double delta = r.peakPower - dynoLog[i-1].peakPower;
@@ -1780,18 +1791,18 @@ void AIAssistant::showLogbookPanel()
         // User recipes first
         if (!m_userRecipes.isEmpty()) {
             auto *userHdr = new QTreeWidgetItem(tree, {tr("User Recipes (from recipes.json)"), {}, {}});
-            userHdr->setForeground(0, QColor("#3fb950"));
+            userHdr->setForeground(0, Theme::color("#3fb950"));
             userHdr->setFlags(Qt::ItemIsEnabled);
             for (const auto &r : m_userRecipes) {
                 auto *item = new QTreeWidgetItem({r.keyword, r.action, r.patterns.join(", ")});
-                item->setForeground(0, QColor("#58a6ff"));
+                item->setForeground(0, Theme::color("#58a6ff"));
                 userHdr->addChild(item);
             }
             tree->expandItem(userHdr);
         }
 
         auto *builtinHdr = new QTreeWidgetItem(tree, {tr("Built-in Recipes"), {}, {}});
-        builtinHdr->setForeground(0, QColor("#d29922"));
+        builtinHdr->setForeground(0, Theme::color("#d29922"));
         builtinHdr->setFlags(Qt::ItemIsEnabled);
         // Show unique keywords (dedup)
         QSet<QString> seen;
@@ -1799,14 +1810,14 @@ void AIAssistant::showLogbookPanel()
             if (seen.contains(r.keyword)) continue;
             seen.insert(r.keyword);
             auto *item = new QTreeWidgetItem({r.keyword, r.action, r.patterns.join(", ")});
-            item->setForeground(0, QColor("#c9d1d9"));
+            item->setForeground(0, Theme::color("#c9d1d9"));
             builtinHdr->addChild(item);
         }
         tree->expandItem(builtinHdr);
 
         auto *hintLbl = new QLabel(tr("💡 Add custom recipes at <code>~/.romHEX14/recipes.json</code> — they take priority over built-ins."));
         hintLbl->setTextFormat(Qt::RichText);
-        hintLbl->setStyleSheet("color:#8b949e; font-size:8pt; padding:4px;");
+        hintLbl->setStyleSheet(Theme::css("color:#8b949e; font-size:9pt; padding:4px;"));
         lay->addWidget(tree, 1);
         lay->addWidget(hintLbl);
 
@@ -1944,7 +1955,7 @@ void AIAssistant::updateHeaderProviderInfo()
     if (m_sessionStarted && m_chatLayout && m_currentProvider != pIdx) {
         auto *banner = new QLabel(tr("✦ Switched AI Provider to %1").arg(label));
         banner->setAlignment(Qt::AlignCenter);
-        banner->setStyleSheet("color:#8b949e; font-size:8.5pt; font-style:italic; margin:8px 0;");
+        banner->setStyleSheet(Theme::css("color:#8b949e; font-size:9pt; font-style:italic; margin:8px 0;"));
         m_chatLayout->addWidget(banner);
         scrollToBottom();
     }
@@ -2683,32 +2694,32 @@ void AIAssistant::showTargetSelection(const QStringList &mapNames, const TuningR
 {
     auto *card = new QWidget(m_chatContainer);
     card->setObjectName("targetCard");
-    card->setStyleSheet("QWidget#targetCard{background:#0c1524; border:1px solid #1f6feb; border-radius:12px;}");
+    card->setStyleSheet(Theme::css("QWidget#targetCard{background:#0c1524; border:1px solid #1f6feb; border-radius:12px;}"));
     auto *cardLay = new QVBoxLayout(card);
     cardLay->setContentsMargins(16, 14, 16, 14);
     cardLay->setSpacing(10);
 
     auto *titleLabel = new QLabel(tr("Which ROM do you want to modify?"));
-    titleLabel->setStyleSheet("color:#58a6ff; font-size:11pt; font-weight:bold; background:transparent;");
+    titleLabel->setStyleSheet(Theme::css("color:#58a6ff; font-size:11pt; font-weight:bold; background:transparent;"));
     cardLay->addWidget(titleLabel);
 
     auto *sep = new QFrame();
     sep->setFrameShape(QFrame::HLine);
-    sep->setStyleSheet("background:#1f6feb; max-height:1px; border:none;");
+    sep->setStyleSheet(Theme::css("background:#1f6feb; max-height:1px; border:none;"));
     cardLay->addWidget(sep);
 
     // Main ROM button
     auto *mainBtn = new QPushButton(tr("Main Project ROM"));
     mainBtn->setCursor(Qt::PointingHandCursor);
-    mainBtn->setStyleSheet(
+    mainBtn->setStyleSheet(Theme::css(
         "QPushButton{background:#162040;color:#c9d1d9;border:1px solid #30363d;"
-        "border-radius:8px;padding:12px 16px;font-size:9pt;text-align:left}"
-        "QPushButton:hover{border-color:#1f6feb;background:#1a2a50}");
+        "border-radius:8px;padding:12px 16px;font-size:10pt;text-align:left}"
+        "QPushButton:hover{border-color:#1f6feb;background:#1a2a50}"));
     cardLay->addWidget(mainBtn);
 
     connect(mainBtn, &QPushButton::clicked, this, [this, card, mapNames, recipe]() {
         card->setEnabled(false);
-        card->setStyleSheet("QWidget#targetCard{background:#0c1524; border:1px solid #30363d; border-radius:12px;}");
+        card->setStyleSheet(Theme::css("QWidget#targetCard{background:#0c1524; border:1px solid #30363d; border-radius:12px;}"));
         showRecipeConfirmation(mapNames, recipe, -1);
     });
 
@@ -2718,15 +2729,15 @@ void AIAssistant::showTargetSelection(const QStringList &mapNames, const TuningR
         QString label = lr.label.isEmpty() ? QFileInfo(lr.filePath).fileName() : lr.label;
         auto *btn = new QPushButton(tr("Linked: %1").arg(label));
         btn->setCursor(Qt::PointingHandCursor);
-        btn->setStyleSheet(
+        btn->setStyleSheet(Theme::css(
             "QPushButton{background:#162040;color:#58a6ff;border:1px solid #1f4a7a;"
-            "border-radius:8px;padding:12px 16px;font-size:9pt;text-align:left}"
-            "QPushButton:hover{border-color:#388bfd;background:#1a2a50}");
+            "border-radius:8px;padding:12px 16px;font-size:10pt;text-align:left}"
+            "QPushButton:hover{border-color:#388bfd;background:#1a2a50}"));
         cardLay->addWidget(btn);
 
         connect(btn, &QPushButton::clicked, this, [this, card, mapNames, recipe, i]() {
             card->setEnabled(false);
-            card->setStyleSheet("QWidget#targetCard{background:#0c1524; border:1px solid #30363d; border-radius:12px;}");
+            card->setStyleSheet(Theme::css("QWidget#targetCard{background:#0c1524; border:1px solid #30363d; border-radius:12px;}"));
             showRecipeConfirmation(mapNames, recipe, i);
         });
     }
@@ -2846,7 +2857,7 @@ void AIAssistant::showWriteConfirmation(const PendingToolCall &ptc)
         opIcon = "\xe2\x9a\xa1";  // ⚡
         int count = inp["maps"].toArray().size();
         opDesc = tr("Batch-modify <b>%1</b> map(s).<br>"
-                    "<span style='color:#8b949e;font-size:8pt;'>%2</span>")
+                    "<span style='color:#8b949e;font-size:9pt;'>%2</span>")
                      .arg(count).arg(inp["reason"].toString().toHtmlEscaped());
     } else if (name == "evaluate_map_expression") {
         opIcon = "\xc6\x92";  // ƒ
@@ -2871,7 +2882,7 @@ void AIAssistant::showWriteConfirmation(const PendingToolCall &ptc)
 
     // Build confirmation card — green-bordered, consistent with recipe confirmation style
     auto *card = new QWidget(m_chatContainer);
-    card->setStyleSheet("QWidget#aiWriteCard{background:#0d1f14; border:1px solid #238636; border-radius:12px;}");
+    card->setStyleSheet(Theme::css("QWidget#aiWriteCard{background:#0d1f14; border:1px solid #238636; border-radius:12px;}"));
     card->setObjectName("aiWriteCard");
     auto *cardLay = new QVBoxLayout(card);
     cardLay->setContentsMargins(16, 14, 16, 14);
@@ -2880,29 +2891,29 @@ void AIAssistant::showWriteConfirmation(const PendingToolCall &ptc)
     // Header
     auto *headerLay = new QHBoxLayout;
     auto *iconLbl = new QLabel(opIcon);
-    iconLbl->setStyleSheet("font-size:16pt; background:transparent;");
+    iconLbl->setStyleSheet(Theme::css("font-size:16pt; background:transparent;"));
     auto *titleLbl = new QLabel(tr("AI proposes a change"));
-    titleLbl->setStyleSheet("color:#3fb950; font-size:11pt; font-weight:bold; background:transparent;");
+    titleLbl->setStyleSheet(Theme::css("color:#3fb950; font-size:11pt; font-weight:bold; background:transparent;"));
     headerLay->addWidget(iconLbl);
     headerLay->addWidget(titleLbl, 1);
     cardLay->addLayout(headerLay);
 
     auto *sep = new QFrame;
     sep->setFrameShape(QFrame::HLine);
-    sep->setStyleSheet("background:#238636; max-height:1px; border:none;");
+    sep->setStyleSheet(Theme::css("background:#238636; max-height:1px; border:none;"));
     cardLay->addWidget(sep);
 
     auto *descLbl = new QLabel(opDesc);
     descLbl->setWordWrap(true);
     descLbl->setTextFormat(Qt::RichText);
-    descLbl->setStyleSheet("color:#c9d1d9; font-size:9pt; background:transparent; padding:2px 0;");
+    descLbl->setStyleSheet(Theme::css("color:#c9d1d9; font-size:10pt; background:transparent; padding:2px 0;"));
     cardLay->addWidget(descLbl);
 
     if (isDestructive) {
         auto *warnLbl = new QLabel(tr("\xe2\x9a\xa0 This will overwrite existing values. "
                                       "Consider saving a snapshot first."));
         warnLbl->setWordWrap(true);
-        warnLbl->setStyleSheet("color:#d29922; font-size:8pt; background:transparent;");
+        warnLbl->setStyleSheet(Theme::css("color:#d29922; font-size:9pt; background:transparent;"));
         cardLay->addWidget(warnLbl);
     }
 
@@ -2911,18 +2922,18 @@ void AIAssistant::showWriteConfirmation(const PendingToolCall &ptc)
 
     auto *rejectBtn = new QPushButton(tr("\xe2\x9c\x97 Reject"));
     rejectBtn->setCursor(Qt::PointingHandCursor);
-    rejectBtn->setStyleSheet(
+    rejectBtn->setStyleSheet(Theme::css(
         "QPushButton{background:#21262d;color:#f85149;border:1px solid #f85149;"
-        "border-radius:8px;padding:10px 28px;font-weight:bold;font-size:9pt}"
-        "QPushButton:hover{background:#3d1c1c}");
+        "border-radius:8px;padding:10px 28px;font-weight:bold;font-size:10pt}"
+        "QPushButton:hover{background:#3d1c1c}"));
 
     auto *acceptBtn = new QPushButton(tr("\xe2\x9c\x93 Accept & Apply"));
     acceptBtn->setCursor(Qt::PointingHandCursor);
-    acceptBtn->setStyleSheet(
+    acceptBtn->setStyleSheet(Theme::css(
         "QPushButton{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,"
         "stop:0 #238636,stop:1 #2ea043);color:white;border:none;"
-        "border-radius:8px;padding:10px 28px;font-weight:bold;font-size:9pt}"
-        "QPushButton:hover{background:#2ea043}");
+        "border-radius:8px;padding:10px 28px;font-weight:bold;font-size:10pt}"
+        "QPushButton:hover{background:#2ea043}"));
 
     btnLay->addWidget(rejectBtn);
     btnLay->addWidget(acceptBtn);
@@ -2934,16 +2945,16 @@ void AIAssistant::showWriteConfirmation(const PendingToolCall &ptc)
 
     connect(acceptBtn, &QPushButton::clicked, this, [this, card]() {
         card->setEnabled(false);
-        card->setStyleSheet("QWidget#aiWriteCard{background:#0d1f14; border:1px solid #238636;"
-                            "border-radius:12px;}");
+        card->setStyleSheet(Theme::css("QWidget#aiWriteCard{background:#0d1f14; border:1px solid #238636;"
+                            "border-radius:12px;}"));
         // Reuse the AutoAccept path so the result/loop plumbing stays in one place.
         executeWriteToolImmediately(m_confirmingCall, /*announce=*/false);
     });
 
     connect(rejectBtn, &QPushButton::clicked, this, [this, card]() {
         card->setEnabled(false);
-        card->setStyleSheet("QWidget#aiWriteCard{background:#1a1117; border:1px solid #6e7681;"
-                            "border-radius:12px;}");
+        card->setStyleSheet(Theme::css("QWidget#aiWriteCard{background:#1a1117; border:1px solid #6e7681;"
+                            "border-radius:12px;}"));
 
         AIMessage resMsg;
         resMsg.role           = AIMessage::ToolResult;
@@ -2968,8 +2979,8 @@ void AIAssistant::showRecipeConfirmation(const QStringList &mapNames, const Tuni
 {
     // Create a styled confirmation card
     auto *card = new QWidget(m_chatContainer);
-    card->setStyleSheet(
-        "QWidget#recipeCard{background:#0c1524; border:1px solid #1f6feb; border-radius:12px;}");
+    card->setStyleSheet(Theme::css(
+        "QWidget#recipeCard{background:#0c1524; border:1px solid #1f6feb; border-radius:12px;}"));
     card->setObjectName("recipeCard");
     auto *cardLay = new QVBoxLayout(card);
     cardLay->setContentsMargins(16, 14, 16, 14);
@@ -2978,9 +2989,9 @@ void AIAssistant::showRecipeConfirmation(const QStringList &mapNames, const Tuni
     // Header with icon
     auto *headerLay = new QHBoxLayout();
     auto *iconLabel = new QLabel("\xf0\x9f\x94\xa7");
-    iconLabel->setStyleSheet("font-size:18pt; background:transparent;");
+    iconLabel->setStyleSheet(Theme::css("font-size:18pt; background:transparent;"));
     auto *titleLabel = new QLabel(tr("%1 \xe2\x80\x94 %2 maps found").arg(recipe.description).arg(mapNames.size()));
-    titleLabel->setStyleSheet("color:#58a6ff; font-size:11pt; font-weight:bold; background:transparent;");
+    titleLabel->setStyleSheet(Theme::css("color:#58a6ff; font-size:11pt; font-weight:bold; background:transparent;"));
     headerLay->addWidget(iconLabel);
     headerLay->addWidget(titleLabel, 1);
     cardLay->addLayout(headerLay);
@@ -2988,7 +2999,7 @@ void AIAssistant::showRecipeConfirmation(const QStringList &mapNames, const Tuni
     // Separator
     auto *sep = new QFrame();
     sep->setFrameShape(QFrame::HLine);
-    sep->setStyleSheet("background:#1f6feb; max-height:1px; border:none;");
+    sep->setStyleSheet(Theme::css("background:#1f6feb; max-height:1px; border:none;"));
     cardLay->addWidget(sep);
 
     // Map list as rich text label (wraps naturally)
@@ -2996,19 +3007,19 @@ void AIAssistant::showRecipeConfirmation(const QStringList &mapNames, const Tuni
     for (const QString &name : mapNames) {
         mapHtml += QString("<span style='background:#162040; color:#58a6ff; "
             "border:1px solid #1f4a7a; border-radius:4px; padding:2px 6px; "
-            "font-family:Consolas; font-size:8pt; margin:2px; "
+            "font-family:Consolas; font-size:9pt; margin:2px; "
             "display:inline-block;'>%1</span> ").arg(name.toHtmlEscaped());
     }
     mapHtml += "</div>";
     auto *mapLabel = new QLabel(mapHtml);
     mapLabel->setWordWrap(true);
     mapLabel->setTextFormat(Qt::RichText);
-    mapLabel->setStyleSheet("background:transparent; padding:4px 0;");
+    mapLabel->setStyleSheet(Theme::css("background:transparent; padding:4px 0;"));
     cardLay->addWidget(mapLabel);
 
     // Action description
     auto *actionLabel = new QLabel(tr("Action: %1 all %2 maps").arg(recipe.action.toUpper()).arg(mapNames.size()));
-    actionLabel->setStyleSheet("color:#8b949e; font-size:9pt; background:transparent;");
+    actionLabel->setStyleSheet(Theme::css("color:#8b949e; font-size:10pt; background:transparent;"));
     cardLay->addWidget(actionLabel);
 
     // Buttons
@@ -3017,18 +3028,18 @@ void AIAssistant::showRecipeConfirmation(const QStringList &mapNames, const Tuni
 
     auto *cancelBtn = new QPushButton(tr("Cancel"));
     cancelBtn->setCursor(Qt::PointingHandCursor);
-    cancelBtn->setStyleSheet(
+    cancelBtn->setStyleSheet(Theme::css(
         "QPushButton{background:#21262d;color:#c9d1d9;border:1px solid #30363d;"
-        "border-radius:8px;padding:10px 28px;font-weight:bold;font-size:9pt}"
-        "QPushButton:hover{background:#30363d;border-color:#8b949e}");
+        "border-radius:8px;padding:10px 28px;font-weight:bold;font-size:10pt}"
+        "QPushButton:hover{background:#30363d;border-color:#8b949e}"));
 
     auto *applyBtn = new QPushButton(tr("\xe2\x9c\x93 Apply %1 Changes").arg(mapNames.size()));
     applyBtn->setCursor(Qt::PointingHandCursor);
-    applyBtn->setStyleSheet(
+    applyBtn->setStyleSheet(Theme::css(
         "QPushButton{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,"
         "stop:0 #1f6feb,stop:1 #388bfd);color:white;border:none;"
-        "border-radius:8px;padding:10px 28px;font-weight:bold;font-size:9pt}"
-        "QPushButton:hover{background:#388bfd}");
+        "border-radius:8px;padding:10px 28px;font-weight:bold;font-size:10pt}"
+        "QPushButton:hover{background:#388bfd}"));
 
     btnLay->addWidget(cancelBtn);
     btnLay->addWidget(applyBtn);
@@ -3042,12 +3053,12 @@ void AIAssistant::showRecipeConfirmation(const QStringList &mapNames, const Tuni
 
     connect(applyBtn, &QPushButton::clicked, this, [this, card, mapNames, recipe, targetRomIndex]() {
         card->setEnabled(false);
-        card->setStyleSheet("QWidget#recipeCard{background:#0c1524; border:1px solid #238636; border-radius:12px;}");
+        card->setStyleSheet(Theme::css("QWidget#recipeCard{background:#0c1524; border:1px solid #238636; border-radius:12px;}"));
         applyRecipe(mapNames, recipe, targetRomIndex);
     });
     connect(cancelBtn, &QPushButton::clicked, this, [this, card]() {
         card->setEnabled(false);
-        card->setStyleSheet("QWidget#recipeCard{background:#0c1524; border:1px solid #30363d; border-radius:12px;}");
+        card->setStyleSheet(Theme::css("QWidget#recipeCard{background:#0c1524; border:1px solid #30363d; border-radius:12px;}"));
         appendMessage("assistant", tr("Cancelled."));
         transitionTo(AssistantState::IDLE);
     });
@@ -3467,7 +3478,7 @@ void AIAssistant::handleToolCall(const QString &callId, const QString &name, con
     } else if (m_verboseMode) {
         // Verbose fallback: show JSON pretty-printed
         QString preview = result.left(500) + (result.size() > 500 ? "\n…" : "");
-        resBubble->setRichContent(QString("<span style='font-family:Consolas;font-size:7pt;color:#8b949e;'>%1</span>")
+        resBubble->setRichContent(QString("<span style='font-family:Consolas;font-size:9pt;color:#8b949e;'>%1</span>")
             .arg(preview.toHtmlEscaped()));
     } else {
         // Normal fallback: compact single-line summary
@@ -3488,7 +3499,7 @@ void AIAssistant::handleToolCall(const QString &callId, const QString &name, con
         } else {
             summary = result.left(200);
         }
-        resBubble->setRichContent(QString("<span style='color:#8b949e;font-size:8pt;'>%1</span>")
+        resBubble->setRichContent(QString("<span style='color:#8b949e;font-size:9pt;'>%1</span>")
             .arg(summary.toHtmlEscaped()));
     }
     int stretchIdx = m_chatLayout->count() - 1;
@@ -3652,7 +3663,7 @@ void AIAssistant::onSettingsClicked()
     QDialog dlg(this);
     dlg.setWindowTitle(tr("AI Provider Settings"));
     dlg.setMinimumWidth(460);
-    dlg.setStyleSheet(
+    dlg.setStyleSheet(Theme::css(
         "QDialog    { background:#0d1117; color:#c9d1d9; }"
         "QLabel     { color:#c9d1d9; background:transparent; }"
         "QLineEdit  { background:#161b22; color:#c9d1d9; border:1px solid #30363d; "
@@ -3663,14 +3674,14 @@ void AIAssistant::onSettingsClicked()
         "QPushButton { background:#1f6feb; color:#fff; border-radius:5px; padding:5px 16px; border:none; }"
         "QPushButton:hover { background:#388bfd; }"
         "QPushButton[text='Cancel'] { background:#21262d; color:#c9d1d9; border:1px solid #30363d; }"
-    );
+    ));
 
     auto *vlay = new QVBoxLayout(&dlg);
     vlay->setSpacing(12);
 
     // Header
     auto *hdr = new QLabel(tr("Configure AI provider"), &dlg);
-    hdr->setStyleSheet("color:#e6edf3; font-size:11pt; font-weight:bold;");
+    hdr->setStyleSheet(Theme::css("color:#e6edf3; font-size:11pt; font-weight:bold;"));
     vlay->addWidget(hdr);
 
     auto *form = new QFormLayout();
@@ -3720,15 +3731,15 @@ void AIAssistant::onSettingsClicked()
     // well it works with the assistant. The legend says it out loud so users
     // never have to wonder what the dot means.
     auto *legend = new QFrame(&dlg);
-    legend->setStyleSheet(
-        "QFrame { background:#0d1117; border:1px solid #21262d; border-radius:6px; }");
+    legend->setStyleSheet(Theme::css(
+        "QFrame { background:#0d1117; border:1px solid #21262d; border-radius:6px; }"));
     auto *legendLay = new QVBoxLayout(legend);
     legendLay->setContentsMargins(12, 10, 12, 10);
     legendLay->setSpacing(6);
 
     auto *legendTitle = new QLabel(
         tr("What the coloured dot next to each provider means:"), legend);
-    legendTitle->setStyleSheet("color:#c9d1d9; font-size:9pt; font-weight:bold; background:transparent;");
+    legendTitle->setStyleSheet(Theme::css("color:#c9d1d9; font-size:10pt; font-weight:bold; background:transparent;"));
     legendTitle->setWordWrap(true);
     legendLay->addWidget(legendTitle);
 
@@ -3753,7 +3764,7 @@ void AIAssistant::onSettingsClicked()
             legend);
         text->setTextFormat(Qt::RichText);
         text->setWordWrap(true);
-        text->setStyleSheet("font-size:9pt; background:transparent;");
+        text->setStyleSheet(Theme::css("font-size:10pt; background:transparent;"));
         row->addWidget(dot, 0, Qt::AlignTop);
         row->addWidget(text, 1);
         legendLay->addLayout(row);
@@ -3771,7 +3782,7 @@ void AIAssistant::onSettingsClicked()
     vlay->addWidget(legend);
 
     auto *hint = new QLabel(tr("API keys are stored in application settings only."), &dlg);
-    hint->setStyleSheet("color:#8b949e; font-size:8pt;");
+    hint->setStyleSheet(Theme::css("color:#8b949e; font-size:9pt;"));
     hint->setWordWrap(true);
     vlay->addWidget(hint);
 

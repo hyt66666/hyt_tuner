@@ -1,4 +1,5 @@
 #include "TimeSeriesPlotWidget.h"
+#include "theme.h"
 #include "LogTable.h"
 
 #include <QPainter>
@@ -242,7 +243,7 @@ void TimeSeriesPlotWidget::paintEvent(QPaintEvent *)
 
     // X axis ticks
     QFont axisFont = font();
-    axisFont.setPointSize(8);
+    axisFont.setPointSize(Theme::pt(9));
     p.setFont(axisFont);
     double dur = m_t1 - m_t0;
     double tickStep = 1000.0;
@@ -373,7 +374,7 @@ void TimeSeriesPlotWidget::drawTrack(QPainter &p, const QRect &row, int colIdx, 
     if (!m_t->columns[colIdx].unitRaw.isEmpty())
         label += QStringLiteral(" [%1]").arg(m_t->columns[colIdx].unitRaw);
     QFont labelFont = p.font();
-    labelFont.setPointSize(8);
+    labelFont.setPointSize(Theme::pt(9));
     labelFont.setBold(true);
     p.setFont(labelFont);
     p.setPen(color);
@@ -382,7 +383,7 @@ void TimeSeriesPlotWidget::drawTrack(QPainter &p, const QRect &row, int colIdx, 
 
     // ── Y-axis min/max inside track (top-right and bottom-right, muted) ──
     QFont axisFont = p.font();
-    axisFont.setPointSize(7);
+    axisFont.setPointSize(Theme::pt(9));
     axisFont.setBold(false);
     p.setFont(axisFont);
     QColor dimText = palette().color(QPalette::Text);
@@ -423,7 +424,7 @@ void TimeSeriesPlotWidget::drawCrosshairValue(QPainter &p, const QRect &row, int
         valText += QStringLiteral(" %1").arg(m_t->columns[colIdx].unitRaw);
 
     QFont valFont = p.font();
-    valFont.setPointSize(8);
+    valFont.setPointSize(Theme::pt(9));
     valFont.setBold(true);
     p.setFont(valFont);
     QFontMetrics fm(valFont);

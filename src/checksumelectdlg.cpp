@@ -5,6 +5,7 @@
  */
 
 #include "checksumelectdlg.h"
+#include "theme.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QDialogButtonBox>
@@ -95,7 +96,7 @@ ChecksumSelectDlg::ChecksumSelectDlg(const QByteArray& rom, const QString& ecuTy
     auto* noteLabel = new QLabel(
         tr("\xe2\x9a\xa0 Some algorithms are only available on Windows."),
         this);
-    noteLabel->setStyleSheet("color: orange; font-size: 11px;");
+    noteLabel->setStyleSheet(Theme::css("color: #d29922; font-size: 9pt;"));
     noteLabel->setWordWrap(true);
     layout->addWidget(noteLabel);
 #endif

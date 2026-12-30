@@ -7,6 +7,7 @@
 #include "appconfig.h"
 #include "uiwidgets.h"
 #include "configdialog.h"
+#include "icons.h"
 #include "appconstants.h"
 #include "uiscale.h"
 #include <QDesktopServices>
@@ -39,17 +40,25 @@
 #include <QStandardPaths>
 #include <cmath>
 
+static QString themeIdFor(AppConfig::Appearance a)
+{
+    if (a == AppConfig::Appearance::Custom) return QStringLiteral("custom");
+    const bool dark = a == AppConfig::Appearance::Dark
+                      || (a == AppConfig::Appearance::System && AppConfig::systemIsDark());
+    return dark ? QStringLiteral("graphite-dark") : QStringLiteral("graphite-light");
+}
+
 static void applySwatchStyle(QPushButton *btn, const QColor &col)
 {
     btn->setStyleSheet(QString(
-        "QPushButton { background:%1; border:1px solid #555; border-radius:2px; }"
-        "QPushButton:hover { border-color:" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; }").arg(col.name(QColor::HexRgb)));
+        "QPushButton { background:%1; border:1px solid rgba(128,128,136,0.6); border-radius:6px; min-height:0; padding:0; }"
+        "QPushButton:hover { border-color:" + Theme::tone(Theme::Tone::Accent).name() + "; }").arg(col.name(QColor::HexRgb)));
 }
 
 static QPushButton *makeSwatchBtn(const QColor &col)
 {
     auto *btn = new QPushButton;
-    btn->setFixedSize(48, 20);
+    btn->setFixedSize(52, 24);
     btn->setCursor(Qt::PointingHandCursor);
     applySwatchStyle(btn, col);
     return btn;
@@ -64,6 +73,8 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     , m_origStyle(AppConfig::instance().waveStyle)
     , m_origLongNames(AppConfig::instance().showLongMapNames)
 {
+    m_appearance = m_origAppearance = AppConfig::instance().appearance;
+
     setWindowTitle(tr("Configuration"));
     // Never demand more than the screen can show — at high UI scales a fixed
     // 660x560 minimum can push the button row off-screen and lock the user
@@ -72,64 +83,45 @@ ConfigDialog::ConfigDialog(QWidget *parent)
         QScreen *scr = parent ? parent->screen()
                               : QGuiApplication::primaryScreen();
         const QSize avail = scr ? scr->availableGeometry().size()
-                                : QSize(660, 560);
-        const QSize fit(qMin(660, avail.width() - 20),
-                        qMin(560, avail.height() - 40));
+                                : QSize(780, 640);
+        const QSize fit(qMin(780, avail.width() - 20),
+                        qMin(640, avail.height() - 40));
         setMinimumSize(fit);
         resize(fit);
     }
     setModal(true);
 
-    setStyleSheet(
-        "QDialog { background:" + AppConfig::instance().colors.uiBg.name() + "; }"
-        "QGroupBox { color:" + AppConfig::instance().colors.uiTextDim.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; border-radius:4px;"
-        "  margin-top:10px; font-size:8pt; padding-top:6px; }"
-        "QGroupBox::title { subcontrol-origin:margin; left:8px; padding:0 4px; }"
-        "QLabel { color:" + AppConfig::instance().colors.uiText.name() + "; background:transparent; }"
-        "QPushButton { background:" + AppConfig::instance().colors.buttonBg.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + ";"
-        "  border-radius:4px; padding:4px 12px; }"
-        "QPushButton:hover { border-color:" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; color:" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; }"
-        "QPushButton:pressed { background:" + AppConfig::instance().colors.uiAccent.name() + "; }"
-        "QScrollArea { background:" + AppConfig::instance().colors.uiBg.name() + "; border:none; }"
-        "QScrollBar:vertical { background:" + AppConfig::instance().colors.uiBg.name() + "; width:8px; }"
-        "QScrollBar::handle:vertical { background:" + AppConfig::instance().colors.uiBorder.name() + "; border-radius:4px; min-height:20px; }"
-        "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height:0; }");
-
+    // The application style covers the whole dialog; only the page headings
+    // are set apart.
     m_nav = new QListWidget(this);
-    m_nav->setFixedWidth(140);
-    m_nav->setStyleSheet(
-        "QListWidget { background:" + AppConfig::instance().colors.uiBg.name() + "; border:none;"
-        "  border-right:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; outline:none; }"
-        "QListWidget::item { color:" + AppConfig::instance().colors.uiTextDim.name() + "; padding:10px 16px; font-size:9pt; }"
-        "QListWidget::item:selected { background:" + AppConfig::instance().colors.uiAccent.name() + "; color:#ffffff;"
-        "  border-left:3px solid " + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; }"
-        "QListWidget::item:hover:!selected { background:" + AppConfig::instance().colors.uiPanel.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; }");
-
-    m_nav->addItem(tr("Colors"));
-    m_nav->addItem(tr("Display"));
-    m_nav->addItem(tr("AI"));
+    m_nav->setObjectName(QStringLiteral("settingsNav"));
+    m_nav->setIconSize(QSize(18, 18));
+    m_nav->setFixedWidth(168);
+    m_nav->addItem(new QListWidgetItem(Icons::get(QStringLiteral("monitor")), tr("Display")));
+    m_nav->addItem(new QListWidgetItem(Icons::get(QStringLiteral("palette")), tr("Colors")));
+    m_nav->addItem(new QListWidgetItem(Icons::get(QStringLiteral("sparkles")), tr("AI")));
     m_nav->setCurrentRow(0);
 
     m_stack = new QStackedWidget(this);
-    buildColorsPage();
     buildDisplayPage();
+    buildColorsPage();
     buildAIPage();
 
     auto *btnReset  = new QPushButton(tr("Reset Defaults"));
     m_btnCancel      = new QPushButton(tr("Close"));
     m_btnApply       = new QPushButton(tr("Apply"));
     m_btnApply->setEnabled(false);
-    m_btnApply->setStyleSheet(
-        "QPushButton { background:" + AppConfig::instance().colors.uiAccent.name() + "; color:#fff; border:none;"
-        "  border-radius:4px; padding:4px 16px; }"
-        "QPushButton:disabled { background:#30363d; color:#8b949e; }"
-        "QPushButton:hover:!disabled { background:" + AppConfig::instance().colors.uiAccent.lighter(120).name() + "; }");
+    m_btnApply->setObjectName(QStringLiteral("primary"));
+    m_btnApply->setDefault(true);
 
     m_applyStatusLbl = new QLabel;
-    m_applyStatusLbl->setStyleSheet("font-size:8.5pt;");
+    m_applyStatusLbl->setStyleSheet(Theme::css("font-size:9pt;"));
 
     connect(btnReset, &QPushButton::clicked, this, [this]() {
-        AppConfig::applyDefaults(m_working);
+        setAppearance(AppConfig::Appearance::System);
+        m_working = AppConfig::colorsFor(m_appearance);
+        reloadThemeCombo(themeIdFor(m_appearance));
+        if (m_textSizeCombo) m_textSizeCombo->setCurrentIndex(m_textSizeCombo->findData(1.0));
         const WaveStyle defStyle;
         if (m_waveShapeCombo) {
             QSignalBlocker b1(m_waveShapeCombo), b2(m_waveWidthSpin),
@@ -151,6 +143,7 @@ ConfigDialog::ConfigDialog(QWidget *parent)
         saveScaleSettings();
         // The applied state becomes the new revert baseline for Cancel
         m_original      = m_working;
+        m_origAppearance = m_appearance;
         m_origStyle     = AppConfig::instance().waveStyle;
         m_origLongNames = AppConfig::instance().showLongMapNames;
 
@@ -158,13 +151,13 @@ ConfigDialog::ConfigDialog(QWidget *parent)
         setDirty(false);
 
         if (m_applyStatusLbl) {
-            m_applyStatusLbl->setText(tr("<span style='color:#3fb950; font-weight:bold;'>\xe2\x9c\x93 Settings applied</span>"));
+            m_applyStatusLbl->setText(Theme::css(tr("<span style='color:#3fb950; font-weight:bold;'>\xe2\x9c\x93 Settings applied</span>")));
             QTimer::singleShot(2500, m_applyStatusLbl, &QLabel::clear);
         }
     });
 
     auto *btnRow = new QHBoxLayout;
-    btnRow->setContentsMargins(8, 8, 8, 8);
+    btnRow->setContentsMargins(16, 12, 16, 12);
     btnRow->addWidget(btnReset);
     btnRow->addStretch();
     btnRow->addWidget(m_applyStatusLbl);
@@ -175,7 +168,7 @@ ConfigDialog::ConfigDialog(QWidget *parent)
 
     auto *sep = new QFrame;
     sep->setFrameShape(QFrame::HLine);
-    sep->setStyleSheet("color:" + AppConfig::instance().colors.uiBorder.name() + ";");
+    sep->setStyleSheet(Theme::css("color:" + AppConfig::instance().colors.uiBorder.name() + ";"));
 
     auto *split = new QHBoxLayout;
     split->setContentsMargins(0,0,0,0);
@@ -221,6 +214,7 @@ void ConfigDialog::previewNow()
 {
     auto &cfg = AppConfig::instance();
     cfg.colors = m_working;
+    cfg.appearance = m_appearance;
     if (m_waveShapeCombo) {
         cfg.waveStyle.shape =
             static_cast<WaveStyle::Shape>(m_waveShapeCombo->currentIndex());
@@ -238,6 +232,7 @@ void ConfigDialog::revertPreview()
 {
     auto &cfg = AppConfig::instance();
     cfg.colors           = m_original;
+    cfg.appearance       = m_origAppearance;
     cfg.waveStyle        = m_origStyle;
     cfg.showLongMapNames = m_origLongNames;
     emit cfg.colorsChanged();
@@ -264,12 +259,13 @@ QWidget *ConfigDialog::makeColorRow(const QString &label, QColor &colorRef)
     lay->setSpacing(10);
 
     auto *lbl = new QLabel(label);
-    lbl->setFixedWidth(180);
+    lbl->setMinimumWidth(170);
 
     auto *btn = makeSwatchBtn(colorRef);
     m_swatches.append({btn, &colorRef});
     connect(btn, &QPushButton::clicked, this, [this, btn, &colorRef]() {
         const QColor before = colorRef;
+        const AppConfig::Appearance was = m_appearance;
         QColorDialog dlg(before, this);
         dlg.setWindowTitle(tr("Choose Color"));
         dlg.setOption(QColorDialog::ShowAlphaChannel);
@@ -279,17 +275,23 @@ QWidget *ConfigDialog::makeColorRow(const QString &label, QColor &colorRef)
             if (!c.isValid()) return;
             colorRef = c;
             applySwatchStyle(btn, c);
+            m_appearance = AppConfig::Appearance::Custom;   // for the preview only
             previewNow();
         });
         const bool accepted = dlg.exec() == QDialog::Accepted
                               && dlg.selectedColor().isValid();
         colorRef = accepted ? dlg.selectedColor() : before;
         applySwatchStyle(btn, colorRef);
+        setAppearance(accepted ? AppConfig::Appearance::Custom : was);
+        if (accepted) {
+            reloadThemeCombo(QStringLiteral("custom"));
+            markDirty();
+        }
         previewNow();
     });
 
-    lay->addWidget(lbl);
     lay->addWidget(btn);
+    lay->addWidget(lbl);
     lay->addStretch();
     return row;
 }
@@ -297,7 +299,7 @@ QWidget *ConfigDialog::makeColorRow(const QString &label, QColor &colorRef)
 static QWidget *makeSectionNote(const QString &text)
 {
     auto *lbl = new QLabel(text);
-    lbl->setStyleSheet("color:#6e7681; font-size:7pt; padding:0 4px;");
+    lbl->setStyleSheet(Theme::css("color:#6e7681; font-size:9pt; padding:0 4px;"));
     lbl->setWordWrap(true);
     return lbl;
 }
@@ -343,7 +345,7 @@ static QWidget *makeLegendRow(int tier, const QString &text)
     dot->setAlignment(Qt::AlignCenter);
 
     auto *lbl = new QLabel(text);
-    lbl->setStyleSheet("color:" + AppConfig::instance().colors.uiTextDim.name() + "; font-size:8pt;");
+    lbl->setStyleSheet(Theme::css("color:" + AppConfig::instance().colors.uiTextDim.name() + "; font-size:9pt;"));
 
     hbox->addWidget(dot);
     hbox->addWidget(lbl);
@@ -354,7 +356,6 @@ static QWidget *makeLegendRow(int tier, const QString &text)
 void ConfigDialog::buildColorsPage()
 {
     auto *content = new QWidget;
-    content->setStyleSheet("background:" + AppConfig::instance().colors.uiBg.name() + ";");
     auto *vbox = new QVBoxLayout(content);
     vbox->setContentsMargins(14, 14, 14, 14);
     vbox->setSpacing(10);
@@ -364,17 +365,9 @@ void ConfigDialog::buildColorsPage()
         auto *themeRow = new QHBoxLayout();
         themeRow->setSpacing(10);
         auto *themeLabel = new QLabel(tr("Theme Preset:"));
-        themeLabel->setStyleSheet("color:" + AppConfig::instance().colors.uiText.name() + "; font-size:10pt; font-weight:bold; background:transparent;");
         m_themeCombo = new QComboBox();
         m_themeCombo->setMinimumWidth(200);
-        m_themeCombo->setStyleSheet(
-            "QComboBox { background:" + AppConfig::instance().colors.uiPanel.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + ";"
-            " border-radius:4px; padding:4px 8px; font-size:10pt; }"
-            "QComboBox:hover { border-color:" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; }"
-            "QComboBox::drop-down { border:none; }"
-            "QComboBox QAbstractItemView { background:" + AppConfig::instance().colors.uiPanel.name() + "; color:" + AppConfig::instance().colors.uiText.name() + ";"
-            " selection-background-color:" + AppConfig::instance().colors.uiAccent.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; }");
-        reloadThemeCombo();
+        reloadThemeCombo(themeIdFor(m_appearance));
 
         connect(m_themeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
                 this, [this](int) {
@@ -386,11 +379,19 @@ void ConfigDialog::buildColorsPage()
             if (data.startsWith(QLatin1String("user:"))) {
                 AppColors c;
                 WaveStyle ws;
-                if (AppConfig::importTheme(data.mid(5), c, ws))
+                if (AppConfig::importTheme(data.mid(5), c, ws)) {
+                    setAppearance(AppConfig::Appearance::Custom);
                     setWorkingTheme(c, &ws);
+                }
             } else {
                 for (const auto &t : ColorThemes::all()) {
                     if (data == QLatin1String(t.id)) {
+                        if (data == QLatin1String("graphite-light"))
+                            setAppearance(AppConfig::Appearance::Light);
+                        else if (data == QLatin1String("graphite-dark"))
+                            setAppearance(AppConfig::Appearance::Dark);
+                        else
+                            setAppearance(AppConfig::Appearance::Custom);
                         setWorkingTheme(t.colors, nullptr);
                         break;
                     }
@@ -521,17 +522,6 @@ void ConfigDialog::buildColorsPage()
 
     // ── Draw style (shape / thickness / points / fill) ───────────────────
     const AppConfig &cfg = AppConfig::instance();
-    const QString ctlStyle =
-        "QComboBox, QDoubleSpinBox, QSpinBox {"
-        "  background:" + cfg.colors.buttonBg.name() + "; color:" + cfg.colors.uiText.name() + ";"
-        "  border:1px solid " + cfg.colors.uiBorder.name() + "; border-radius:4px;"
-        "  padding:2px 6px; font-size:9pt; }"
-        "QComboBox:hover, QDoubleSpinBox:hover, QSpinBox:hover {"
-        "  border-color:" + cfg.colors.uiAccent.lighter(140).name() + "; }"
-        "QComboBox QAbstractItemView { background:" + cfg.colors.buttonBg.name() + ";"
-        "  color:" + cfg.colors.uiText.name() + ";"
-        "  selection-background-color:" + cfg.colors.uiAccent.name() + ";"
-        "  border:1px solid " + cfg.colors.uiBorder.name() + "; }";
 
     auto makeCtlRow = [](const QString &label, QWidget *ctl) -> QWidget * {
         auto *row = new QWidget;
@@ -539,7 +529,7 @@ void ConfigDialog::buildColorsPage()
         lay->setContentsMargins(4, 2, 4, 2);
         lay->setSpacing(10);
         auto *lbl = new QLabel(label);
-        lbl->setFixedWidth(180);
+        lbl->setMinimumWidth(170);
         lay->addWidget(lbl);
         lay->addWidget(ctl);
         lay->addStretch();
@@ -552,7 +542,6 @@ void ConfigDialog::buildColorsPage()
     wvLay->addSpacing(2);
 
     m_waveShapeCombo = new QComboBox;
-    m_waveShapeCombo->setStyleSheet(ctlStyle);
     m_waveShapeCombo->setMinimumWidth(140);
     m_waveShapeCombo->addItem(tr("Line"));
     m_waveShapeCombo->addItem(tr("Line + points"));
@@ -563,7 +552,6 @@ void ConfigDialog::buildColorsPage()
     wvLay->addWidget(makeCtlRow(tr("Curve shape"), m_waveShapeCombo));
 
     m_waveWidthSpin = new QDoubleSpinBox;
-    m_waveWidthSpin->setStyleSheet(ctlStyle);
     m_waveWidthSpin->setRange(0.5, 6.0);
     m_waveWidthSpin->setSingleStep(0.5);
     m_waveWidthSpin->setDecimals(1);
@@ -572,7 +560,6 @@ void ConfigDialog::buildColorsPage()
     wvLay->addWidget(makeCtlRow(tr("Line thickness"), m_waveWidthSpin));
 
     m_waveDotSpin = new QSpinBox;
-    m_waveDotSpin->setStyleSheet(ctlStyle);
     m_waveDotSpin->setRange(0, 8);
     m_waveDotSpin->setSuffix(tr(" px"));
     m_waveDotSpin->setSpecialValueText(tr("Auto"));
@@ -580,8 +567,6 @@ void ConfigDialog::buildColorsPage()
     wvLay->addWidget(makeCtlRow(tr("Point size"), m_waveDotSpin));
 
     m_waveFillCheck = new QCheckBox(tr("Fill area under the curve"));
-    m_waveFillCheck->setStyleSheet(
-        "color:" + cfg.colors.uiText.name() + "; font-size:9pt; padding:2px 4px;");
     m_waveFillCheck->setChecked(cfg.waveStyle.fillUnderCurve);
     wvLay->addWidget(m_waveFillCheck);
 
@@ -641,20 +626,74 @@ void ConfigDialog::buildColorsPage()
 void ConfigDialog::buildDisplayPage()
 {
     auto *page = new QWidget;
-    page->setStyleSheet("background:" + AppConfig::instance().colors.uiBg.name() + ";");
     auto *lay = new QVBoxLayout(page);
-    lay->setContentsMargins(24, 24, 24, 24);
+    lay->setContentsMargins(20, 16, 20, 16);
     lay->setSpacing(12);
 
+    // ── Text size and appearance ────────────────────────────────────────
+    auto *lookGroup = new QGroupBox(tr("Text and Appearance"));
+    auto *lookLay = new QFormLayout(lookGroup);
+    lookLay->setHorizontalSpacing(16);
+    lookLay->setVerticalSpacing(10);
+    lookLay->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+
+    m_textSizeCombo = new QComboBox;
+    m_textSizeCombo->setMinimumWidth(200);
+    m_textSizeCombo->addItem(tr("Small (90%)"),        0.9);
+    m_textSizeCombo->addItem(tr("Normal (100%)"),      1.0);
+    m_textSizeCombo->addItem(tr("Large (115%)"),       1.15);
+    m_textSizeCombo->addItem(tr("Larger (130%)"),      1.3);
+    m_textSizeCombo->addItem(tr("Very large (150%)"),  1.5);
+    int at = 1;
+    for (int i = 0; i < m_textSizeCombo->count(); ++i)
+        if (std::abs(m_textSizeCombo->itemData(i).toDouble() - UiScale::textSize())
+            < std::abs(m_textSizeCombo->itemData(at).toDouble() - UiScale::textSize())) at = i;
+    m_textSizeCombo->setCurrentIndex(at);
+    lookLay->addRow(tr("Text size:"), m_textSizeCombo);
+
+    m_textSample = new QLabel(tr("Sample: KFMIOP  0x1C7A2E  1450 rpm"));
+    lookLay->addRow(QString(), m_textSample);
+    auto showSample = [this] {
+        QFont f = font();
+        f.setPointSizeF(10.0 * m_textSizeCombo->currentData().toDouble() / UiScale::appliedTextSize());
+        // The application style sets a size of its own, so go through one here
+        m_textSample->setStyleSheet(QStringLiteral("font-size:%1pt;").arg(f.pointSizeF(), 0, 'f', 1));
+    };
+    showSample();
+    connect(m_textSizeCombo, &QComboBox::currentIndexChanged, this, [this, showSample](int) {
+        showSample();
+        markDirty();
+    });
+
+    m_appearanceCombo = new QComboBox;
+    m_appearanceCombo->setMinimumWidth(200);
+    m_appearanceCombo->addItem(tr("Follow the system"));
+    m_appearanceCombo->addItem(tr("Light"));
+    m_appearanceCombo->addItem(tr("Dark"));
+    m_appearanceCombo->addItem(tr("Own colors"));
+    m_appearanceCombo->setCurrentIndex(int(m_appearance));
+    lookLay->addRow(tr("Appearance:"), m_appearanceCombo);
+    connect(m_appearanceCombo, &QComboBox::currentIndexChanged, this, [this](int i) {
+        m_appearance = AppConfig::Appearance(i);
+        if (m_appearance != AppConfig::Appearance::Custom)
+            m_working = AppConfig::colorsFor(m_appearance);
+        reloadThemeCombo(themeIdFor(m_appearance));
+        refreshSwatches();
+        previewNow();
+        markDirty();
+    });
+
+    auto *lookHint = new QLabel(tr("The text size applies after a restart; Apply offers one. "
+                                   "Single colors can be changed on the Colors page."));
+    lookHint->setObjectName(QStringLiteral("dim"));
+    lookHint->setWordWrap(true);
+    lookLay->addRow(lookHint);
+    lay->addWidget(lookGroup);
+
     auto *mapGroup = new QGroupBox(tr("Map List"));
-    mapGroup->setStyleSheet(
-        "QGroupBox { color:" + AppConfig::instance().colors.uiTextDim.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; border-radius:4px;"
-        "  margin-top:10px; font-size:8pt; padding-top:6px; }"
-        "QGroupBox::title { subcontrol-origin:margin; left:8px; padding:0 4px; }");
     auto *mapLay = new QVBoxLayout(mapGroup);
 
     m_showLongNamesCheck = new QCheckBox(tr("Show long map names (description)"));
-    m_showLongNamesCheck->setStyleSheet("color:" + AppConfig::instance().colors.uiText.name() + "; font-size:9pt;");
     m_showLongNamesCheck->setChecked(AppConfig::instance().showLongMapNames);
     connect(m_showLongNamesCheck, &QCheckBox::toggled,
             this, [this](bool) { previewNow(); });
@@ -664,7 +703,7 @@ void ConfigDialog::buildDisplayPage()
                                "short identifier (e.g. \"KFMIOP  Kennfeld Momentenindizierter "
                                "Motor\"). The default follows the interface language: Chinese "
                                "shows descriptions, other languages show short names."));
-    hint->setStyleSheet("color:#6e7681; font-size:8pt;");
+    hint->setObjectName(QStringLiteral("dim"));
     hint->setWordWrap(true);
     mapLay->addWidget(hint);
 
@@ -672,22 +711,17 @@ void ConfigDialog::buildDisplayPage()
 
     // ── Interface scale ─────────────────────────────────────────────────
     auto *scaleGroup = new QGroupBox(tr("Interface Scale"));
-    scaleGroup->setStyleSheet(mapGroup->styleSheet());
     auto *scaleLay = new QVBoxLayout(scaleGroup);
 
-    const QString radioStyle =
-        "color:" + AppConfig::instance().colors.uiText.name() + "; font-size:9pt;";
     const double rec = UiScale::recommendedForScreen(screen());
 
     m_scaleAutoRadio = new QRadioButton(
         tr("Automatic — match this display (recommended: %1%)")
             .arg(qRound(rec * 100)));
-    m_scaleAutoRadio->setStyleSheet(radioStyle);
     scaleLay->addWidget(m_scaleAutoRadio);
 
     auto *manualRow = new QHBoxLayout;
     m_scaleManualRadio = new QRadioButton(tr("Custom:"));
-    m_scaleManualRadio->setStyleSheet(radioStyle);
 
     m_scaleSlider = new QSlider(Qt::Horizontal);
     // Cap the selectable range at what still fits this display, so a value
@@ -702,8 +736,7 @@ void ConfigDialog::buildDisplayPage()
     m_scaleSlider->setValue(qRound(UiScale::manualScale() * 100));
 
     m_scaleValueLbl = new QLabel(QStringLiteral("%1%").arg(m_scaleSlider->value()));
-    m_scaleValueLbl->setStyleSheet(radioStyle);
-    m_scaleValueLbl->setFixedWidth(44);
+    m_scaleValueLbl->setMinimumWidth(52);
     m_scaleValueLbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
 
     manualRow->addWidget(m_scaleManualRadio);
@@ -717,7 +750,7 @@ void ConfigDialog::buildDisplayPage()
            "always fit this display.")
             .arg(qRound(UiScale::appliedScale() * 100))
             .arg(maxPct));
-    scaleHint->setStyleSheet("color:#6e7681; font-size:8pt;");
+    scaleHint->setObjectName(QStringLiteral("dim"));
     scaleHint->setWordWrap(true);
     scaleLay->addWidget(scaleHint);
 
@@ -740,7 +773,19 @@ void ConfigDialog::buildDisplayPage()
 
     lay->addWidget(scaleGroup);
     lay->addStretch();
-    m_stack->addWidget(page);
+    auto *scroll = new QScrollArea;
+    scroll->setWidget(page);
+    scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_stack->addWidget(scroll);
+}
+
+void ConfigDialog::setAppearance(AppConfig::Appearance a)
+{
+    m_appearance = a;
+    if (!m_appearanceCombo) return;
+    QSignalBlocker block(m_appearanceCombo);
+    m_appearanceCombo->setCurrentIndex(int(a));
 }
 
 void ConfigDialog::saveScaleSettings()
@@ -754,6 +799,8 @@ void ConfigDialog::saveScaleSettings()
     s.setValue(QString::fromUtf8(UiScale::kModeKey),
                autoMode ? QStringLiteral("auto") : QStringLiteral("manual"));
     s.setValue(QString::fromUtf8(UiScale::kManualKey), manual);
+    const double text = m_textSizeCombo->currentData().toDouble();
+    s.setValue(QString::fromUtf8(UiScale::kTextKey), text);
     // Record the dialog's screen so an immediate restart computes the auto
     // scale for the display the user is actually looking at.
     if (QScreen *scr = screen())
@@ -762,13 +809,20 @@ void ConfigDialog::saveScaleSettings()
 
     const double target =
         autoMode ? UiScale::recommendedForScreen(screen()) : manual;
-    if (std::abs(target - UiScale::appliedScale()) <= 0.01)
+    const bool newScale = std::abs(target - UiScale::appliedScale()) > 0.01;
+    const bool newText  = std::abs(text - UiScale::appliedTextSize()) > 0.01;
+    if (!newScale && !newText)
         return;                                  // nothing to rescale
 
-    const auto ret = QMessageBox::question(this, tr("Restart to Rescale"),
-        tr("The interface scale becomes %1% after a restart. "
-           "Restart romHEX14 now?").arg(qRound(target * 100)),
-        QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+    const auto ret = newScale
+        ? QMessageBox::question(this, tr("Restart to Rescale"),
+              tr("The interface scale becomes %1% after a restart. "
+                 "Restart romHEX14 now?").arg(qRound(target * 100)),
+              QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes)
+        : QMessageBox::question(this, tr("Restart for the New Text Size"),
+              tr("The text size becomes %1% after a restart. "
+                 "Restart romHEX14 now?").arg(qRound(text * 100)),
+              QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
     if (ret == QMessageBox::Yes) {
         accept();                                // close settings first
         QTimer::singleShot(0, [] { UiScale::requestRestart(); });
@@ -854,21 +908,8 @@ void ConfigDialog::setWorkingTheme(const AppColors &c, const WaveStyle *ws)
 
 void ConfigDialog::restyleDialogAfterTheme()
 {
-    // Force refresh ALL widgets in this dialog with the new theme
-    setStyleSheet("");  // clear
-    setStyleSheet(QString("QDialog { background:%1; color:%2; }"
-        "QGroupBox { background:%3; color:%2; border:1px solid %4; border-radius:6px; margin-top:8px; padding-top:14px; }"
-        "QGroupBox::title { subcontrol-origin:margin; left:10px; padding:0 4px; color:%5; }"
-        "QLabel { color:%2; background:transparent; }"
-        "QScrollArea { background:%1; border:none; }"
-        "QWidget#colorsContent { background:%1; }")
-        .arg(Theme::bgRoot(), Theme::textPrimary(), Theme::bgCard(), Theme::border(), Theme::accent()));
-    // Also refresh the nav sidebar
-    if (m_nav) m_nav->setStyleSheet(QString(
-        "QListWidget { background:%1; color:%2; border:none; border-right:1px solid %3; }"
-        "QListWidget::item { padding:8px 12px; }"
-        "QListWidget::item:selected { background:%4; color:white; border-radius:4px; }")
-        .arg(Theme::bgCard(), Theme::textMuted(), Theme::border(), Theme::primary()));
+    // Everything here follows the application style, which previewNow() renews.
+    refreshSwatches();
 }
 
 void ConfigDialog::themeSaveAs()
@@ -902,7 +943,7 @@ void ConfigDialog::themeSaveAs()
     reloadThemeCombo(QStringLiteral("user:") + path);
     if (m_applyStatusLbl) {
         m_applyStatusLbl->setText(
-            tr("<span style='color:#3fb950;'>✓ Theme “%1” saved</span>")
+            Theme::css(tr("<span style='color:#3fb950;'>✓ Theme “%1” saved</span>"))
                 .arg(name));
         QTimer::singleShot(2500, m_applyStatusLbl, &QLabel::clear);
     }
@@ -965,7 +1006,7 @@ void ConfigDialog::themeDelete()
     reloadThemeCombo(QStringLiteral("custom"));
     if (m_applyStatusLbl) {
         m_applyStatusLbl->setText(
-            tr("<span style='color:#3fb950;'>✓ Theme “%1” deleted</span>")
+            Theme::css(tr("<span style='color:#3fb950;'>✓ Theme “%1” deleted</span>"))
                 .arg(name));
         QTimer::singleShot(2500, m_applyStatusLbl, &QLabel::clear);
     }
@@ -995,7 +1036,7 @@ void ConfigDialog::themeExport()
     }
     if (m_applyStatusLbl) {
         m_applyStatusLbl->setText(
-            tr("<span style='color:#3fb950;'>✓ Theme exported</span>"));
+            Theme::css(tr("<span style='color:#3fb950;'>✓ Theme exported</span>")));
         QTimer::singleShot(2500, m_applyStatusLbl, &QLabel::clear);
     }
 }
@@ -1038,11 +1079,12 @@ void ConfigDialog::themeImport()
             tr("Could not add the theme to your library:\n%1").arg(err));
         return;
     }
+    setAppearance(AppConfig::Appearance::Custom);
     setWorkingTheme(imported, &ws);
     reloadThemeCombo(QStringLiteral("user:") + savedPath);
     if (m_applyStatusLbl) {
         m_applyStatusLbl->setText(
-            tr("<span style='color:#3fb950;'>✓ Imported “%1”</span>")
+            Theme::css(tr("<span style='color:#3fb950;'>✓ Imported “%1”</span>"))
                 .arg(unique));
         QTimer::singleShot(4000, m_applyStatusLbl, &QLabel::clear);
     }
@@ -1088,19 +1130,18 @@ void ConfigDialog::buildAIPage()
     };
 
     auto *page = new QWidget;
-    page->setStyleSheet("background:" + AppConfig::instance().colors.uiBg.name() + ";");
 
     auto *vbox = new QVBoxLayout(page);
     vbox->setContentsMargins(24, 24, 24, 24);
     vbox->setSpacing(14);
 
     auto *hdr = new QLabel(tr("AI Provider Configuration"));
-    hdr->setStyleSheet("color:" + AppConfig::instance().colors.uiText.name() + "; font-size:11pt; font-weight:bold;");
+    hdr->setStyleSheet(Theme::css("color:" + AppConfig::instance().colors.uiText.name() + "; font-size:11pt; font-weight:bold;"));
     vbox->addWidget(hdr);
 
     auto *desc = new QLabel(tr("Configure the AI provider used by the AI Assistant panel. "
                                "Settings are shared with the assistant."));
-    desc->setStyleSheet("color:" + AppConfig::instance().colors.uiTextDim.name() + "; font-size:8pt;");
+    desc->setStyleSheet(Theme::css("color:" + AppConfig::instance().colors.uiTextDim.name() + "; font-size:9pt;"));
     desc->setWordWrap(true);
     vbox->addWidget(desc);
 
@@ -1108,16 +1149,11 @@ void ConfigDialog::buildAIPage()
     auto *form = new QFormLayout(grp);
     form->setLabelAlignment(Qt::AlignRight);
     form->setSpacing(10);
+    form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     form->setContentsMargins(12, 16, 12, 12);
 
     // Provider combo
     m_aiProviderCombo = new QComboBox;
-    m_aiProviderCombo->setStyleSheet(
-        "QComboBox { background:" + AppConfig::instance().colors.buttonBg.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; "
-        "            border-radius:4px; padding:4px 8px; font-size:9pt; }"
-        "QComboBox:hover { border-color:" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; }"
-        "QComboBox QAbstractItemView { background:" + AppConfig::instance().colors.buttonBg.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; "
-        "  selection-background-color:" + AppConfig::instance().colors.uiAccent.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; }");
     for (int i = 0; i < m_aiProviders.size(); ++i)
         m_aiProviderCombo->addItem(tierIcon(m_aiProviders[i].tier), m_aiProviders[i].label);
     form->addRow(tr("Provider:"), m_aiProviderCombo);
@@ -1125,17 +1161,13 @@ void ConfigDialog::buildAIPage()
     // Live support badge — updates when provider changes
     m_supportLabel = new QLabel;
     m_supportLabel->setTextFormat(Qt::RichText);
-    m_supportLabel->setStyleSheet("font-size:8pt; padding:0 2px;");
+    m_supportLabel->setStyleSheet(Theme::css("font-size:9pt; padding:0 2px;"));
     form->addRow("", m_supportLabel);
 
     // API Key
     m_aiKeyEdit = new QLineEdit;
     m_aiKeyEdit->setEchoMode(QLineEdit::Password);
     m_aiKeyEdit->setPlaceholderText("sk-…");
-    m_aiKeyEdit->setStyleSheet(
-        "QLineEdit { background:" + AppConfig::instance().colors.buttonBg.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; "
-        "            border-radius:4px; padding:4px 8px; font-size:9pt; }"
-        "QLineEdit:focus { border-color:" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; }");
     form->addRow(tr("API Key:"), m_aiKeyEdit);
 
     // Model (Editable ComboBox + API Docs Link Button)
@@ -1145,20 +1177,13 @@ void ConfigDialog::buildAIPage()
 
     m_aiModelCombo = new QComboBox;
     m_aiModelCombo->setEditable(true);
-    m_aiModelCombo->setStyleSheet(
-        "QComboBox { background:" + AppConfig::instance().colors.buttonBg.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; "
-        "            border-radius:4px; padding:4px 8px; font-size:9pt; }"
-        "QComboBox:hover { border-color:" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; }"
-        "QComboBox QAbstractItemView { background:" + AppConfig::instance().colors.buttonBg.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; "
-        "  selection-background-color:" + AppConfig::instance().colors.uiAccent.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; }");
     modelRow->addWidget(m_aiModelCombo, 1);
 
     m_aiDocsBtn = new QToolButton;
-    m_aiDocsBtn->setText(tr("🔗 API Docs"));
+    m_aiDocsBtn->setText(tr("API Docs"));
+    m_aiDocsBtn->setIcon(Icons::get(QStringLiteral("link-2"), Icons::Tint::Accent));
+    m_aiDocsBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     m_aiDocsBtn->setToolTip(tr("Open official model documentation in web browser"));
-    m_aiDocsBtn->setStyleSheet(
-        "QToolButton { background:transparent; color:" + AppConfig::instance().colors.uiAccent.name() + "; border:none; font-size:8.5pt; font-weight:bold; padding:2px 6px; }"
-        "QToolButton:hover { text-decoration:underline; cursor:pointer; }");
     connect(m_aiDocsBtn, &QToolButton::clicked, this, [this]() {
         int idx = m_aiProviderCombo->currentIndex();
         if (idx >= 0 && idx < m_aiProviders.size()) {
@@ -1174,7 +1199,6 @@ void ConfigDialog::buildAIPage()
 
     // Base URL
     m_aiUrlEdit = new QLineEdit;
-    m_aiUrlEdit->setStyleSheet(m_aiKeyEdit->styleSheet());
     form->addRow(tr("Base URL:"), m_aiUrlEdit);
 
     vbox->addWidget(grp);
@@ -1191,7 +1215,7 @@ void ConfigDialog::buildAIPage()
 
     auto *hint = new QLabel(tr("API keys are stored locally with obfuscation. "
                                "Changes take effect when you click Apply."));
-    hint->setStyleSheet("color:#6e7681; font-size:7pt;");
+    hint->setObjectName(QStringLiteral("dim"));
     hint->setWordWrap(true);
     vbox->addWidget(hint);
 

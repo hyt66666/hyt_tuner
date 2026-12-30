@@ -5,6 +5,7 @@
  */
 
 #include "bytediffwidget.h"
+#include "theme.h"
 #include "romcompare.h"
 
 #include <QPainter>
@@ -58,11 +59,11 @@ ByteDiffWidget::ByteDiffWidget(QWidget *parent)
 {
     initLookupsOnce();
 
-    m_font = QFont("Consolas", 9);
+    m_font = QFont(Theme::monoFamily(), Theme::pt(10));
     m_font.setFixedPitch(true);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
-    viewport()->setStyleSheet("background: #0d1117;");
+    viewport()->setStyleSheet(Theme::css("background: #0d1117;"));
     recomputeMetrics();
 }
 

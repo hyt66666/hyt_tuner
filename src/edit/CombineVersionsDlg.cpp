@@ -57,7 +57,7 @@ CombineVersionsDlg::CombineVersionsDlg(const Project *project, QWidget *parent)
     form->addRow(m_preferLabel, m_prefer);
 
     m_help = new QLabel(tr("Changes are counted from the original data of this project."));
-    m_help->setStyleSheet(QStringLiteral("color:%1;").arg(Theme::textMuted()));
+    m_help->setStyleSheet(Theme::css(QStringLiteral("color:%1;").arg(Theme::textMuted())));
     m_help->setWordWrap(true);
     root->addWidget(m_help);
 

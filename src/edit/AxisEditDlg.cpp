@@ -188,7 +188,7 @@ void AxisEditDlg::refresh()
             auto *item = new QTableWidgetItem(cellText(m_map, shown.at(r, c)));
             item->setTextAlignment(Qt::AlignCenter);
             if (shown.at(r, c) != now.at(r, c)) {
-                item->setBackground(QColor(0x1f, 0x6f, 0xeb, 110));
+                item->setBackground(Theme::fill(0.10));
                 item->setToolTip(tr("Before: %1").arg(cellText(m_map, now.at(r, c))));
             }
             m_preview->setItem(r, c, item);
@@ -212,7 +212,7 @@ void AxisEditDlg::refresh()
     }
     m_shared->setText(shared);
     m_shared->setVisible(!shared.isEmpty());
-    m_shared->setStyleSheet(QStringLiteral("color:%1;").arg(QLatin1String(Theme::warning)));
+    m_shared->setStyleSheet(Theme::css(QStringLiteral("color:%1;").arg(QLatin1String(Theme::warning))));
 
     QString status = problem;
     if (problem.isEmpty()) {
@@ -226,7 +226,7 @@ void AxisEditDlg::refresh()
                 + tr("%1 cells hit the limit of the data type").arg(m_result.cellsClamped);
     }
     m_status->setText(status);
-    m_status->setStyleSheet(problem.isEmpty() ? QString()
-        : QStringLiteral("color:%1;").arg(QLatin1String(Theme::danger)));
+    m_status->setStyleSheet(Theme::css(problem.isEmpty() ? QString()
+        : QStringLiteral("color:%1;").arg(QLatin1String(Theme::danger))));
     m_apply->setEnabled(problem.isEmpty() && !m_result.patches.isEmpty());
 }

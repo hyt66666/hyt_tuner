@@ -5,6 +5,7 @@
  */
 
 #include "edit/SliderEditDlg.h"
+#include "theme.h"
 
 #include "waveformeditor.h"
 
@@ -50,7 +51,7 @@ void SliderEditDlg::buildUi(double initialValue, double minVal, double maxVal)
     auto *root = new QVBoxLayout(this);
 
     m_summary = new QLabel(tr("Drag the slider — the selection updates live."));
-    m_summary->setStyleSheet("color:#8b949e; font-size:9pt;");
+    m_summary->setStyleSheet(Theme::css("color:#8b949e; font-size:10pt;"));
     root->addWidget(m_summary);
 
     auto *row = new QHBoxLayout();

@@ -5,6 +5,7 @@
  */
 
 #include "io/winols/BuildIndexProgressDlg.h"
+#include "theme.h"
 #include "io/winols/SimilarityIndex.h"
 
 #include <QFileInfo>
@@ -43,15 +44,15 @@ BuildIndexProgressDlg::BuildIndexProgressDlg(SimilarityIndex *idx,
     setWindowTitle(tr("Building similarity index"));
     setModal(true);
     setMinimumSize(720, 540);
-    setStyleSheet(
+    setStyleSheet(Theme::css(
         "QDialog { background:#0d1117; color:#e6edf3; }"
         "QLabel { color:#c9d1d9; }"
         "QLabel#header  { color:#58a6ff; font-size:14pt; font-weight:600; }"
-        "QLabel#caption { color:#8b949e; font-size:9pt; "
+        "QLabel#caption { color:#8b949e; font-size:10pt; "
         "  text-transform:uppercase; letter-spacing:1px; }"
         "QLabel#big     { color:#e6edf3; font-size:18pt; "
         "  font-family:'Consolas','Courier New',monospace; }"
-        "QLabel#tiny    { color:#8b949e; font-size:8pt; }"
+        "QLabel#tiny    { color:#8b949e; font-size:9pt; }"
         "QPushButton { background:#21262d; color:#e6edf3;"
         "  border:1px solid #30363d; border-radius:4px;"
         "  padding:6px 18px; min-width:80px; }"
@@ -72,7 +73,7 @@ BuildIndexProgressDlg::BuildIndexProgressDlg(SimilarityIndex *idx,
         "QPlainTextEdit { background:#161b22; color:#8b949e;"
         "  border:1px solid #30363d; border-radius:4px;"
         "  font-family:'Consolas','Courier New',monospace; "
-        "  font-size:8pt; }");
+        "  font-size:9pt; }"));
 
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(20, 20, 20, 20);
@@ -87,7 +88,7 @@ BuildIndexProgressDlg::BuildIndexProgressDlg(SimilarityIndex *idx,
         "below the configured WOLS catalog roots.  This is a one-time scan; "
         "subsequent searches will be instant."));
     m_subhead->setWordWrap(true);
-    m_subhead->setStyleSheet("color:#8b949e;");
+    m_subhead->setStyleSheet(Theme::css("color:#8b949e;"));
     root->addWidget(m_subhead);
 
     m_bar = new QProgressBar();
@@ -116,8 +117,8 @@ BuildIndexProgressDlg::BuildIndexProgressDlg(SimilarityIndex *idx,
     curCap->setObjectName("caption");
     root->addWidget(curCap);
     m_lblCurrent = new QLabel(tr("preparing scan…"));
-    m_lblCurrent->setStyleSheet(
-        "color:#e6edf3; font-family:Consolas,monospace; font-size:9pt;");
+    m_lblCurrent->setStyleSheet(Theme::css(
+        "color:#e6edf3; font-family:Consolas,monospace; font-size:10pt;"));
     m_lblCurrent->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_lblCurrent->setWordWrap(true);
     root->addWidget(m_lblCurrent);
@@ -238,7 +239,7 @@ void BuildIndexProgressDlg::onFinished(int processed, bool cancelled)
     m_subhead->setText(cancelled
         ? tr("Cancelled by user.  %1 files indexed.").arg(processed)
         : tr("Done — %1 files indexed and ready to query.").arg(processed));
-    m_subhead->setStyleSheet(cancelled ? "color:#f85149;" : "color:#3fb950;");
+    m_subhead->setStyleSheet(Theme::css(cancelled ? "color:#f85149;" : "color:#3fb950;"));
     m_lblCurrent->setText(QStringLiteral("—"));
     m_lblHint->setText(tr("You can close this dialog."));
     m_pause->setEnabled(false);

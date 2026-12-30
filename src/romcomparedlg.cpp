@@ -5,6 +5,7 @@
  */
 
 #include "romcomparedlg.h"
+#include "theme.h"
 #include "patcheditordlg.h"
 #include "mappackdlg.h"
 #include "rompatch.h"
@@ -81,7 +82,7 @@ void RomCompareDlg::buildMapTab()
 
     // Summary banner
     m_mapSummary = new QLabel();
-    m_mapSummary->setStyleSheet("color:#c9d1d9; font-size:9pt;");
+    m_mapSummary->setStyleSheet(Theme::css("color:#c9d1d9; font-size:10pt;"));
     vl->addWidget(m_mapSummary);
 
     // Export actions
@@ -92,16 +93,16 @@ void RomCompareDlg::buildMapTab()
         auto *patchBtn = new QPushButton(tr("Create Patch Script…"));
         patchBtn->setToolTip(tr("Generate a .rxpatch script from these differences "
                                 "and open the script editor"));
-        patchBtn->setStyleSheet(
+        patchBtn->setStyleSheet(Theme::css(
             "QPushButton { background:#1f6feb; color:#fff; border-radius:4px; padding:3px 10px; }"
-            "QPushButton:hover { background:#388bfd; }");
+            "QPushButton:hover { background:#388bfd; }"));
 
         auto *packBtn = new QPushButton(tr("Export Map Pack…"));
         packBtn->setToolTip(tr("Save the modified maps as a .rxpack file "
                                "that can be applied to other ROMs"));
-        packBtn->setStyleSheet(
+        packBtn->setStyleSheet(Theme::css(
             "QPushButton { background:#238636; color:#fff; border-radius:4px; padding:3px 10px; }"
-            "QPushButton:hover { background:#2ea043; }");
+            "QPushButton:hover { background:#2ea043; }"));
 
         row->addWidget(patchBtn);
         row->addWidget(packBtn);
@@ -118,7 +119,7 @@ void RomCompareDlg::buildMapTab()
             vl->setSpacing(10);
 
             auto *title = new QLabel(tr("<b>What should the patch include?</b>"));
-            title->setStyleSheet("color:#c9d1d9;");
+            title->setStyleSheet(Theme::css("color:#c9d1d9;"));
             vl->addWidget(title);
 
             auto *mapsOnlyBtn = new QPushButton(
@@ -127,10 +128,10 @@ void RomCompareDlg::buildMapTab()
                 "Only includes A2L map cell changes.\n"
                 "Safe to apply to any ECU with the same map layout.\n"
                 "You will need to recalculate checksums separately."));
-            mapsOnlyBtn->setStyleSheet(
+            mapsOnlyBtn->setStyleSheet(Theme::css(
                 "QPushButton { background:#238636; color:#fff; border-radius:4px; "
                 "padding:6px 14px; text-align:left; }"
-                "QPushButton:hover { background:#2ea043; }");
+                "QPushButton:hover { background:#2ea043; }"));
 
             auto *fullBtn = new QPushButton(
                 tr("Full patch  (exact reproduction — same ECU only)"));
@@ -138,10 +139,10 @@ void RomCompareDlg::buildMapTab()
                 "Also includes checksum/CRC bytes outside map regions.\n"
                 "Reproduces the target ROM byte-for-byte.\n"
                 "WARNING: Only apply to the same ECU variant and base ROM."));
-            fullBtn->setStyleSheet(
+            fullBtn->setStyleSheet(Theme::css(
                 "QPushButton { background:#b45309; color:#fff; border-radius:4px; "
                 "padding:6px 14px; text-align:left; }"
-                "QPushButton:hover { background:#d97706; }");
+                "QPushButton:hover { background:#d97706; }"));
 
             auto *note = new QLabel(tr(
                 "<small style='color:#8b949e;'>"
@@ -159,7 +160,7 @@ void RomCompareDlg::buildMapTab()
 
             auto *cancelBtn = new QPushButton(tr("Cancel"));
             cancelBtn->setFlat(true);
-            cancelBtn->setStyleSheet("color:#8b949e;");
+            cancelBtn->setStyleSheet(Theme::css("color:#8b949e;"));
             vl->addWidget(cancelBtn);
 
             bool includeRaw = false;
@@ -204,10 +205,10 @@ void RomCompareDlg::buildMapTab()
     m_mapTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_mapTable->setAlternatingRowColors(true);
     m_mapTable->setSortingEnabled(true);
-    m_mapTable->setStyleSheet(
+    m_mapTable->setStyleSheet(Theme::css(
         "QTableWidget { background:#0d1117; color:#c9d1d9; gridline-color:#21262d; }"
         "QTableWidget::item:alternate { background:#161b22; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }");
+        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }"));
     connect(m_mapTable, &QTableWidget::cellClicked, this, &RomCompareDlg::onMapRowClicked);
 
     // Cell-value split view (bottom half)
@@ -217,7 +218,7 @@ void RomCompareDlg::buildMapTab()
     auto *refVl   = new QVBoxLayout(refPane);
     refVl->setContentsMargins(0,0,0,0);
     m_refLabel = new QLabel(tr("Reference: %1").arg(m_project->fullTitle()));
-    m_refLabel->setStyleSheet("color:#58a6ff; font-size:9pt; font-weight:bold;");
+    m_refLabel->setStyleSheet(Theme::css("color:#58a6ff; font-size:10pt; font-weight:bold;"));
     m_refCells = new QTableWidget();
     m_refCells->setEditTriggers(QAbstractItemView::NoEditTriggers);
     {
@@ -227,10 +228,10 @@ void RomCompareDlg::buildMapTab()
         pal.setColor(QPalette::AlternateBase,   QColor(0x16, 0x1b, 0x22));
         m_refCells->setPalette(pal);
     }
-    m_refCells->setStyleSheet(
-        "QTableWidget { gridline-color:#21262d; font-size:8pt; }"
+    m_refCells->setStyleSheet(Theme::css(
+        "QTableWidget { gridline-color:#21262d; font-size:9pt; }"
         "QTableWidget::item:selected { background:#1f6feb; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:3px; }");
+        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:3px; }"));
     refVl->addWidget(m_refLabel);
     refVl->addWidget(m_refCells, 1);
     m_mapSplit->addWidget(refPane);
@@ -239,7 +240,7 @@ void RomCompareDlg::buildMapTab()
     auto *cmpVl   = new QVBoxLayout(cmpPane);
     cmpVl->setContentsMargins(0,0,0,0);
     m_cmpLabel2 = new QLabel(tr("Compare: %1").arg(m_cmpLabel));
-    m_cmpLabel2->setStyleSheet("color:#d29a22; font-size:9pt; font-weight:bold;");
+    m_cmpLabel2->setStyleSheet(Theme::css("color:#d29a22; font-size:10pt; font-weight:bold;"));
     m_cmpCells = new QTableWidget();
     m_cmpCells->setEditTriggers(QAbstractItemView::NoEditTriggers);
     {
@@ -249,10 +250,10 @@ void RomCompareDlg::buildMapTab()
         pal.setColor(QPalette::AlternateBase,   QColor(0x16, 0x1b, 0x22));
         m_cmpCells->setPalette(pal);
     }
-    m_cmpCells->setStyleSheet(
-        "QTableWidget { gridline-color:#21262d; font-size:8pt; }"
+    m_cmpCells->setStyleSheet(Theme::css(
+        "QTableWidget { gridline-color:#21262d; font-size:9pt; }"
         "QTableWidget::item:selected { background:#1f6feb; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:3px; }");
+        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:3px; }"));
     cmpVl->addWidget(m_cmpLabel2);
     cmpVl->addWidget(m_cmpCells, 1);
     m_mapSplit->addWidget(cmpPane);
@@ -525,7 +526,7 @@ void RomCompareDlg::buildByteTab()
     vl->setContentsMargins(4, 4, 4, 4);
 
     auto *info = new QLabel(tr("Byte-level differences between the two ROMs (same-length comparison):"));
-    info->setStyleSheet("color:#8b949e; font-size:8pt;");
+    info->setStyleSheet(Theme::css("color:#8b949e; font-size:9pt;"));
     vl->addWidget(info);
 
     m_byteDiff = new ByteDiffWidget();

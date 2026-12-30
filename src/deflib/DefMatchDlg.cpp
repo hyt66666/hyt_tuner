@@ -4,6 +4,7 @@
  */
 
 #include "DefMatchDlg.h"
+#include "theme.h"
 #include "edit/MapGrid.h"
 
 #include <QAbstractTableModel>
@@ -60,7 +61,7 @@ public:
         if (role == Qt::ToolTipRole && (i.column() <= ColDescription || i.column() == ColNote))
             return data(i, Qt::DisplayRole);
         if (role == Qt::ForegroundRole && i.column() == ColMatch && !certain(i.row()))
-            return QColor(0xf0, 0x88, 0x3e);
+            return Theme::tone(Theme::Tone::Attention);
         const bool sort = role == Qt::UserRole;
         if (role != Qt::DisplayRole && !sort) return {};
         const int columns = mapgrid::columns(m), rows = mapgrid::rows(m);

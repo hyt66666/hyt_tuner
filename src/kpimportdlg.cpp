@@ -5,6 +5,7 @@
  */
 
 #include "kpimportdlg.h"
+#include "theme.h"
 #include "appconstants.h"
 #include <QTableWidget>
 #include <QHeaderView>
@@ -249,7 +250,7 @@ static const char *kDialogStyle =
     "QPushButton:hover { background: #30363d; }"
     "QPushButton:pressed { background: #161b22; }"
     "QTableWidget { background: #0d1117; color: #c9d1d9; gridline-color: #21262d;"
-    "  font-size: 8pt; }"
+    "  font-size: 9pt; }"
     "QTableWidget::item:selected { background: #1f6feb; }"
     "QHeaderView::section { background: #161b22; color: #8b949e; border: none; padding: 4px; }";
 
@@ -270,7 +271,7 @@ KPImportDlg::KPImportDlg(const KPVehicleInfo &info,
     setSizeGripEnabled(true);      // draggable resize grip in the corner
     setMinimumSize(560, 480);      // never collapse the map table too small
     resize(820, 780);              // roomier default so more rows are visible
-    setStyleSheet(kDialogStyle);
+    setStyleSheet(Theme::css(kDialogStyle));
 
     restoreGeometry(rx14::appSettings()
                     .value("dialogGeometry/KPImportDlg").toByteArray());
@@ -292,13 +293,13 @@ void KPImportDlg::buildUi(const KPVehicleInfo &info, const QVector<MapInfo> &map
     // ── 1. Header info ───────────────────────────────────────────────────────
     m_headerLabel = new QLabel(this);
     m_headerLabel->setWordWrap(true);
-    m_headerLabel->setStyleSheet(QStringLiteral("font-size: 9pt;"));
+    m_headerLabel->setStyleSheet(Theme::css(QStringLiteral("font-size: 10pt;")));
 
     m_addrLabel = new QLabel(this);
-    m_addrLabel->setStyleSheet(QStringLiteral("color: #8b949e; font-size: 8pt;"));
+    m_addrLabel->setStyleSheet(Theme::css(QStringLiteral("color: #8b949e; font-size: 9pt;")));
 
     m_matchLabel = new QLabel(this);
-    m_matchLabel->setStyleSheet(QStringLiteral("color: #8b949e; font-size: 8pt;"));
+    m_matchLabel->setStyleSheet(Theme::css(QStringLiteral("color: #8b949e; font-size: 9pt;")));
 
     // Compute address range
     uint32_t minAddr = 0xFFFFFFFF, maxAddr = 0;
@@ -349,7 +350,7 @@ void KPImportDlg::buildUi(const KPVehicleInfo &info, const QVector<MapInfo> &map
 
     // ── 2. ROM overview bar ──────────────────────────────────────────────────
     auto *barLabel = new QLabel(tr("ROM overview:"), this);
-    barLabel->setStyleSheet(QStringLiteral("color: #8b949e; font-size: 8pt;"));
+    barLabel->setStyleSheet(Theme::css(QStringLiteral("color: #8b949e; font-size: 9pt;")));
     root->addWidget(barLabel);
 
     m_overviewBar = new RomOverviewBar(m_romSize, m_maps, this);
@@ -604,9 +605,9 @@ void KPImportDlg::buildUi(const KPVehicleInfo &info, const QVector<MapInfo> &map
 
     m_okBtn = new QPushButton(tr("OK"), this);
     m_okBtn->setDefault(true);
-    m_okBtn->setStyleSheet(
+    m_okBtn->setStyleSheet(Theme::css(
         QStringLiteral("QPushButton { background: #238636; color: #fff; border-radius: 4px; padding: 4px 16px; }"
-                       "QPushButton:hover { background: #2ea043; }"));
+                       "QPushButton:hover { background: #2ea043; }")));
 
     auto *cancelBtn = new QPushButton(tr("Cancel"), this);
     cancelBtn->setFixedWidth(72);

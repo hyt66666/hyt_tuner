@@ -63,7 +63,7 @@ SafetyCheckDlg::SafetyCheckDlg(const QByteArray &original, const QByteArray &tun
     m_rules->verticalHeader()->setVisible(false);
     ruleLay->addWidget(m_rules, 1);
     m_ruleError = new QLabel();
-    m_ruleError->setStyleSheet(QStringLiteral("color:%1;").arg(QLatin1String(Theme::danger)));
+    m_ruleError->setStyleSheet(Theme::css(QStringLiteral("color:%1;").arg(QLatin1String(Theme::danger))));
     ruleLay->addWidget(m_ruleError);
     auto *ruleButtons = new QHBoxLayout();
     auto *add = new QPushButton(tr("Add limit"));
@@ -181,9 +181,9 @@ void SafetyCheckDlg::runCheck()
         QString level;
         QColor color;
         switch (f.severity) {
-        case Severity::Error:   level = tr("Error");   color = QColor(QLatin1String(Theme::danger));  ++errors; break;
-        case Severity::Warning: level = tr("Warning"); color = QColor(QLatin1String(Theme::warning)); ++warnings; break;
-        case Severity::Info:    level = tr("Note");    color = QColor(QLatin1String(Theme::info));    break;
+        case Severity::Error:   level = tr("Error");   color = Theme::color(QColor(QLatin1String(Theme::danger)));  ++errors; break;
+        case Severity::Warning: level = tr("Warning"); color = Theme::color(QColor(QLatin1String(Theme::warning))); ++warnings; break;
+        case Severity::Info:    level = tr("Note");    color = Theme::color(QColor(QLatin1String(Theme::info)));    break;
         }
         const QString cell = f.row < 0 ? QString()
             : tr("row %1, col %2").arg(f.row + 1).arg(f.col + 1);
@@ -202,6 +202,6 @@ void SafetyCheckDlg::runCheck()
     else
         m_headline->setText(tr("Nothing suspicious found. That does not prove the tune is safe — "
                                "the check only knows typical slips and your own limits."));
-    m_headline->setStyleSheet(QStringLiteral("font-weight:600; color:%1;").arg(QLatin1String(
-        errors ? Theme::danger : warnings ? Theme::warning : Theme::success)));
+    m_headline->setStyleSheet(Theme::css(QStringLiteral("font-weight:600; color:%1;").arg(QLatin1String(
+        errors ? Theme::danger : warnings ? Theme::warning : Theme::success))));
 }

@@ -5,6 +5,8 @@
  */
 
 #include "map3dwidget.h"
+#include "theme.h"
+#include "appconfig.h"
 #include <QPainter>
 #include <QMouseEvent>
 #include <QWheelEvent>
@@ -92,10 +94,12 @@ Map3DWidget::Point3D Map3DWidget::project(double x, double y, double z,
 
 QColor Map3DWidget::surfaceColor(double pct, double depth) const
 {
-    double shade = 0.6 + (depth + 1.0) * 0.2;
-    int r = qBound(0, (int)(qMin(1.0, pct * 500.0 / 255.0) * 255.0 * shade), 255);
-    int g = qBound(0, (int)(qMin(1.0, (1.0 - std::abs(pct - 0.5) * 2.0)) * 255.0 * shade), 255);
-    int b = qBound(0, (int)(qMin(1.0, (1.0 - pct) * 400.0 / 255.0) * 255.0 * shade), 255);
+    // Same scale as the table: blue for low, green, amber, red for high.
+    const double shade = 0.86 + (depth + 1.0) * 0.07;
+    const QColor c = QColor::fromHslF(qBound(0.0, (1.0 - pct) * 0.62, 0.62), 0.62, 0.60);
+    const int r = qBound(0, int(c.red() * shade), 255);
+    const int g = qBound(0, int(c.green() * shade), 255);
+    const int b = qBound(0, int(c.blue() * shade), 255);
     return QColor(r, g, b);
 }
 
@@ -115,10 +119,10 @@ void Map3DWidget::paintEvent(QPaintEvent *)
     int h = height();
 
     // Background
-    p.fillRect(0, 0, w, h, QColor(7, 11, 20));
+    p.fillRect(0, 0, w, h, AppConfig::instance().colors.uiBg);
 
     if (!m_hasMap || m_data.isEmpty()) {
-        p.setPen(QColor(136, 136, 160));
+        p.setPen(Theme::color(136, 136, 160));
         p.drawText(rect(), Qt::AlignCenter, "Select a map to view in 3D");
         return;
     }
@@ -128,7 +132,7 @@ void Map3DWidget::paintEvent(QPaintEvent *)
     int cols = grid[0].size();
 
     if (rows < 2 || cols < 2) {
-        p.setPen(QColor(136, 136, 160));
+        p.setPen(Theme::color(136, 136, 160));
         p.drawText(rect(), Qt::AlignCenter, "Map needs at least 2x2 dimensions for 3D view");
         return;
     }
@@ -201,15 +205,15 @@ void Map3DWidget::paintEvent(QPaintEvent *)
         // base face so it composites on top; alpha keeps the underlying
         // height colour readable.
         if (face.modified) {
-            p.setBrush(QColor(0xff, 0x55, 0x55, 110));
-            p.setPen(QPen(QColor(0xff, 0x33, 0x33, 200), 1.4));
+            p.setBrush(Theme::color(0xff, 0x55, 0x55, 110));
+            p.setPen(QPen(Theme::color(0xff, 0x33, 0x33, 200), 1.4));
             p.drawPolygon(poly);
         }
     }
 
     // Axis labels
     p.setBrush(Qt::NoBrush);
-    QFont labelFont("Segoe UI", 11);
+    QFont labelFont(Theme::uiFamily(), Theme::pt(11));
     p.setFont(labelFont);
 
     auto xEnd = project(cols - 1, 0, minV, cols, rows, minV, range);
@@ -217,11 +221,11 @@ void Map3DWidget::paintEvent(QPaintEvent *)
     auto origin = project(0, 0, minV, cols, rows, minV, range);
     auto top = project(0, 0, maxV, cols, rows, minV, range);
 
-    p.setPen(QColor(58, 145, 208));
+    p.setPen(Theme::color(58, 145, 208));
     p.drawText(QPointF(xEnd.x, xEnd.y + 20), QString("X (%1)").arg(cols));
-    p.setPen(QColor(124, 58, 237));
+    p.setPen(Theme::color(124, 58, 237));
     p.drawText(QPointF(yEnd.x - 20, yEnd.y), QString("Y (%1)").arg(rows));
-    p.setPen(QColor(107, 127, 163));
+    p.setPen(Theme::color(107, 127, 163));
     p.drawText(QPointF(origin.x - 30, origin.y + 5), QString::number(minV, 'g', 6));
     p.drawText(QPointF(top.x - 30, top.y + 5), QString::number(maxV, 'g', 6));
 }

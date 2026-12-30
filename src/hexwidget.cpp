@@ -5,6 +5,7 @@
  */
 
 #include "hexwidget.h"
+#include "theme.h"
 #include "project.h"
 #include "appconfig.h"
 #include "annotations/AnnotationStore.h"
@@ -29,7 +30,7 @@ static constexpr int kSelectionPulseDurationMs = 180;
 HexWidget::HexWidget(QWidget *parent)
     : QAbstractScrollArea(parent)
 {
-    m_monoFont = QFont("Consolas", 10);
+    m_monoFont = QFont(Theme::monoFamily(), Theme::pt(10));
     m_monoFont.setStyleHint(QFont::Monospace);
     setFont(m_monoFont);
 
@@ -502,14 +503,14 @@ void HexWidget::paintEvent(QPaintEvent *)
 
     if (m_data.isEmpty()) {
         // Welcome screen
-        p.setPen(QColor(58, 145, 208));
+        p.setPen(Theme::color(58, 145, 208));
         QFont bigFont = m_monoFont;
-        bigFont.setPointSize(48);
+        bigFont.setPointSize(Theme::pt(48));
         bigFont.setBold(true);
         p.setFont(bigFont);
         p.drawText(QRect(0, 0, w, h - 60), Qt::AlignCenter, "RX14");
         p.setFont(m_monoFont);
-        p.setPen(QColor(107, 127, 163));
+        p.setPen(Theme::color(107, 127, 163));
         p.drawText(QRect(0, h/2, w, 40), Qt::AlignCenter, "ECU Calibration Suite — Open a ROM file to begin");
         return;
     }
@@ -522,7 +523,7 @@ void HexWidget::paintEvent(QPaintEvent *)
     QColor headerTextCol = AppConfig::instance().colors.hexHeaderText; headerTextCol.setAlpha(150);
     p.setPen(headerTextCol);
     QFont headerFont = m_monoFont;
-    headerFont.setPointSize(9);
+    headerFont.setPointSize(Theme::pt(10));
     p.setFont(headerFont);
     p.drawText(QRect(0, 0, m_offsetWidth, m_headerHeight),
                Qt::AlignRight | Qt::AlignVCenter, "Offset  ");
@@ -662,7 +663,7 @@ void HexWidget::drawMapBanner(QPainter &p, uint32_t start, int startRow,
     const int viewportHeight = viewport()->height();
     const int scrollRow = verticalScrollBar()->value();
     QFont labelFont = m_monoFont;
-    labelFont.setPointSize(8);
+    labelFont.setPointSize(Theme::pt(9));
     labelFont.setBold(true);
     p.setFont(labelFont);
     QFontMetrics metrics(labelFont);
@@ -819,13 +820,13 @@ void HexWidget::renderRow(QPainter &p, int row, int y)
                 || a.addr >= (qint64)offset + m_bytesPerRow) continue;
             const QRect g(2, y + (m_rowHeight - 14) / 2, 14, 14);
             const bool isMarker = a.isMarker();
-            p.setBrush(isMarker ? QColor(0xff, 0xc8, 0x4c)
-                                : QColor(0x4c, 0xb8, 0xff));
-            p.setPen(QPen(QColor(0, 0, 0, 200), 0.8));
+            p.setBrush(isMarker ? Theme::color(0xff, 0xc8, 0x4c)
+                                : Theme::color(0x4c, 0xb8, 0xff));
+            p.setPen(QPen(Theme::color(0, 0, 0, 200), 0.8));
             p.drawEllipse(g);
             p.setPen(Qt::black);
             QFont fnt = p.font();
-            QFont small = fnt; small.setPointSize(7); small.setBold(true);
+            QFont small = fnt; small.setPointSize(Theme::pt(9)); small.setBold(true);
             p.setFont(small);
             p.drawText(g, Qt::AlignCenter,
                        isMarker ? QStringLiteral("M")
@@ -895,7 +896,7 @@ void HexWidget::renderRow(QPainter &p, int row, int y)
             const bool isActiveMap = m_hasActiveMap
                 && mr.start == m_activeMapInfo.cellDataStart();
             if (isActiveMap) {
-                QColor activeCol = QColor(40, 120, 225, 80);
+                QColor activeCol = Theme::blend(AppConfig::instance().colors.uiAccent, AppConfig::instance().colors.hexBg, 0.24);
                 p.fillRect(br, activeCol);
             } else {
                 QColor mc = AppConfig::instance().colors.mapBand[mapIdx % 5]; mc.setAlpha(45);
@@ -909,7 +910,7 @@ void HexWidget::renderRow(QPainter &p, int row, int y)
 
         // Background: range selection highlight
         if (isInSelection && !isSelected) {
-            p.fillRect(br, QColor(31, 111, 235, 64));
+            p.fillRect(br, Theme::color(31, 111, 235, 64));
             p.setPen(AppConfig::instance().colors.hexText);
         }
 
@@ -952,8 +953,12 @@ void HexWidget::renderRow(QPainter &p, int row, int y)
             // Side-by-side compare highlight.  Muted amber so dense-diff
             // regions don't drown out the rest of the view, but still
             // distinguishable from the default cell colour.
-            p.fillRect(br, QColor(120,  75,  20, 160));
-            p.setPen(QColor(255, 200, 110));
+            {
+                QColor tint = AppConfig::instance().colors.hexModified;
+                tint.setAlpha(Theme::isLight() ? 46 : 78);
+                p.fillRect(br, tint);
+            }
+            p.setPen(AppConfig::instance().colors.hexModified);
         } else if (isModified) {
             p.setPen(AppConfig::instance().colors.hexModified);
         } else {
@@ -1002,15 +1007,15 @@ void HexWidget::renderRow(QPainter &p, int row, int y)
             // the slim bar-mode bands.
             if ((int)idx < m_comparisonData.size()
                 && m_data[idx] != m_comparisonData[idx]) {
-                fill = QColor(255, 145, 35, 220);
+                fill = Theme::tone(Theme::Tone::Attention);
             }
 
             // Selection highlight in bar mode
             if (hasSel && (int)idx >= sStart && (int)idx <= sEnd)
-                fill = QColor(31, 111, 235, 180);
+                fill = Theme::color(31, 111, 235, 180);
 
             if ((int32_t)idx == m_selectedOffset)
-                fill = QColor(88, 166, 255);             // blue for selected
+                fill = Theme::tone(Theme::Tone::Accent);             // blue for selected
 
             if (barH > 0)
                 p.fillRect(bx, by, barW - 1, barH, fill);
@@ -1026,10 +1031,10 @@ void HexWidget::renderRow(QPainter &p, int row, int y)
 
             // Selection highlight in ASCII column
             if (hasSel && (int)idx >= sStart && (int)idx <= sEnd) {
-                p.fillRect(charRect, QColor(31, 111, 235, 64));
+                p.fillRect(charRect, Theme::color(31, 111, 235, 64));
             }
             if ((int32_t)idx == m_selectedOffset) {
-                p.fillRect(charRect, QColor(31, 111, 235, 100));
+                p.fillRect(charRect, Theme::color(31, 111, 235, 100));
             }
 
             p.setPen(AppConfig::instance().colors.hexOffset);
@@ -1476,10 +1481,10 @@ void HexOverviewBar::paintEvent(QPaintEvent *)
     int h = height();
 
     // Background
-    p.fillRect(0, 0, w, h, QColor(0x0d, 0x11, 0x17));
+    p.fillRect(0, 0, w, h, AppConfig::instance().colors.uiPanel);
 
     // Left border
-    p.setPen(QColor(0x21, 0x26, 0x2d));
+    p.setPen(AppConfig::instance().colors.uiBorder);
     p.drawLine(0, 0, 0, h);
 
     const QByteArray &data = m_hex->romData();
@@ -1493,17 +1498,9 @@ void HexOverviewBar::paintEvent(QPaintEvent *)
         int bw = (int)(pct * (w - 4));
         if (bw <= 0) continue;
 
-        int r, g, b;
-        if (pct < 0.5f) {
-            r = (int)(25 + pct * 2 * 30);
-            g = (int)(50 + pct * 2 * 130);
-            b = (int)(100 + pct * 2 * 100);
-        } else {
-            r = (int)(55 + (pct - 0.5f) * 2 * 200);
-            g = (int)(180 - (pct - 0.5f) * 2 * 40);
-            b = (int)(200 - (pct - 0.5f) * 2 * 160);
-        }
-        p.fillRect(2, py, bw, 1, QColor(r, g, b, 160));
+        p.fillRect(2, py, bw, 1, Theme::blend(AppConfig::instance().colors.uiText,
+                                              AppConfig::instance().colors.uiPanel,
+                                              0.10 + 0.22 * pct));
     }
 
     // Map region ticks (vertical marks on left edge)
@@ -1518,9 +1515,9 @@ void HexOverviewBar::paintEvent(QPaintEvent *)
             const bool isActive = m_hex->hasActiveMap()
                 && mr.start == m_hex->activeMapAddress();
             if (isActive) {
-                p.fillRect(0, py1, 6, qMax(2, py2 - py1), QColor(255, 215, 0, 255));
+                p.fillRect(0, py1, 6, qMax(2, py2 - py1), Theme::tone(Theme::Tone::Attention));
             } else {
-                p.fillRect(0, py1, 3, qMax(1, py2 - py1), QColor(58, 220, 255, 180));
+                p.fillRect(0, py1, 3, qMax(1, py2 - py1), Theme::tone(Theme::Tone::Accent));
             }
         }
     }
@@ -1536,11 +1533,11 @@ void HexOverviewBar::paintEvent(QPaintEvent *)
         int vh = qMax(4, (int)((double)visibleRows / totalRows * h));
 
         // Darken areas outside viewport
-        p.fillRect(0, 0, w, vy, QColor(0, 0, 0, 80));
-        p.fillRect(0, vy + vh, w, h - vy - vh, QColor(0, 0, 0, 80));
+        p.fillRect(0, 0, w, vy, Theme::fill(0.07));
+        p.fillRect(0, vy + vh, w, h - vy - vh, Theme::fill(0.07));
 
         // Viewport frame
-        p.setPen(QPen(QColor(58, 145, 208), 1.5));
+        p.setPen(QPen(Theme::color(58, 145, 208), 1.5));
         p.drawRect(1, vy, w - 2, vh);
     }
 }

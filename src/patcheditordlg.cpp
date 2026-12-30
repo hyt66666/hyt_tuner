@@ -5,6 +5,7 @@
  */
 
 #include "patcheditordlg.h"
+#include "theme.h"
 #include "uiwidgets.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -61,7 +62,7 @@ void PatchEditorDlg::build()
 
     // ── Metadata row ─────────────────────────────────────────────────────────
     auto *meta = new QGroupBox(tr("Patch metadata"));
-    meta->setStyleSheet("QGroupBox { color:#8b949e; font-size:8pt; }");
+    meta->setStyleSheet(Theme::css("QGroupBox { color:#8b949e; font-size:9pt; }"));
     auto *gl = new QGridLayout(meta);
     gl->setVerticalSpacing(4);
     gl->setHorizontalSpacing(8);
@@ -71,12 +72,12 @@ void PatchEditorDlg::build()
 
     gl->addWidget(new QLabel(tr("Source:")), 0, 2);
     m_srcEdit = new QLineEdit(); m_srcEdit->setReadOnly(true);
-    m_srcEdit->setStyleSheet("color:#8b949e;");
+    m_srcEdit->setStyleSheet(Theme::css("color:#8b949e;"));
     gl->addWidget(m_srcEdit, 0, 3);
 
     gl->addWidget(new QLabel(tr("Target:")), 0, 4);
     m_tgtEdit = new QLineEdit(); m_tgtEdit->setReadOnly(true);
-    m_tgtEdit->setStyleSheet("color:#8b949e;");
+    m_tgtEdit->setStyleSheet(Theme::css("color:#8b949e;"));
     gl->addWidget(m_tgtEdit, 0, 5);
 
     gl->setColumnStretch(1, 3);
@@ -96,10 +97,10 @@ void PatchEditorDlg::build()
     m_mapTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
     m_mapTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_mapTable->setSelectionBehavior(QAbstractItemView::SelectRows);
-    m_mapTable->setStyleSheet(
-        "QTableWidget { background:#0d1117; color:#c9d1d9; gridline-color:#21262d; font-size:8pt; }"
+    m_mapTable->setStyleSheet(Theme::css(
+        "QTableWidget { background:#0d1117; color:#c9d1d9; gridline-color:#21262d; font-size:9pt; }"
         "QTableWidget::item:selected { background:#1f6feb; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }");
+        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }"));
     split->addWidget(m_mapTable);
 
     // JSON editor
@@ -108,16 +109,16 @@ void PatchEditorDlg::build()
     jvl->setContentsMargins(0, 0, 0, 0);
     jvl->setSpacing(3);
     auto *jLabel = new QLabel(tr("Raw JSON  (editable — changes update the patch on Apply)"));
-    jLabel->setStyleSheet("color:#8b949e; font-size:8pt;");
+    jLabel->setStyleSheet(Theme::css("color:#8b949e; font-size:9pt;"));
     jvl->addWidget(jLabel);
 
     m_jsonEdit = new QPlainTextEdit();
-    QFont mono("Cascadia Code", 9);
+    QFont mono(Theme::monoFamily(), Theme::pt(9));
     mono.setStyleHint(QFont::Monospace);
     m_jsonEdit->setFont(mono);
-    m_jsonEdit->setStyleSheet(
+    m_jsonEdit->setStyleSheet(Theme::css(
         "QPlainTextEdit { background:#0d1117; color:#c9d1d9; "
-        "border:1px solid #30363d; font-size:9pt; }");
+        "border:1px solid #30363d; font-size:10pt; }"));
     jvl->addWidget(m_jsonEdit, 1);
     split->addWidget(jsonWrap);
 
@@ -126,7 +127,7 @@ void PatchEditorDlg::build()
 
     // ── Status label ─────────────────────────────────────────────────────────
     m_statusLabel = new QLabel();
-    m_statusLabel->setStyleSheet("color:#8b949e; font-size:8pt;");
+    m_statusLabel->setStyleSheet(Theme::css("color:#8b949e; font-size:9pt;"));
     root->addWidget(m_statusLabel);
 
     // ── Button row ───────────────────────────────────────────────────────────
@@ -136,10 +137,10 @@ void PatchEditorDlg::build()
     auto *saveBtn = new QPushButton(tr("Save .rxpatch…"));
 
     m_applyCurrentBtn = new QPushButton(tr("Apply to current ROM"));
-    m_applyCurrentBtn->setStyleSheet(
+    m_applyCurrentBtn->setStyleSheet(Theme::css(
         "QPushButton { background:#238636; color:#fff; border-radius:4px; padding:4px 10px; }"
         "QPushButton:hover { background:#2ea043; }"
-        "QPushButton:disabled { background:#21262d; color:#484f58; }");
+        "QPushButton:disabled { background:#21262d; color:#484f58; }"));
 
     m_applyLinkedBtn = new QPushButton(tr("Apply to linked ROM…"));
     auto *applyFileBtn = new QPushButton(tr("Apply to ROM file…"));
@@ -350,7 +351,7 @@ void PatchEditorDlg::applyToRom(QByteArray &rom,
     if (res.rawBytesApplied > 0)
         hdr += tr("  ·  %1 checksum byte(s) applied").arg(res.rawBytesApplied);
     auto *hdrLbl = new QLabel(hdr);
-    hdrLbl->setStyleSheet("font-weight:bold; color:#c9d1d9;");
+    hdrLbl->setStyleSheet(Theme::css("font-weight:bold; color:#c9d1d9;"));
     vl->addWidget(hdrLbl);
 
     // Per-map table
@@ -362,10 +363,10 @@ void PatchEditorDlg::applyToRom(QByteArray &rom,
     tbl->setEditTriggers(QAbstractItemView::NoEditTriggers);
     tbl->setSelectionBehavior(QAbstractItemView::SelectRows);
     tbl->verticalHeader()->setVisible(false);
-    tbl->setStyleSheet(
-        "QTableWidget { background:#0d1117; color:#c9d1d9; gridline-color:#21262d; font-size:8pt; }"
+    tbl->setStyleSheet(Theme::css(
+        "QTableWidget { background:#0d1117; color:#c9d1d9; gridline-color:#21262d; font-size:9pt; }"
         "QTableWidget::item:selected { background:#1f6feb; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }");
+        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }"));
 
     for (int i = 0; i < res.maps.size(); ++i) {
         const MapApplyResult &mr = res.maps[i];
@@ -374,15 +375,15 @@ void PatchEditorDlg::applyToRom(QByteArray &rom,
         switch (mr.status) {
         case MapApplyResult::Applied:
             statusStr  = tr("OK");
-            statusColor = QColor("#3fb950");
+            statusColor = Theme::color("#3fb950");
             break;
         case MapApplyResult::AppliedWithWarnings:
             statusStr  = tr("Warning");
-            statusColor = QColor("#d29922");
+            statusColor = Theme::color("#d29922");
             break;
         case MapApplyResult::Failed:
             statusStr  = tr("Failed");
-            statusColor = QColor("#f85149");
+            statusColor = Theme::color("#f85149");
             break;
         }
         auto *nameItem   = new QTableWidgetItem(mr.mapName);

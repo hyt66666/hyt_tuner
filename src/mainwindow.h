@@ -29,6 +29,7 @@
 #include <QTimer>
 #include <QTranslator>
 #include <QFutureWatcher>
+#include <memory>
 #include "deflib/DefLibrary.h"
 #include "io/ols/MapAutoDetect.h"   // ols::MapCandidate
 #include "romcomparedlg.h"
@@ -42,6 +43,7 @@
 #include "featuregate.h"
 #include "accountwidget.h"
 #include "apiclient.h"
+#include "appconfig.h"
 
 class AIAssistant;
 class UpdateChecker;
@@ -260,6 +262,7 @@ private:
     void buildActions();
     void buildMenuBar();
     void buildToolBars();
+    void retranslateToolBars();
     void buildLeftPanel();
     void buildWelcomePage();
     void updateCentralPage();
@@ -471,6 +474,9 @@ private:
     // ── Font size ─────────────────────────────────────────────────────
     int        m_fontSize       = 10;
     QLabel    *m_fontSizeLabel  = nullptr;
+    QToolButton      *m_importButton = nullptr;     // toolbar: Import ▾
+    QVector<QLabel *> m_toolbarCaptions;            // words before the segments
+    std::unique_ptr<AppColors> m_shownColors;       // what the widgets were last styled with
     int        m_treeFontSize   = 10;
     QLabel    *m_treeFontLabel  = nullptr;
 

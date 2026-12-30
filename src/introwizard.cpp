@@ -5,6 +5,7 @@
  */
 
 #include "introwizard.h"
+#include "theme.h"
 #include "appconstants.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -61,7 +62,7 @@ static const char *kGhostBtnSS =
 static const char *kSkipBtnSS =
     "QPushButton {"
     "  background: transparent; color: #484f58;"
-    "  border: none; font-size: 9pt; padding: 6px 12px; }"
+    "  border: none; font-size: 10pt; padding: 6px 12px; }"
     "QPushButton:hover { color: #8b949e; }";
 
 // ── Static entry point ──────────────────────────────────────────────────────
@@ -93,15 +94,15 @@ IntroWizard::IntroWizard(QWidget *parent)
     // Top gradient line
     auto *topLine = new QFrame;
     topLine->setFixedHeight(3);
-    topLine->setStyleSheet(
+    topLine->setStyleSheet(Theme::css(
         "background: qlineargradient(x1:0,y1:0,x2:1,y2:0,"
         "stop:0 transparent, stop:0.2 #3a91d0, stop:0.5 #7c3aed,"
-        "stop:0.8 #3a91d0, stop:1 transparent);");
+        "stop:0.8 #3a91d0, stop:1 transparent);"));
     root->addWidget(topLine);
 
     // Slide stack
     m_stack = new QStackedWidget;
-    m_stack->setStyleSheet("QStackedWidget { background: transparent; }");
+    m_stack->setStyleSheet(Theme::css("QStackedWidget { background: transparent; }"));
     root->addWidget(m_stack, 1);
 
     buildSlides();
@@ -109,12 +110,12 @@ IntroWizard::IntroWizard(QWidget *parent)
     // ── Bottom bar ───────────────────────────────────────────────────────────
     auto *bottomBar = new QWidget;
     bottomBar->setFixedHeight(72);
-    bottomBar->setStyleSheet("background: rgba(8,12,24,0.95); border-top: 1px solid rgba(58,145,208,0.15);");
+    bottomBar->setStyleSheet(Theme::css("background: rgba(8,12,24,0.95); border-top: 1px solid rgba(58,145,208,0.15);"));
     auto *blay = new QHBoxLayout(bottomBar);
     blay->setContentsMargins(32, 0, 32, 0);
 
     m_skipBtn = new QPushButton(tr("Skip"));
-    m_skipBtn->setStyleSheet(kSkipBtnSS);
+    m_skipBtn->setStyleSheet(Theme::css(kSkipBtnSS));
     m_skipBtn->setCursor(Qt::PointingHandCursor);
     connect(m_skipBtn, &QPushButton::clicked, this, &QDialog::accept);
     blay->addWidget(m_skipBtn);
@@ -127,10 +128,10 @@ IntroWizard::IntroWizard(QWidget *parent)
     for (int i = 0; i < m_slideCount; ++i) {
         auto *dot = new QLabel;
         dot->setFixedSize(i == 0 ? 24 : 10, 10);
-        dot->setStyleSheet(i == 0
+        dot->setStyleSheet(Theme::css(i == 0
             ? "background: qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #3a91d0,stop:1 #7c3aed);"
               " border-radius: 5px;"
-            : "background: #21262d; border-radius: 5px;");
+            : "background: #21262d; border-radius: 5px;"));
         dotLayout->addWidget(dot);
         m_dots.append(dot);
     }
@@ -139,7 +140,7 @@ IntroWizard::IntroWizard(QWidget *parent)
     blay->addStretch();
 
     m_backBtn = new QPushButton(tr("Back"));
-    m_backBtn->setStyleSheet(kGhostBtnSS);
+    m_backBtn->setStyleSheet(Theme::css(kGhostBtnSS));
     m_backBtn->setCursor(Qt::PointingHandCursor);
     connect(m_backBtn, &QPushButton::clicked, this, [this]() {
         if (m_currentSlide > 0) goToSlide(m_currentSlide - 1);
@@ -147,7 +148,7 @@ IntroWizard::IntroWizard(QWidget *parent)
     blay->addWidget(m_backBtn);
 
     m_nextBtn = new QPushButton(tr("Next  \u2192"));
-    m_nextBtn->setStyleSheet(kPrimaryBtnSS);
+    m_nextBtn->setStyleSheet(Theme::css(kPrimaryBtnSS));
     m_nextBtn->setCursor(Qt::PointingHandCursor);
     connect(m_nextBtn, &QPushButton::clicked, this, [this]() {
         if (m_currentSlide < m_slideCount - 1)
@@ -171,10 +172,10 @@ void IntroWizard::paintEvent(QPaintEvent *)
     p.setRenderHint(QPainter::Antialiasing);
 
     // Base background — lighter than the app so it pops
-    p.fillRect(rect(), QColor(12, 18, 32));
+    p.fillRect(rect(), Theme::color(12, 18, 32));
 
     // Outer border glow
-    QPen borderPen(QColor(58, 145, 208, 80), 2);
+    QPen borderPen(Theme::color(58, 145, 208, 80), 2);
     p.setPen(borderPen);
     p.setBrush(Qt::NoBrush);
     p.drawRoundedRect(rect().adjusted(1, 1, -1, -1), 12, 12);
@@ -183,16 +184,16 @@ void IntroWizard::paintEvent(QPaintEvent *)
     float cx1 = 470.0f + 180.0f * std::cos(m_glowPhase * 0.4f);
     float cy1 = 200.0f + 80.0f * std::sin(m_glowPhase * 0.3f);
     QRadialGradient g1(cx1, cy1, 300);
-    g1.setColorAt(0.0, QColor(58, 145, 208, 22));
-    g1.setColorAt(0.5, QColor(58, 145, 208, 8));
+    g1.setColorAt(0.0, Theme::color(58, 145, 208, 22));
+    g1.setColorAt(0.5, Theme::color(58, 145, 208, 8));
     g1.setColorAt(1.0, Qt::transparent);
     p.fillRect(rect(), g1);
 
     float cx2 = 470.0f - 150.0f * std::cos(m_glowPhase * 0.25f + 2.0f);
     float cy2 = 350.0f + 60.0f * std::sin(m_glowPhase * 0.35f + 1.0f);
     QRadialGradient g2(cx2, cy2, 250);
-    g2.setColorAt(0.0, QColor(124, 58, 237, 18));
-    g2.setColorAt(0.5, QColor(124, 58, 237, 6));
+    g2.setColorAt(0.0, Theme::color(124, 58, 237, 18));
+    g2.setColorAt(0.5, Theme::color(124, 58, 237, 6));
     g2.setColorAt(1.0, Qt::transparent);
     p.fillRect(rect(), g2);
 
@@ -227,7 +228,7 @@ void IntroWizard::paintEvent(QPaintEvent *)
     }
 
     // Subtle grid overlay
-    p.setPen(QColor(58, 145, 208, 6));
+    p.setPen(Theme::color(58, 145, 208, 6));
     for (int x = 0; x < w; x += 80) p.drawLine(x, 0, x, h);
     for (int y = 0; y < h; y += 80) p.drawLine(0, y, w, y);
 }
@@ -249,7 +250,7 @@ QWidget *IntroWizard::makeSlide(const QString &iconText,
                                 QWidget *extraContent)
 {
     auto *slide = new QWidget;
-    slide->setStyleSheet("background: transparent;");
+    slide->setStyleSheet(Theme::css("background: transparent;"));
 
     auto *lay = new QVBoxLayout(slide);
     lay->setContentsMargins(80, 36, 80, 20);
@@ -259,12 +260,12 @@ QWidget *IntroWizard::makeSlide(const QString &iconText,
     // Icon with glow circle behind it
     auto *iconWrap = new QWidget;
     iconWrap->setFixedSize(120, 120);
-    iconWrap->setStyleSheet("background: transparent;");
+    iconWrap->setStyleSheet(Theme::css("background: transparent;"));
     auto *iconLay = new QVBoxLayout(iconWrap);
     iconLay->setContentsMargins(0, 0, 0, 0);
     auto *iconLabel = new QLabel(iconText);
     iconLabel->setAlignment(Qt::AlignCenter);
-    iconLabel->setStyleSheet(iconStyle);
+    iconLabel->setStyleSheet(Theme::css(iconStyle));
     iconLay->addWidget(iconLabel);
     lay->addWidget(iconWrap, 0, Qt::AlignCenter);
     lay->addSpacing(20);
@@ -273,9 +274,9 @@ QWidget *IntroWizard::makeSlide(const QString &iconText,
     auto *titleLabel = new QLabel(title);
     titleLabel->setAlignment(Qt::AlignCenter);
     titleLabel->setWordWrap(true);
-    titleLabel->setStyleSheet(
+    titleLabel->setStyleSheet(Theme::css(
         "color: #e7eefc; font-size: 26pt; font-weight: 900;"
-        " letter-spacing: -0.5px; background: transparent;");
+        " letter-spacing: -0.5px; background: transparent;"));
     lay->addWidget(titleLabel);
     lay->addSpacing(16);
 
@@ -283,9 +284,9 @@ QWidget *IntroWizard::makeSlide(const QString &iconText,
     auto *descLabel = new QLabel(desc);
     descLabel->setAlignment(Qt::AlignCenter);
     descLabel->setWordWrap(true);
-    descLabel->setStyleSheet(
+    descLabel->setStyleSheet(Theme::css(
         "color: #8896b3; font-size: 11pt; background: transparent;"
-        " padding: 0 30px; line-height: 170%;");
+        " padding: 0 30px; line-height: 170%;"));
     lay->addWidget(descLabel);
     lay->addSpacing(20);
 
@@ -293,11 +294,11 @@ QWidget *IntroWizard::makeSlide(const QString &iconText,
     if (!featureHighlight.isEmpty()) {
         auto *chip = new QLabel(featureHighlight);
         chip->setAlignment(Qt::AlignCenter);
-        chip->setStyleSheet(
+        chip->setStyleSheet(Theme::css(
             "color: #58a6ff; background: rgba(58,145,208,0.08);"
             " border: 1px solid rgba(58,145,208,0.2);"
             " border-radius: 16px; padding: 8px 20px;"
-            " font-size: 9pt; font-weight: 500;");
+            " font-size: 10pt; font-weight: 500;"));
         lay->addWidget(chip, 0, Qt::AlignCenter);
     }
 
@@ -368,7 +369,7 @@ void IntroWizard::buildSlides()
 
     // ── Slide 5: Register & Login ────────────────────────────────────────────
     auto *accountBtns = new QWidget;
-    accountBtns->setStyleSheet("background: transparent;");
+    accountBtns->setStyleSheet(Theme::css("background: transparent;"));
     auto *abLay = new QVBoxLayout(accountBtns);
     abLay->setContentsMargins(0, 0, 0, 0);
     abLay->setSpacing(12);
@@ -377,7 +378,7 @@ void IntroWizard::buildSlides()
     btnRow->setSpacing(14);
 
     auto *registerBtn = new QPushButton(tr("\xF0\x9F\x93\x9D  Register Free"));
-    registerBtn->setStyleSheet(kPrimaryBtnSS);
+    registerBtn->setStyleSheet(Theme::css(kPrimaryBtnSS));
     registerBtn->setCursor(Qt::PointingHandCursor);
     connect(registerBtn, &QPushButton::clicked, this, []() {
         QString lang = rx14::appSettings().value("language", "en").toString();
@@ -386,7 +387,7 @@ void IntroWizard::buildSlides()
     btnRow->addWidget(registerBtn);
 
     auto *loginBtn = new QPushButton(tr("\xF0\x9F\x94\x91  Log In"));
-    loginBtn->setStyleSheet(kGhostBtnSS);
+    loginBtn->setStyleSheet(Theme::css(kGhostBtnSS));
     loginBtn->setCursor(Qt::PointingHandCursor);
     // Log In triggers the in-app login dialog, not a URL
     connect(loginBtn, &QPushButton::clicked, this, [this]() {
@@ -399,7 +400,7 @@ void IntroWizard::buildSlides()
     abLay->addLayout(btnRow);
 
     auto *skipLink = new QPushButton(tr("Skip for now \u2014 you can register later"));
-    skipLink->setStyleSheet(kSkipBtnSS);
+    skipLink->setStyleSheet(Theme::css(kSkipBtnSS));
     skipLink->setCursor(Qt::PointingHandCursor);
     connect(skipLink, &QPushButton::clicked, this, &QDialog::accept);
     abLay->addWidget(skipLink, 0, Qt::AlignCenter);
@@ -467,10 +468,10 @@ void IntroWizard::updateButtons()
     for (int i = 0; i < m_dots.size(); ++i) {
         bool active = (i == m_currentSlide);
         m_dots[i]->setFixedSize(active ? 24 : 10, 10);
-        m_dots[i]->setStyleSheet(active
+        m_dots[i]->setStyleSheet(Theme::css(active
             ? "background: qlineargradient(x1:0,y1:0,x2:1,y2:0,"
               "stop:0 #3a91d0,stop:1 #7c3aed); border-radius: 5px;"
-            : "background: #21262d; border-radius: 5px;");
+            : "background: #21262d; border-radius: 5px;"));
     }
 
     m_backBtn->setVisible(m_currentSlide > 0);

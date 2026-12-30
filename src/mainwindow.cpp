@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "theme.h"
 #include "appconstants.h"
 #include "lua/LuaEngine.h"
 #include "hexcomparedlg.h"
@@ -82,6 +83,7 @@
 #include "aifunctionsdlg.h"
 #include "aiassistant.h"
 #include "uiwidgets.h"
+#include "icons.h"
 #include "uiscale.h"
 #include "brandlogo.h"
 #include "commandpalette.h"
@@ -159,7 +161,7 @@
 #include <QDateTime>
 #include <QScrollArea>
 #include <QSignalBlocker>
-#include <QGraphicsDropShadowEffect>
+#include <QStyleHints>
 #include <QRadialGradient>
 #include <QLinearGradient>
 #include <QUrl>
@@ -198,12 +200,6 @@ static QString mapTreeKey(const Project *project, const MapInfo &map)
         .arg(map.cellDataStart(), 0, 16)
         .arg(map.id.isEmpty() ? map.name : map.id);
 }
-
-// ── Icon factory ──────────────────────────────────────────────────────────────
-// Creates a 22×22 icon by rendering a short symbol string in the given colour.
-// Used for all icon-only toolbar buttons.
-
-static int s_iconSize = 28;
 
 // Filesystem-safe default basename for the project's .rx14proj file.
 //
@@ -253,92 +249,6 @@ static QString suggestedProjectBasename(const Project *p)
     return sanitize(p->displayName());
 }
 
-static QIcon makeIcon(const QString &sym, const QColor &color, int ptSize = -1)
-{
-    const int S = s_iconSize;
-    const qreal dpr = qApp->devicePixelRatio();
-    const int pxS = qRound(S * dpr);
-
-    QPixmap pm(pxS, pxS);
-    pm.setDevicePixelRatio(dpr);
-    pm.fill(Qt::transparent);
-    QPainter p(&pm);
-    p.setRenderHint(QPainter::TextAntialiasing);
-    p.setRenderHint(QPainter::Antialiasing);
-
-    // Detect CJK: if any character is > U+2E80, it's CJK
-    bool hasCJK = false;
-    for (const QChar &ch : sym)
-        if (ch.unicode() > 0x2E80) { hasCJK = true; break; }
-
-    // CJK gets bigger font (80% of S), Latin gets smaller (60% of S)
-    int pxFont = (ptSize > 0) ? ptSize : (hasCJK ? (S * 8 / 10) : (S * 6 / 10));
-    QFont f("Segoe UI", 10, QFont::Bold);
-    f.setStyleHint(QFont::SansSerif);
-    f.setPixelSize(pxFont);
-    QFontMetrics fm(f);
-    while (fm.horizontalAdvance(sym) > S - 2 && pxFont > 8) {
-        pxFont--;
-        f.setPixelSize(pxFont);
-        fm = QFontMetrics(f);
-    }
-
-    p.setFont(f);
-    p.setPen(color);
-    p.drawText(QRectF(0, 0, S, S), Qt::AlignCenter, sym);
-    return QIcon(pm);
-}
-
-// Arrow icon for Prev / Next map (triangle + "M" label)
-static QIcon makeNavIcon(bool prevDir, const QColor &col)
-{
-    const int S = s_iconSize;
-    const qreal dpr = qApp->devicePixelRatio();
-    const int pxS = qRound(S * dpr);
-    QPixmap pm(pxS, pxS);
-    pm.setDevicePixelRatio(dpr);
-    pm.fill(Qt::transparent);
-    QPainter p(&pm);
-    p.setRenderHint(QPainter::Antialiasing);
-    p.setBrush(col);
-    p.setPen(Qt::NoPen);
-
-    QPolygon tri;
-    if (prevDir) tri << QPoint(15,3) << QPoint(6,11) << QPoint(15,19);
-    else         tri << QPoint(7,3)  << QPoint(16,11) << QPoint(7,19);
-    p.drawPolygon(tri);
-
-    p.setPen(col.lighter(170));
-    QFont f("Segoe UI", 5, QFont::Bold);
-    p.setFont(f);
-    QRect textR = prevDir ? QRect(15,8,6,7) : QRect(1,8,6,7);
-    p.drawText(textR, Qt::AlignCenter, "M");
-    return QIcon(pm);
-}
-
-// Gradient-filled rectangle icon for Height Colors
-static QIcon makeGradientIcon()
-{
-    const int S = s_iconSize;
-    const qreal dpr = qApp->devicePixelRatio();
-    const int pxS = qRound(S * dpr);
-    QPixmap pm(pxS, pxS);
-    pm.setDevicePixelRatio(dpr);
-    pm.fill(Qt::transparent);
-    QPainter p(&pm);
-    p.setRenderHint(QPainter::Antialiasing);
-
-    QLinearGradient g(2, 8, 20, 8);
-    g.setColorAt(0.0,  QColor(0x00,0x40,0xff));
-    g.setColorAt(0.33, QColor(0x00,0xcc,0x00));
-    g.setColorAt(0.66, QColor(0xff,0xaa,0x00));
-    g.setColorAt(1.0,  QColor(0xff,0x22,0x00));
-    p.setBrush(g);
-    p.setPen(QPen(QColor("" + AppConfig::instance().colors.uiBorder.name() + ""), 1));
-    p.drawRoundedRect(2, 7, 18, 8, 2, 2);
-    return QIcon(pm);
-}
-
 static QString fmtSize(qint64 b)
 {
     if (b < 1024)    return QString::number(b) + " B";
@@ -354,6 +264,17 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
 {
     LOG_INFO(QStringLiteral("MainWindow ctor BEGIN"));
+    // Before any widget is built: they take their colors from it.
+    AppConfig::instance().load();
+    m_shownColors = std::make_unique<AppColors>(AppConfig::instance().colors);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    connect(qGuiApp->styleHints(), &QStyleHints::colorSchemeChanged, this, [](Qt::ColorScheme) {
+        auto &cfg = AppConfig::instance();
+        if (cfg.appearance != AppConfig::Appearance::System) return;
+        cfg.colors = AppConfig::colorsFor(cfg.appearance);
+        emit cfg.colorsChanged();
+    });
+#endif
     // Keep the application side panels flexible. Document docking itself is
     // handled by the ADS workspace below.
     setDockOptions(dockOptions() | QMainWindow::AllowNestedDocks
@@ -428,7 +349,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_mainSplitter->setStretchFactor(0, 0);
     m_mainSplitter->setStretchFactor(1, 1);
     m_mainSplitter->setStretchFactor(2, 0);
-    m_mainSplitter->setSizes({360, 1040, 0});
+    m_mainSplitter->setSizes({Theme::px(360), 1040, 0});
 
     connect(m_aiAssistant, &AIAssistant::projectModified, this, [this]() {
         // A dock/menu may own focus, so refresh every live project view rather
@@ -468,7 +389,7 @@ MainWindow::MainWindow(QWidget *parent)
         lay->setSpacing(6);
         m_scanStatusLabel = new QLabel(tr("Scanning ROM for maps…"),
                                        m_scanStatusWidget);
-        m_scanStatusLabel->setStyleSheet("color:#d29922;font-weight:bold");
+        m_scanStatusLabel->setStyleSheet(Theme::css("color:#d29922;font-weight:bold"));
         m_scanStatusBar = new QProgressBar(m_scanStatusWidget);
         m_scanStatusBar->setRange(0, 0);              // indeterminate busy
         m_scanStatusBar->setTextVisible(false);
@@ -484,7 +405,7 @@ MainWindow::MainWindow(QWidget *parent)
     // Refreshes on every save event and via a 1Hz ticker so the elapsed
     // time stays current without the user having to do anything.
     m_saveStatusLabel = new QLabel(this);
-    m_saveStatusLabel->setStyleSheet("color:#3fb950;");
+    m_saveStatusLabel->setStyleSheet(Theme::css("color:#3fb950;"));
     statusBar()->addPermanentWidget(m_saveStatusLabel);
     m_saveStatusTickTimer = new QTimer(this);
     m_saveStatusTickTimer->setInterval(1000);
@@ -497,8 +418,6 @@ MainWindow::MainWindow(QWidget *parent)
 
     resize(1440, 880);
 
-    // ── Load persisted config (colors etc.) ───────────────────────────
-    AppConfig::instance().load();
     applyUiTheme();
     // Map-list label style (short id vs id + description) is a display
     // setting — rebuild the tree so toggling it in Preferences shows live.
@@ -510,10 +429,7 @@ MainWindow::MainWindow(QWidget *parent)
         // DON'T rebuild the left panel — it causes tree state loss
         // and layout glitches. The global QSS handles backgrounds.
         // Just force repaint on the tree and its children.
-        if (m_projectTree) {
-            m_projectTree->update();
-            m_projectTree->viewport()->update();
-        }
+        if (m_projectTree) refreshProjectTree();
         // Rebuild welcome page
         if (m_welcomePage && m_centralStack) {
             const int prevIdx = m_centralStack->currentIndex();
@@ -536,17 +452,17 @@ MainWindow::MainWindow(QWidget *parent)
 
     // ── Update checker ─────────────────────────────────────────────────
     m_updateBar = new QFrame();
-    m_updateBar->setStyleSheet(
+    m_updateBar->setStyleSheet(Theme::css(
         "QFrame{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,"
         "stop:0 rgba(31,111,235,.15), stop:0.5 rgba(124,58,237,.12), stop:1 rgba(31,111,235,.15));"
-        "border-bottom:1px solid rgba(31,111,235,.4);padding:0}");
+        "border-bottom:1px solid rgba(31,111,235,.4);padding:0}"));
     m_updateBar->hide();
     auto *ubLay = new QHBoxLayout(m_updateBar);
     ubLay->setContentsMargins(12,6,12,6);
     ubLay->setSpacing(10);
     // Animated pulse dot
     auto *dotLabel = new QLabel("\u2B24");
-    dotLabel->setStyleSheet("color:#22c55e;font-size:7pt");
+    dotLabel->setStyleSheet(Theme::css("color:#22c55e;font-size:9pt"));
     ubLay->addWidget(dotLabel);
     // Pulsing animation for dot
     auto *dotAnim = new QPropertyAnimation(dotLabel, "maximumWidth");
@@ -554,40 +470,40 @@ MainWindow::MainWindow(QWidget *parent)
     auto *pulseTimer = new QTimer(dotLabel);
     connect(pulseTimer, &QTimer::timeout, dotLabel, [dotLabel]() {
         static bool bright = false;
-        dotLabel->setStyleSheet(bright ? "color:#22c55e;font-size:7pt" : "color:#4ade80;font-size:7pt");
+        dotLabel->setStyleSheet(Theme::css(bright ? "color:#22c55e;font-size:9pt" : "color:#4ade80;font-size:9pt"));
         bright = !bright;
     });
     pulseTimer->start(800);
 
     m_updateLabel = new QLabel();
-    m_updateLabel->setStyleSheet("color:" + AppConfig::instance().colors.uiText.name() + ";font-size:9pt;font-weight:500");
+    m_updateLabel->setStyleSheet(Theme::css("color:" + AppConfig::instance().colors.uiText.name() + ";font-size:10pt;font-weight:500"));
     ubLay->addWidget(m_updateLabel, 1);
     m_updateProgress = new QProgressBar();
     m_updateProgress->setFixedWidth(160);
     m_updateProgress->setFixedHeight(6);
     m_updateProgress->setRange(0, 100);
     m_updateProgress->setTextVisible(false);
-    m_updateProgress->setStyleSheet(
+    m_updateProgress->setStyleSheet(Theme::css(
         "QProgressBar{background:rgba(255,255,255,.08);border:none;border-radius:3px}"
         "QProgressBar::chunk{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,"
-        "stop:0 " + AppConfig::instance().colors.uiAccent.name() + ",stop:1 #7c3aed);border-radius:3px}");
+        "stop:0 " + AppConfig::instance().colors.uiAccent.name() + ",stop:1 #7c3aed);border-radius:3px}"));
     m_updateProgress->hide();
     ubLay->addWidget(m_updateProgress);
     m_updateBtn = new QPushButton(tr("Update Now"));
     auto *ubBtn = m_updateBtn;
     ubBtn->setCursor(Qt::PointingHandCursor);
-    ubBtn->setStyleSheet(
+    ubBtn->setStyleSheet(Theme::css(
         "QPushButton{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,"
         "stop:0 " + AppConfig::instance().colors.uiAccent.name() + ",stop:1 #7c3aed);color:white;border:none;border-radius:4px;"
-        "padding:5px 20px;font-weight:bold;font-size:9pt}"
+        "padding:5px 20px;font-weight:bold;font-size:10pt}"
         "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,"
-        "stop:0 " + AppConfig::instance().colors.uiAccent.lighter(120).name() + ",stop:1 #9b5de5)}");
+        "stop:0 " + Theme::tone(Theme::Tone::Accent).name() + ",stop:1 #9b5de5)}"));
     ubLay->addWidget(ubBtn);
     auto *ubClose = new QPushButton("\u2715");
     ubClose->setFixedSize(28,28);
     ubClose->setCursor(Qt::PointingHandCursor);
-    ubClose->setStyleSheet("QPushButton{background:none;color:" + AppConfig::instance().colors.uiTextDim.name() + ";border:none;font-size:11pt}"
-                           "QPushButton:hover{color:" + AppConfig::instance().colors.uiText.name() + "}");
+    ubClose->setStyleSheet(Theme::css("QPushButton{background:none;color:" + AppConfig::instance().colors.uiTextDim.name() + ";border:none;font-size:11pt}"
+                           "QPushButton:hover{color:" + AppConfig::instance().colors.uiText.name() + "}"));
     ubLay->addWidget(ubClose);
     // Insert update bar above the central widget
     auto *centralWrap = new QWidget();
@@ -642,20 +558,20 @@ MainWindow::MainWindow(QWidget *parent)
             auto *dlg = new QDialog(this);
             dlg->setWindowTitle(tr("Updates"));
             dlg->setFixedSize(380, 200);
-            dlg->setStyleSheet("QDialog{background:" + AppConfig::instance().colors.uiBg.name() + ";border:1px solid " + AppConfig::instance().colors.buttonBg.name() + "}"
+            dlg->setStyleSheet(Theme::css("QDialog{background:" + AppConfig::instance().colors.uiBg.name() + ";border:1px solid " + AppConfig::instance().colors.buttonBg.name() + "}"
                 "QLabel{color:" + AppConfig::instance().colors.uiText.name() + "}QPushButton{background:" + AppConfig::instance().colors.uiAccent.name() + ";color:white;"
                 "border:none;border-radius:6px;padding:8px 24px;font-weight:bold}"
-                "QPushButton:hover{background:" + AppConfig::instance().colors.uiAccent.lighter(120).name() + "}");
+                "QPushButton:hover{background:" + Theme::tone(Theme::Tone::Accent, true).darker(112).name() + "}"));
             auto *lay = new QVBoxLayout(dlg);
             lay->setAlignment(Qt::AlignCenter);
             lay->setSpacing(12);
             auto *icon = new QLabel("\u2705");
-            icon->setStyleSheet("font-size:36pt");
+            icon->setStyleSheet(Theme::css("font-size:36pt"));
             icon->setAlignment(Qt::AlignCenter);
             lay->addWidget(icon);
             auto *msg = new QLabel(tr("You are running the latest version (v%1).")
                 .arg(UpdateChecker::currentVersion()));
-            msg->setStyleSheet("font-size:11pt;color:" + AppConfig::instance().colors.uiTextDim.name() + "");
+            msg->setStyleSheet(Theme::css("font-size:11pt;color:" + AppConfig::instance().colors.uiTextDim.name() + ""));
             msg->setAlignment(Qt::AlignCenter);
             msg->setWordWrap(true);
             lay->addWidget(msg);
@@ -673,19 +589,19 @@ MainWindow::MainWindow(QWidget *parent)
             auto *dlg = new QDialog(this);
             dlg->setWindowTitle(tr("Update Check Failed"));
             dlg->setFixedSize(400, 200);
-            dlg->setStyleSheet("QDialog{background:" + AppConfig::instance().colors.uiBg.name() + ";border:1px solid " + AppConfig::instance().colors.buttonBg.name() + "}"
+            dlg->setStyleSheet(Theme::css("QDialog{background:" + AppConfig::instance().colors.uiBg.name() + ";border:1px solid " + AppConfig::instance().colors.buttonBg.name() + "}"
                 "QLabel{color:" + AppConfig::instance().colors.uiText.name() + "}QPushButton{background:#da3633;color:white;"
                 "border:none;border-radius:6px;padding:8px 24px;font-weight:bold}"
-                "QPushButton:hover{background:#f85149}");
+                "QPushButton:hover{background:#f85149}"));
             auto *lay = new QVBoxLayout(dlg);
             lay->setAlignment(Qt::AlignCenter);
             lay->setSpacing(12);
             auto *icon = new QLabel("\u26A0");
-            icon->setStyleSheet("font-size:36pt");
+            icon->setStyleSheet(Theme::css("font-size:36pt"));
             icon->setAlignment(Qt::AlignCenter);
             lay->addWidget(icon);
             auto *msg = new QLabel(err);
-            msg->setStyleSheet("font-size:10pt;color:#f59e0b");
+            msg->setStyleSheet(Theme::css("font-size:10pt;color:#f59e0b"));
             msg->setAlignment(Qt::AlignCenter);
             msg->setWordWrap(true);
             lay->addWidget(msg);
@@ -1042,7 +958,7 @@ void MainWindow::loadLanguage(const QString &lang)
         thFont.setStyleStrategy(QFont::PreferAntialias);
         qApp->setFont(thFont);
     } else {
-        QFont defaultFont("Segoe UI", baseFont.pointSize());
+        QFont defaultFont(Theme::uiFamily(), baseFont.pointSize());
         defaultFont.setStyleStrategy(QFont::PreferAntialias);
         qApp->setFont(defaultFont);
     }
@@ -1053,7 +969,7 @@ void MainWindow::loadLanguage(const QString &lang)
 void MainWindow::buildLeftPanel()
 {
     m_leftPanel = new QWidget();
-    m_leftPanel->setMinimumWidth(260);
+    m_leftPanel->setMinimumWidth(Theme::px(260));
     m_leftPanel->setMaximumWidth(1100);
     auto *lay = new QVBoxLayout(m_leftPanel);
     lay->setContentsMargins(0, 0, 0, 0);
@@ -1061,37 +977,31 @@ void MainWindow::buildLeftPanel()
 
     // Title bar
     auto *titleBar = new QWidget();
-    titleBar->setStyleSheet("background:" + AppConfig::instance().colors.uiPanel.name() + "; border-bottom:1px solid " + AppConfig::instance().colors.uiBorder.name() + ";");
+    titleBar->setObjectName(QStringLiteral("panelHead"));
     auto *titleLay = new QHBoxLayout(titleBar);
-    titleLay->setContentsMargins(8, 5, 8, 5);
+    titleLay->setContentsMargins(12, 8, 8, 2);
+    titleLay->setSpacing(2);
     m_leftPanelTitle = new QLabel(tr("Map Selection"));
-    m_leftPanelTitle->setStyleSheet(
-        "color:" + AppConfig::instance().colors.uiTextDim.name() + "; font-size:8pt; font-weight:bold;"
-        "letter-spacing:0.5px; text-transform:uppercase; background:transparent;");
+    m_leftPanelTitle->setObjectName(QStringLiteral("panelTitle"));
     titleLay->addWidget(m_leftPanelTitle);
     titleLay->addStretch();
 
-    // Font size control — –  9pt  +
-    const QString fsBtnSS =
-        "QPushButton { background:" + AppConfig::instance().colors.buttonBg.name() + "; color:" + AppConfig::instance().colors.uiTextDim.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + ";"
-        " border-radius:3px; font-size:11pt; font-weight:bold; padding:0; }"
-        "QPushButton:hover  { background:" + AppConfig::instance().colors.uiBorder.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; }"
-        "QPushButton:pressed{ background:" + AppConfig::instance().colors.uiAccent.name() + "; color:#fff; border-color:" + AppConfig::instance().colors.uiAccent.name() + "; }";
-
-    auto *btnFsMinus = new QPushButton("−");
-    btnFsMinus->setFixedSize(28, 28);
-    btnFsMinus->setToolTip(tr("Decrease list font size"));
-    btnFsMinus->setStyleSheet(fsBtnSS);
-
+    // Font size of the list: –  10  +
+    auto stepButton = [](const char *icon, const QString &tip) {
+        auto *b = new QPushButton;
+        b->setObjectName(QStringLiteral("ghost"));
+        b->setIcon(Icons::get(QLatin1String(icon)));
+        b->setIconSize(QSize(14, 14));
+        b->setFixedSize(26, 26);
+        b->setToolTip(tip);
+        return b;
+    };
+    auto *btnFsMinus = stepButton("minus", tr("Decrease list font size"));
+    auto *btnFsPlus  = stepButton("plus",  tr("Increase list font size"));
     m_treeFontLabel = new QLabel(QString("%1").arg(m_treeFontSize));
-    m_treeFontLabel->setFixedWidth(28);
+    m_treeFontLabel->setObjectName(QStringLiteral("dim"));
+    m_treeFontLabel->setFixedWidth(22);
     m_treeFontLabel->setAlignment(Qt::AlignCenter);
-    m_treeFontLabel->setStyleSheet("color:" + AppConfig::instance().colors.uiTextDim.name() + "; font-size:7.5pt; background:transparent;");
-
-    auto *btnFsPlus = new QPushButton("+");
-    btnFsPlus->setFixedSize(28, 28);
-    btnFsPlus->setToolTip(tr("Increase list font size"));
-    btnFsPlus->setStyleSheet(fsBtnSS);
 
     titleLay->addWidget(btnFsMinus);
     titleLay->addWidget(m_treeFontLabel);
@@ -1117,13 +1027,9 @@ void MainWindow::buildLeftPanel()
     m_langCombo->hide(); // never shown; dialog creates its own visible combo
 
     // AI Translate All button — lives in the title bar, right-aligned
-    m_btnTranslateAll = new QPushButton(tr("✦ AI Translate"));
-    m_btnTranslateAll->setFixedHeight(20);
-    m_btnTranslateAll->setStyleSheet(
-        "QPushButton { background:#1a2a45; color:" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; border:1px solid " + AppConfig::instance().colors.uiAccent.name() + ";"
-        " border-radius:3px; font-size:7pt; font-weight:bold; padding:0 7px; }"
-        "QPushButton:hover { background:" + AppConfig::instance().colors.uiAccent.name() + "; color:#fff; }"
-        "QPushButton:disabled { background:transparent; color:" + AppConfig::instance().colors.uiBorder.name() + "; border-color:" + AppConfig::instance().colors.buttonBg.name() + "; }");
+    m_btnTranslateAll = new QPushButton(tr("AI Translate"));
+    m_btnTranslateAll->setIcon(Icons::get(QStringLiteral("sparkles"), Icons::Tint::Special));
+    m_btnTranslateAll->setFixedHeight(26);
     m_btnTranslateAll->setToolTip(tr("Sign in to use AI map translation"));
     m_btnTranslateAll->hide();
     titleLay->addWidget(m_btnTranslateAll);
@@ -1166,7 +1072,7 @@ void MainWindow::buildLeftPanel()
         auto *askSub = new QLabel(
             tr("Run a sample of 25 maps first to verify quality, or translate everything now."), &ask);
         askSub->setWordWrap(true);
-        askSub->setStyleSheet("color:" + AppConfig::instance().colors.uiTextDim.name() + ";");
+        askSub->setStyleSheet(Theme::css("color:" + AppConfig::instance().colors.uiTextDim.name() + ";"));
 
         // Language row
         auto *langRow = new QHBoxLayout();
@@ -1388,89 +1294,60 @@ void MainWindow::buildLeftPanel()
 
     // ── Search bar ────────────────────────────────────────────────────────
     auto *filterBar = new QWidget();
-    filterBar->setStyleSheet("background:" + AppConfig::instance().colors.uiBg.name() + "; border-bottom:1px solid " + AppConfig::instance().colors.buttonBg.name() + ";");
+    filterBar->setObjectName(QStringLiteral("panelHead"));
     auto *filterLay = new QHBoxLayout(filterBar);
-    filterLay->setContentsMargins(8, 6, 8, 6);
+    filterLay->setContentsMargins(10, 4, 10, 6);
     filterLay->setSpacing(6);
     m_filterEdit = new QLineEdit();
-    m_filterEdit->setPlaceholderText(tr("筛选地图…"));
+    m_filterEdit->setPlaceholderText(tr("Filter maps…"));
     m_filterEdit->setClearButtonEnabled(true);
-    m_filterEdit->setMinimumHeight(26);
-    m_filterEdit->setStyleSheet(
-        "QLineEdit { background:" + AppConfig::instance().colors.uiPanel.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + ";"
-        " border-radius:5px; padding:0 8px; font-size:9pt; }"
-        "QLineEdit:focus { border-color:" + AppConfig::instance().colors.uiAccent.name() + "; }");
+    m_filterEdit->addAction(Icons::get(QStringLiteral("search"), Icons::Tint::Faint),
+                            QLineEdit::LeadingPosition);
     filterLay->addWidget(m_filterEdit, 1);
 
     m_filterChangedBtn = new QPushButton();
-    m_filterChangedBtn->setIcon(makeIcon("●", QColor("#7d8590")));
+    m_filterChangedBtn->setObjectName(QStringLiteral("toggle"));
+    m_filterChangedBtn->setIcon(Icons::get(QStringLiteral("diff")));
     m_filterChangedBtn->setCheckable(true);
-    m_filterChangedBtn->setFixedSize(28, 28);
+    m_filterChangedBtn->setFixedSize(30, 30);
     m_filterChangedBtn->setIconSize(QSize(16, 16));
     m_filterChangedBtn->setToolTip(tr("Show only modified maps"));
-    m_filterChangedBtn->setStyleSheet(
-        "QPushButton { background:" + AppConfig::instance().colors.uiPanel.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; border-radius:5px; }"
-        "QPushButton:checked { border-color:#ff7b72; background:#2d1215; }"
-        "QPushButton:hover   { border-color:" + AppConfig::instance().colors.uiTextDim.name() + "; }"
-        "QPushButton:focus   { border:2px solid " + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; }");
     connect(m_filterChangedBtn, &QPushButton::toggled, this, [this](bool on) {
-        m_filterChangedBtn->setIcon(makeIcon("●", on ? QColor("#ff7b72") : QColor("#7d8590")));
+        m_filterChangedBtn->setIcon(Icons::get(QStringLiteral("diff"),
+            on ? Icons::Tint::Attention : Icons::Tint::Dim));
     });
     filterLay->addWidget(m_filterChangedBtn);
     lay->addWidget(filterBar);
 
-    // ── Filter chip bar — two rows ────────────────────────────────────────
+    // ── Filter chips — two rows ───────────────────────────────────────────
     auto *chipBar = new QWidget();
-    chipBar->setStyleSheet("background:" + AppConfig::instance().colors.uiBg.name() + "; border-bottom:1px solid " + AppConfig::instance().colors.buttonBg.name() + ";");
+    chipBar->setObjectName(QStringLiteral("panelFoot"));
     auto *chipGrid = new QVBoxLayout(chipBar);
-    chipGrid->setContentsMargins(6, 5, 6, 5);
-    chipGrid->setSpacing(4);
+    chipGrid->setContentsMargins(8, 0, 8, 8);
+    chipGrid->setSpacing(2);
 
-    const QString chipSS =
-        "QPushButton { background:" + AppConfig::instance().colors.uiPanel.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + ";"
-        " border-radius:4px; font-size:8.5pt; padding:2px 0; text-align:center; min-width:0; min-height:0; }"
-        "QPushButton:checked { background:#1a2a45; color:" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; border-color:" + AppConfig::instance().colors.uiAccent.name() + "; font-weight:bold; }"
-        "QPushButton:hover:!checked { background:#1c2128; color:" + AppConfig::instance().colors.uiText.name() + "; border-color:#7d8590; }"
-        "QPushButton:focus { border:2px solid " + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; }";
-
-    auto makeChip = [&](const QString &sym, const QColor &iconCol,
-                        const QString &label, QPushButton *&out,
-                        const QString &extraSS = {}) {
-        out = new QPushButton(label);
-        out->setIcon(makeIcon(sym, iconCol, sym.size() > 1 ? 7 : 10));
-        out->setIconSize(QSize(16, 16));
-        out->setCheckable(true);
-        out->setFixedHeight(24);
-        out->setStyleSheet(chipSS + extraSS);
+    auto makeChip = [](const char *icon, Icons::Tint tint, const QString &label) {
+        auto *b = new QPushButton(label);
+        b->setObjectName(QStringLiteral("chip"));
+        b->setIcon(Icons::get(QLatin1String(icon), tint));
+        b->setIconSize(QSize(15, 15));
+        b->setCheckable(true);
+        return b;
     };
-
-    // Row 1: All | Modified | Starred | Recent
-    auto *row1 = new QHBoxLayout();
-    row1->setSpacing(4);
-    makeChip("≡",  QColor("" + AppConfig::instance().colors.uiTextDim.name() + ""), tr("All"),      m_chipAll);
-    makeChip("Δ",  QColor("#f0883e"), tr("Modified"),  m_chipModified);
-    makeChip("★",  QColor("#d4a017"), tr("Starred"),   m_chipStarred);
-    makeChip("◷",  QColor("" + AppConfig::instance().colors.uiAccent.lighter(140).name() + ""), tr("Recent"),    m_chipRecent);
-    row1->addWidget(m_chipAll,      1);
-    row1->addWidget(m_chipModified, 2);
-    row1->addWidget(m_chipStarred,  2);
-    row1->addWidget(m_chipRecent,   2);
-
-    // Row 2: Values | Curves | Maps
-    auto *row2 = new QHBoxLayout();
-    row2->setSpacing(4);
-    makeChip("●", QColor("#3fb950"), tr("Values"), m_chipValue,
-        "QPushButton:checked{background:#0d2a18;color:#3fb950;border-color:#2ea043;font-weight:bold;}");
-    makeChip("∿", QColor("#bc8cff"), tr("Curves"), m_chipCurve,
-        "QPushButton:checked{background:#1e1535;color:#bc8cff;border-color:#8957e5;font-weight:bold;}");
-    makeChip("▦", QColor("" + AppConfig::instance().colors.uiAccent.lighter(120).name() + ""), tr("Maps"),   m_chipMap,
-        "QPushButton:checked{background:#0d1f3c;color:#79c0ff;border-color:" + AppConfig::instance().colors.uiAccent.lighter(120).name() + ";font-weight:bold;}");
-    row2->addWidget(m_chipValue, 1);
-    row2->addWidget(m_chipCurve, 1);
-    row2->addWidget(m_chipMap,   1);
-
-    chipGrid->addLayout(row1);
-    chipGrid->addLayout(row2);
+    m_chipAll      = makeChip("list",         Icons::Tint::Dim,       tr("All"));
+    m_chipModified = makeChip("diff",         Icons::Tint::Attention, tr("Modified"));
+    m_chipStarred  = makeChip("star",         Icons::Tint::Attention, tr("Starred"));
+    m_chipRecent   = makeChip("clock",        Icons::Tint::Dim,       tr("Recent"));
+    m_chipValue    = makeChip("hash",         Icons::Tint::Good,      tr("Values"));
+    m_chipCurve    = makeChip("chart-spline", Icons::Tint::Special,   tr("Curves"));
+    m_chipMap      = makeChip("grid-3x3",     Icons::Tint::Accent,    tr("Maps"));
+    for (const auto &row : { QList<QPushButton *>{ m_chipAll, m_chipModified, m_chipStarred, m_chipRecent },
+                             QList<QPushButton *>{ m_chipValue, m_chipCurve, m_chipMap } }) {
+        auto *line = new QHBoxLayout();
+        line->setSpacing(2);
+        for (QPushButton *chip : row) line->addWidget(chip, 1);
+        chipGrid->addLayout(line);
+    }
     m_chipAll->setChecked(true);
     lay->addWidget(chipBar);
 
@@ -1503,8 +1380,9 @@ void MainWindow::buildLeftPanel()
     m_projectTree->setExpandsOnDoubleClick(false);  // we handle double-click manually
     m_projectTree->setAlternatingRowColors(false);
     m_projectTree->setUniformRowHeights(true);
-    m_projectTree->setIndentation(14);
-    m_projectTree->setIconSize(QSize(14, 14));
+    m_projectTree->setObjectName(QStringLiteral("projectTree"));
+    m_projectTree->setIndentation(16);
+    m_projectTree->setIconSize(QSize(16, 16));
     m_projectTree->setTextElideMode(Qt::ElideRight);
     m_projectTree->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     m_projectTree->setAllColumnsShowFocus(true);
@@ -1512,11 +1390,11 @@ void MainWindow::buildLeftPanel()
     treeHeader->setSectionsMovable(true);
     treeHeader->setStretchLastSection(false);
     treeHeader->setSectionResizeMode(QHeaderView::Interactive);
-    treeHeader->resizeSection(0, 260);
-    treeHeader->resizeSection(1, 96);
-    treeHeader->resizeSection(2, 260);
-    treeHeader->resizeSection(3, 72);
-    treeHeader->resizeSection(4, 72);
+    treeHeader->resizeSection(0, Theme::px(260));
+    treeHeader->resizeSection(1, Theme::px(96));
+    treeHeader->resizeSection(2, Theme::px(260));
+    treeHeader->resizeSection(3, Theme::px(72));
+    treeHeader->resizeSection(4, Theme::px(72));
 
     const QString treeHeaderStateKey = QStringLiteral("projectTree/headerStateV3");
     const QByteArray savedHeaderState = rx14::appSettings()
@@ -1553,62 +1431,37 @@ void MainWindow::buildLeftPanel()
         }
         menu.exec(treeHeader->mapToGlobal(pos));
     });
-    m_projectTree->setStyleSheet(
-        "QTreeWidget { background:" + AppConfig::instance().colors.uiBg.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; border:none; }"
-        "QHeaderView::section { background:" + AppConfig::instance().colors.uiPanel.name() + "; color:" + AppConfig::instance().colors.uiTextDim.name() + "; border:0; border-right:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; border-bottom:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; padding:4px 6px; font-weight:600; }"
-        "QTreeWidget::item { padding:3px 6px; min-height:24px; }"
-        "QTreeWidget::item:selected { background:#1f3a6e; color:#ffffff; }"
-        "QTreeWidget::item:hover:!selected { background:" + AppConfig::instance().colors.uiPanel.name() + "; }"
-        "QTreeWidget::branch { background:" + AppConfig::instance().colors.uiBg.name() + "; }"
-        "QTreeWidget:focus { border:1px solid " + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; }"
-        "QScrollBar:vertical { background:" + AppConfig::instance().colors.uiBg.name() + "; width:8px; border:none; }"
-        "QScrollBar::handle:vertical { background:#7d8590; border-radius:4px; min-height:24px; }"
-        "QScrollBar::groove:vertical { background:" + AppConfig::instance().colors.uiBg.name() + "; }"
-        "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background:" + AppConfig::instance().colors.uiBg.name() + "; }"
-        "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height:0; }"
-        "QScrollBar:horizontal { background:" + AppConfig::instance().colors.uiBg.name() + "; height:8px; border:none; }"
-        "QScrollBar::handle:horizontal { background:#7d8590; border-radius:4px; min-width:24px; }"
-        "QScrollBar::groove:horizontal { background:" + AppConfig::instance().colors.uiBg.name() + "; }"
-        "QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal { background:" + AppConfig::instance().colors.uiBg.name() + "; }"
-        "QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width:0; }");
-
-    // Folder navigation nodes use the platform's open/closed folder icons.
-    // Map leaves retain their colored type icon instead.
+    // Folder nodes show whether they are open; map leaves show their type.
     connect(m_projectTree, &QTreeWidget::itemExpanded, this,
             [](QTreeWidgetItem *item) {
         if (item->data(0, kTreeFolderRole).toBool())
-            item->setIcon(0, QApplication::style()->standardIcon(QStyle::SP_DirOpenIcon));
+            item->setIcon(0, Icons::get(QStringLiteral("folder-open")));
     });
     connect(m_projectTree, &QTreeWidget::itemCollapsed, this,
             [](QTreeWidgetItem *item) {
         if (item->data(0, kTreeFolderRole).toBool())
-            item->setIcon(0, QApplication::style()->standardIcon(QStyle::SP_DirClosedIcon));
+            item->setIcon(0, Icons::get(QStringLiteral("folder")));
     });
 
     // ── Recent Maps strip (above the tree) ────────────────────────────────
     m_recentMapsStrip = new QWidget();
-    m_recentMapsStrip->setStyleSheet(
-        "background:" + AppConfig::instance().colors.uiBg.name() + "; border-bottom:1px solid " + AppConfig::instance().colors.buttonBg.name() + ";");
+    m_recentMapsStrip->setObjectName(QStringLiteral("panelFoot"));
     auto *recentLay = new QVBoxLayout(m_recentMapsStrip);
-    recentLay->setContentsMargins(8, 5, 8, 5);
-    recentLay->setSpacing(3);
+    recentLay->setContentsMargins(12, 8, 8, 8);
+    recentLay->setSpacing(5);
 
     m_recentMapsTitle = new QLabel(tr("Recent Maps"));
-    m_recentMapsTitle->setStyleSheet(
-        "color:" + AppConfig::instance().colors.uiTextDim.name() + "; font-size:9pt; font-weight:600;"
-        "letter-spacing:0.5px; background:transparent;");
+    m_recentMapsTitle->setObjectName(QStringLiteral("panelTitle"));
     recentLay->addWidget(m_recentMapsTitle);
 
     auto *recentRowWrap = new QWidget(m_recentMapsStrip);
-    recentRowWrap->setStyleSheet("background:transparent;");
     m_recentMapsRow = new QHBoxLayout(recentRowWrap);
     m_recentMapsRow->setContentsMargins(0, 0, 0, 0);
     m_recentMapsRow->setSpacing(4);
     recentLay->addWidget(recentRowWrap);
 
     m_recentMapsEmpty = new QLabel(tr("No recent maps yet"), recentRowWrap);
-    m_recentMapsEmpty->setStyleSheet(
-        "color:#6e7681; font-size:8pt; font-style:italic; background:transparent;");
+    m_recentMapsEmpty->setObjectName(QStringLiteral("dim"));
     m_recentMapsRow->addWidget(m_recentMapsEmpty);
     m_recentMapsRow->addStretch();
 
@@ -3687,7 +3540,7 @@ void MainWindow::retranslateUi()
 
     // ── AI Translate button ───────────────────────────────────────────
     if (m_btnTranslateAll)
-        m_btnTranslateAll->setText(tr("✦ AI Translate"));
+        m_btnTranslateAll->setText(tr("AI Translate"));
 
     // ── Filter chips ──────────────────────────────────────────────────
     if (m_chipAll)      m_chipAll->setText(tr("All"));
@@ -3698,21 +3551,10 @@ void MainWindow::retranslateUi()
     if (m_chipCurve)    m_chipCurve->setText(tr("Curves"));
     if (m_chipMap)      m_chipMap->setText(tr("Maps"));
 
-    // ── Translatable toolbar icons ────────────────────────────────────
-    // These icon labels change with language (e.g. "V+" → "版本+" in Chinese)
-    {
-        const QColor cFile("" + AppConfig::instance().colors.uiText.name() + ""), cNav("" + AppConfig::instance().colors.uiAccent.lighter(140).name() + ""), cEnd("#d2a641");
-        //: Toolbar icon label for "New Project" (keep very short, 2-3 chars)
-        m_actNew->setIcon(makeIcon(tr("N+"), cFile));
-        //: Toolbar icon label for "Add Version" (keep very short, 2-3 chars)
-        m_actAddVersion->setIcon(makeIcon(tr("V+", "toolbar icon"), cNav));
-        //: Toolbar icon label for "Export ROM" (keep very short, 2-3 chars)
-        m_actExport->setIcon(makeIcon(tr("EXP", "toolbar icon"), cFile));
-        //: Toolbar icon label for "Little Endian" byte order (keep very short)
-        m_actLo->setIcon(makeIcon(tr("LE", "toolbar icon"), cEnd));
-        //: Toolbar icon label for "Big Endian" byte order (keep very short)
-        m_actHi->setIcon(makeIcon(tr("BE", "toolbar icon"), cEnd));
-    }
+    if (m_recentMapsTitle) m_recentMapsTitle->setText(tr("Recent Maps"));
+    if (m_recentMapsEmpty) m_recentMapsEmpty->setText(tr("No recent maps yet"));
+
+    retranslateToolBars();
 
     refreshProjectTree();
 
@@ -3749,175 +3591,161 @@ void MainWindow::retranslateUi()
     }
 }
 
-// ── Toolbars (icon-only, tooltip on hover) ─────────────────────────────────────
+// ── Toolbars ───────────────────────────────────────────────────────────────────
+
+// Short words shown on the toolbar buttons; the menus keep the full text.
+void MainWindow::retranslateToolBars()
+{
+    if (!m_importButton) return;
+    m_actNew->setIconText(tr("New", "toolbar"));
+    m_actAddVersion->setIconText(tr("Version", "toolbar"));
+    m_actExport->setIconText(tr("Export", "toolbar"));
+    m_importButton->setText(tr("Import", "toolbar"));
+    m_importButton->setToolTip(tr("Bring in map definitions: A2L, OLS, KP, XDF or a CSV list"));
+    m_actLo->setIconText(tr("Little", "toolbar, byte order"));
+    m_actHi->setIconText(tr("Big", "toolbar, byte order"));
+    const QString captions[] = { tr("Width", "toolbar"), tr("Byte order", "toolbar"),
+                                 tr("Sign", "toolbar"), tr("Show as", "toolbar"),
+                                 tr("Text size", "toolbar") };
+    for (int i = 0; i < m_toolbarCaptions.size() && i < 5; ++i)
+        m_toolbarCaptions[i]->setText(captions[i]);
+}
 
 void MainWindow::buildToolBars()
 {
-    const QColor cFile ("" + AppConfig::instance().colors.uiText.name() + "");  // file ops — neutral
-    const QColor cNav  ("" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "");  // navigation — blue
-    const QColor cSize ("#e3b341");  // data size   — amber
-    const QColor cEnd  ("#f0883e");  // endian      — orange
-    const QColor cSign ("#3fb950");  // sign        — green
-    const QColor cFmt  ("#79c0ff");  // display fmt — light blue
-    const QColor cOp   ("#f85149");  // operations  — red
-    const QColor cVis  ("#bc8cff");  // visual      — purple
+    const struct { QAction *action; const char *icon; Icons::Tint tint; } icons[] = {
+        { m_actHome,          "house",            Icons::Tint::Dim },
+        { m_actNew,           "file-plus",        Icons::Tint::Dim },
+        { m_actOpen,          "folder-open",      Icons::Tint::Dim },
+        { m_actProjectMgr,    "library",          Icons::Tint::Dim },
+        { m_actSave,          "save",             Icons::Tint::Dim },
+        { m_actSaveAs,        "save-all",         Icons::Tint::Dim },
+        { m_actClose,         "x",                Icons::Tint::Dim },
+        { m_actAddVersion,    "bookmark-plus",    Icons::Tint::Dim },
+        { m_actExport,        "upload",           Icons::Tint::Dim },
+        { m_actTile,          "layout-dashboard", Icons::Tint::Dim },
+        { m_actCascade,       "panel-left",       Icons::Tint::Dim },
+        { m_actPrevMap,       "chevron-left",     Icons::Tint::Dim },
+        { m_actNextMap,       "chevron-right",    Icons::Tint::Dim },
+        { m_actSyncCursors,   "link-2",           Icons::Tint::Dim },
+        { m_actToggleAI,      "sparkles",         Icons::Tint::Special },
+        { m_actOptimize,      "unfold-vertical",  Icons::Tint::Dim },
+        { m_actDifference,    "diff",             Icons::Tint::Dim },
+        { m_actIgnore,        "eye-off",          Icons::Tint::Dim },
+        { m_actFactor,        "scaling",          Icons::Tint::Dim },
+        { m_actOrigFactor,    "rotate-ccw",       Icons::Tint::Dim },
+        { m_actHeightColors,  "palette",          Icons::Tint::Dim },
+    };
+    for (const auto &i : icons) i.action->setIcon(Icons::get(QLatin1String(i.icon), i.tint));
 
-    // Assign icons — all use uniform 11pt, icon width adapts to text
-    m_actHome->setIcon(makeIcon("\u2302", cFile));   // ⌂ house glyph
-    m_actNew->setIcon(makeIcon("N+", cFile));
-    m_actOpen->setIcon(makeIcon("\u25B6", cFile));
-    m_actProjectMgr->setIcon(makeIcon("\u25A4", cFile));
-    m_actSave->setIcon(makeIcon("💾", cFile));
-    m_actSaveAs->setIcon(makeIcon("💾+", cFile));
-    m_actClose->setIcon(makeIcon("✕", cFile));
-    m_actImportA2L->setIcon(makeIcon("A2L", cNav));
-    m_actImportOLS->setIcon(makeIcon("OLS", cNav));   // toolbar OLS button
-    m_actImportKP->setIcon(makeIcon("KP", cNav));
-    m_actImportXDF->setIcon(makeIcon("XDF", cNav));
-    m_actImportCsvList->setIcon(makeIcon("CSV", cNav));
-    m_actAddVersion->setIcon(makeIcon("V+", cNav));
-    m_actExport->setIcon(makeIcon("EXP", cFile));
-    m_actTile->setIcon(makeIcon("⊞", cFile));
-    m_actCascade->setIcon(makeIcon("⧉", cFile));
+    const QPair<QAction *, const char *> words[] = {
+        { m_act8bit, "8" }, { m_act16bit, "16" }, { m_act32bit, "32" }, { m_actFloat, "Float" },
+        { m_actSigned, "±" }, { m_actUnsigned, "+" },
+        { m_actDec, "Dec" }, { m_actHex, "Hex" }, { m_actBin, "Bin" }, { m_actPct, "%" },
+    };
+    for (const auto &w : words) w.first->setIconText(QString::fromUtf8(w.second));
 
-    m_actPrevMap->setIcon(makeNavIcon(true,  cNav));
-    m_actNextMap->setIcon(makeNavIcon(false, cNav));
-    m_actSyncCursors->setIcon(makeIcon("⇔", cNav));
-    m_actToggleAI->setIcon(makeIcon("AI", QColor("#a371f7")));
-    m_actOptimize->setIcon(makeIcon("↕", cOp));
-    m_actDifference->setIcon(makeIcon("Δ", cOp));
-    m_actIgnore->setIcon(makeIcon("IGN", cOp));
-    m_actFactor->setIcon(makeIcon("×K", cVis));
-    m_actOrigFactor->setIcon(makeIcon("×1", cVis));
-    m_actHeightColors->setIcon(makeGradientIcon());
+    auto addWithText = [](QToolBar *bar, QAction *action) {
+        bar->addAction(action);
+        if (auto *b = qobject_cast<QToolButton *>(bar->widgetForAction(action)))
+            b->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    };
 
-    m_act8bit->setIcon(makeIcon("8", cSize));
-    m_act16bit->setIcon(makeIcon("16", cSize));
-    m_act32bit->setIcon(makeIcon("32", cSize));
-    m_actFloat->setIcon(makeIcon("F", cSize));
-    m_actLo->setIcon(makeIcon("LE", cEnd));
-    m_actHi->setIcon(makeIcon("BE", cEnd));
-    m_actSigned->setIcon(makeIcon("±", cSign));
-    m_actUnsigned->setIcon(makeIcon("+", cSign));
-    m_actDec->setIcon(makeIcon("10", cFmt));
-    m_actHex->setIcon(makeIcon("0x", cFmt));
-    m_actBin->setIcon(makeIcon("01", cFmt));
-    m_actPct->setIcon(makeIcon("%", cFmt, 22));
-
-    // ── Toolbar 1: File / Project + Navigation ─────────────────────────
+    // ── Toolbar 1: project, exchange, navigation ───────────────────────
     auto *tb1 = addToolBar(tr("Project"));
     m_projectToolbar = tb1;
     tb1->setObjectName("tb1");
     tb1->setMovable(false);
-    tb1->setIconSize(QSize(s_iconSize, s_iconSize));
-    tb1->setIconSize(QSize(s_iconSize, s_iconSize));
+    tb1->setIconSize(QSize(18, 18));
 
     tb1->addAction(m_actHome);
-    tb1->addAction(m_actNew);
+    addWithText(tb1, m_actNew);
     tb1->addAction(m_actProjectMgr);
     tb1->addAction(m_actSave);
     tb1->addAction(m_actSaveAs);
     tb1->addSeparator();
-    tb1->addAction(m_actImportA2L);
-    tb1->addAction(m_actImportOLS);   // toolbar OLS button → unified import
-    tb1->addAction(m_actImportKP);
-    tb1->addAction(m_actImportXDF);
-    tb1->addAction(m_actImportCsvList);
-    tb1->addAction(m_actAddVersion);
-    tb1->addSeparator();
-    tb1->addAction(m_actExport);
-    tb1->addSeparator();
-    tb1->addAction(m_actClose);
-    tb1->addSeparator();
-    tb1->addAction(m_actTile);
-    tb1->addAction(m_actCascade);
+
+    m_importButton = new QToolButton;
+    m_importButton->setIcon(Icons::get(QStringLiteral("import")));
+    m_importButton->setIconSize(QSize(18, 18));
+    m_importButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_importButton->setPopupMode(QToolButton::InstantPopup);
+    auto *importMenu = new QMenu(m_importButton);
+    importMenu->addActions({ m_actImportA2L, m_actImportOLS, m_actImportKP,
+                             m_actImportXDF, m_actImportCsvList });
+    m_importButton->setMenu(importMenu);
+    tb1->addWidget(m_importButton);
+    addWithText(tb1, m_actExport);
+    addWithText(tb1, m_actAddVersion);
     tb1->addSeparator();
     tb1->addAction(m_actPrevMap);
     tb1->addAction(m_actNextMap);
     tb1->addAction(m_actSyncCursors);
     tb1->addSeparator();
-    tb1->addAction(m_actToggleAI);
-    tb1->addSeparator();
+    tb1->addAction(m_actDifference);
+    tb1->addAction(m_actIgnore);
+    tb1->addAction(m_actFactor);
+    tb1->addAction(m_actOrigFactor);
     tb1->addAction(m_actOptimize);
+    tb1->addAction(m_actHeightColors);
+    auto *spacer = new QWidget;
+    spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    tb1->addWidget(spacer);
+    tb1->addAction(m_actToggleAI);
 
-
-    // ── Toolbar 2: Data format ─────────────────────────────────────────
+    // ── Toolbar 2: how the bytes are read ──────────────────────────────
     addToolBarBreak();
     auto *tb2 = addToolBar(tr("Format"));
     m_formatToolbar = tb2;
     tb2->setObjectName("tb2");
     tb2->setMovable(false);
-    tb2->setIconSize(QSize(s_iconSize, s_iconSize));
-    tb2->setIconSize(QSize(s_iconSize, s_iconSize));
 
-    // Data size
-    tb2->addAction(m_act8bit);
-    tb2->addAction(m_act16bit);
-    tb2->addAction(m_act32bit);
-    tb2->addAction(m_actFloat);
-    tb2->addSeparator();
+    auto addCaption = [this, tb2]() {
+        auto *caption = new QLabel;
+        caption->setObjectName(QStringLiteral("toolCaption"));
+        m_toolbarCaptions.append(caption);
+        tb2->addWidget(caption);
+    };
+    auto addSegment = [&](std::initializer_list<QAction *> actions) {
+        addCaption();
+        auto *box = new QFrame;
+        box->setObjectName(QStringLiteral("segment"));
+        auto *row = new QHBoxLayout(box);
+        row->setContentsMargins(2, 2, 2, 2);
+        row->setSpacing(1);
+        for (QAction *a : actions) {
+            auto *b = new QToolButton;
+            b->setDefaultAction(a);
+            b->setToolButtonStyle(Qt::ToolButtonTextOnly);
+            row->addWidget(b);
+        }
+        tb2->addWidget(box);
+    };
+    addSegment({ m_act8bit, m_act16bit, m_act32bit, m_actFloat });
+    addSegment({ m_actLo, m_actHi });
+    addSegment({ m_actSigned, m_actUnsigned });
+    addSegment({ m_actDec, m_actHex, m_actBin, m_actPct });
 
-    // Byte order
-    tb2->addAction(m_actLo);
-    tb2->addAction(m_actHi);
-    tb2->addSeparator();
-
-    // Sign
-    tb2->addAction(m_actSigned);
-    tb2->addAction(m_actUnsigned);
-    tb2->addSeparator();
-
-    // Display format
-    tb2->addAction(m_actDec);
-    tb2->addAction(m_actHex);
-    tb2->addAction(m_actBin);
-    tb2->addAction(m_actPct);
-    tb2->addSeparator();
-
-    // Operations
-    tb2->addAction(m_actDifference);
-    tb2->addAction(m_actIgnore);
-    tb2->addAction(m_actFactor);
-    tb2->addAction(m_actOrigFactor);
-    tb2->addSeparator();
-
-    // Visual
-    tb2->addAction(m_actHeightColors);
-    tb2->addSeparator();
-
-    // ── Font size spinner ─────────────────────────────────────────────
+    // ── Font size of the hex view ──────────────────────────────────────
+    addCaption();
     auto *fontSpin = new QSpinBox;
     fontSpin->setRange(7, 24);
     fontSpin->setValue(m_fontSize);
-    fontSpin->setSuffix("pt");
-    fontSpin->setFixedWidth(54);
-    fontSpin->setFixedHeight(22);
+    fontSpin->setFixedWidth(64);
     fontSpin->setToolTip(tr("Hex editor font size"));
-    fontSpin->setStyleSheet(
-        "QSpinBox { background:" + AppConfig::instance().colors.uiPanel.name() + "; color:" + AppConfig::instance().colors.uiText.name() + ";"
-        " border:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; border-radius:3px; font-size:8pt; padding-left:3px; }"
-        "QSpinBox:hover { border-color:" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; }"
-        "QSpinBox::up-button, QSpinBox::down-button {"
-        " width:14px; border:none; background:#1c2230; }"
-        "QSpinBox::up-button:hover, QSpinBox::down-button:hover { background:" + AppConfig::instance().colors.uiAccent.name() + "; }"
-        "QSpinBox::up-arrow   { image:none; width:0; height:0;"
-        " border-left:4px solid transparent; border-right:4px solid transparent;"
-        " border-bottom:5px solid " + AppConfig::instance().colors.uiText.name() + "; }"
-        "QSpinBox::down-arrow { image:none; width:0; height:0;"
-        " border-left:4px solid transparent; border-right:4px solid transparent;"
-        " border-top:5px solid " + AppConfig::instance().colors.uiText.name() + "; }");
     tb2->addWidget(fontSpin);
 
     // Keep m_fontSizeLabel as a thin alias (zoom menu still uses it)
     m_fontSizeLabel = new QLabel; // unused visually, kept for zoom-menu sync
     m_fontSizeLabel->hide();
 
-    connect(fontSpin, &QSpinBox::valueChanged, this, [this, fontSpin](int val) {
+    connect(fontSpin, &QSpinBox::valueChanged, this, [this](int val) {
         m_fontSize = val;
         m_fontSizeLabel->setText(QString("%1pt").arg(val));
         for (auto *pv : projectViews())
             pv->setFontSize(m_fontSize);
     });
+    retranslateToolBars();
 }
 
 // ── Project management ────────────────────────────────────────────────────────
@@ -4816,9 +4644,9 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
             auto *iconLabel = new QLabel(mismatch
                 ? QString::fromUtf8("\u26A0")   // warning
                 : QString::fromUtf8("\u2705")); // checkmark
-            iconLabel->setStyleSheet(mismatch
+            iconLabel->setStyleSheet(Theme::css(mismatch
                 ? "font-size:36pt; color:#ff7b72;"
-                : "font-size:36pt; color:#3fb950;");
+                : "font-size:36pt; color:#3fb950;"));
             iconLabel->setAlignment(Qt::AlignCenter);
             rLay->addWidget(iconLabel);
 
@@ -4826,18 +4654,18 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
                 ? tr("<b>A2L does not match this ROM</b>")
                 : tr("<b>A2L Import Complete</b>"));
             titleLabel->setAlignment(Qt::AlignCenter);
-            titleLabel->setStyleSheet("font-size:14pt;");
+            titleLabel->setStyleSheet(Theme::css("font-size:14pt;"));
             rLay->addWidget(titleLabel);
 
             // Stats table
             QString stats;
             stats += "<table style='margin:8px auto; font-size:10pt;'>";
             stats += tr("<tr><td style='padding:2px 12px;'>Total maps in A2L:</td><td><b>%1</b></td></tr>").arg(total);
-            stats += tr("<tr><td style='padding:2px 12px; color:#3fb950;'>Valid (in ROM):</td><td><b>%1</b> (%2%)</td></tr>").arg(valid).arg(okPct);
-            stats += tr("<tr><td style='padding:2px 12px; color:#ff7b72;'>Out of bounds:</td><td><b>%1</b> (%2%)</td></tr>").arg(outOfBounds).arg(failPct);
+            stats += Theme::css(tr("<tr><td style='padding:2px 12px; color:#3fb950;'>Valid (in ROM):</td><td><b>%1</b> (%2%)</td></tr>")).arg(valid).arg(okPct);
+            stats += Theme::css(tr("<tr><td style='padding:2px 12px; color:#ff7b72;'>Out of bounds:</td><td><b>%1</b> (%2%)</td></tr>")).arg(outOfBounds).arg(failPct);
             stats += "</table>";
             if (valid > 0) {
-                stats += "<table style='margin:4px auto; font-size:9pt; color:" + AppConfig::instance().colors.uiTextDim.name() + ";'>";
+                stats += "<table style='margin:4px auto; font-size:10pt; color:" + AppConfig::instance().colors.uiTextDim.name() + ";'>";
                 stats += tr("<tr><td style='padding:1px 8px;'>MAPs:</td><td>%1</td>"
                            "<td style='padding:1px 8px;'>CURVEs:</td><td>%2</td>"
                            "<td style='padding:1px 8px;'>VALUEs:</td><td>%3</td></tr>")
@@ -4856,7 +4684,7 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
                     tr("<div style='background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); "
                        "border-radius:8px; padding:12px; margin:4px 0;'>"
                        "<b style='font-size:11pt;'>%1 %2: %3%</b><br>"
-                       "<pre style='color:%5; font-size:8pt; margin-top:6px;'>%4</pre>"
+                       "<pre style='color:%5; font-size:9pt; margin-top:6px;'>%4</pre>"
                        "</div>")
                     .arg(scoreEmoji)
                     .arg(tr("Compatibility"))
@@ -4890,29 +4718,29 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
             btnRow->addStretch();
             if (mismatch && valid > 0) {
                 auto *btnForce = new QPushButton(tr("Import %1 valid maps anyway").arg(valid));
-                btnForce->setStyleSheet(
+                btnForce->setStyleSheet(Theme::css(
                     "QPushButton{background:rgba(255,123,114,0.15);color:#ff7b72;border:1px solid rgba(255,123,114,0.3);"
                     "border-radius:8px;padding:8px 20px;font-weight:600}"
-                    "QPushButton:hover{background:rgba(255,123,114,0.25)}");
+                    "QPushButton:hover{background:rgba(255,123,114,0.25)}"));
                 connect(btnForce, &QPushButton::clicked, &resultDlg, &QDialog::accept);
                 btnRow->addWidget(btnForce);
             }
             if (mismatch) {
                 auto *btnCancel = new QPushButton(tr("Cancel import"));
                 btnCancel->setDefault(true);
-                btnCancel->setStyleSheet(
+                btnCancel->setStyleSheet(Theme::css(
                     "QPushButton{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #3a91d0,stop:1 #2563eb);"
                     "color:white;border:none;border-radius:8px;padding:8px 24px;font-weight:700}"
-                    "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #4da8e8,stop:1 #3b7bf5)}");
+                    "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #4da8e8,stop:1 #3b7bf5)}"));
                 connect(btnCancel, &QPushButton::clicked, &resultDlg, &QDialog::reject);
                 btnRow->addWidget(btnCancel);
             } else {
                 auto *btnOk = new QPushButton(tr("OK"));
                 btnOk->setDefault(true);
-                btnOk->setStyleSheet(
+                btnOk->setStyleSheet(Theme::css(
                     "QPushButton{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #3a91d0,stop:1 #2563eb);"
                     "color:white;border:none;border-radius:8px;padding:8px 32px;font-weight:700}"
-                    "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #4da8e8,stop:1 #3b7bf5)}");
+                    "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #4da8e8,stop:1 #3b7bf5)}"));
                 connect(btnOk, &QPushButton::clicked, &resultDlg, &QDialog::accept);
                 btnRow->addWidget(btnOk);
             }
@@ -5283,38 +5111,11 @@ static bool mapHasChanges(const Project *proj, const MapInfo &m)
                        proj->originalData.constData() + m.address, len) != 0;
 }
 
-// ─── Welcome page v3 — local helpers (file-scope statics) ──────────────────
+// ─── Welcome page — local helpers ───────────────────────────────────────────
 namespace {
 
-// Paint a soft radial glow at the top-center of the widget — depth without
-// weight. Also paints a thin bottom fade into bgRoot. The new welcome layout
-// keeps using this as its root widget so the ambient backdrop carries through.
-class WelcomeBackdrop : public QWidget {
-public:
-    using QWidget::QWidget;
-protected:
-    void paintEvent(QPaintEvent *) override {
-        QPainter p(this);
-        p.setRenderHint(QPainter::Antialiasing);
-        // Base fill
-        p.fillRect(rect(), QColor(Theme::bgRoot()));
-        // Radial glow just below the top bar
-        QRadialGradient g(QPointF(width() / 2.0, 120.0), 620.0);
-        g.setColorAt(0.0, QColor(31, 111, 235, 38));   // ~15% alpha
-        g.setColorAt(0.55, QColor(31, 111, 235, 10));
-        g.setColorAt(1.0, QColor(31, 111, 235, 0));
-        p.fillRect(rect(), g);
-        // Bottom fade into bgRoot for clean scroll edge
-        QLinearGradient fade(0, height() - 80, 0, height());
-        fade.setColorAt(0.0, QColor(13, 17, 23, 0));
-        fade.setColorAt(1.0, QColor(13, 17, 23, 230));
-        p.fillRect(QRect(0, height() - 80, width(), 80), fade);
-    }
-};
-
 // Click-to-trigger event filter for any widget. Mouse-release inside the
-// widget rect fires the callback. Used by the drop zone, recent-project
-// cards and the account chip.
+// widget rect fires the callback.
 class WelcomeClickRelay : public QObject {
 public:
     std::function<void()> fn;
@@ -5336,1045 +5137,300 @@ protected:
     }
 };
 
-// Resize-driven adaptive grid rebuilder. Installed on the welcome page
-// widget so the recent-projects QGridLayout reflows with the window. The
-// rebuild closure captures the column-count math + the cards so we just
-// need to invoke it on QEvent::Resize.
-class WelcomeResizeFilter : public QObject {
-public:
-    std::function<void(int)> rebuild;
-    explicit WelcomeResizeFilter(QObject *p, std::function<void(int)> f)
-        : QObject(p), rebuild(std::move(f)) {}
-protected:
-    bool eventFilter(QObject *o, QEvent *e) override {
-        if (e->type() == QEvent::Resize) {
-            auto *w = qobject_cast<QWidget *>(o);
-            if (w && rebuild) rebuild(w->width());
-        }
-        return QObject::eventFilter(o, e);
-    }
-};
+// A label that passes clicks on to the card it sits in.
+QLabel *welcomeLabel(const QString &text, int pointSize, const QString &color,
+                     int weight = QFont::Normal)
+{
+    auto *l = new QLabel(text);
+    l->setAttribute(Qt::WA_TransparentForMouseEvents);
+    l->setStyleSheet(QStringLiteral(
+        "color:%1; font-size:%2pt; font-weight:%3; background:transparent;")
+        .arg(color).arg(pointSize).arg(weight));
+    return l;
+}
+
+QLabel *welcomeIcon(const QString &name, int size, Icons::Tint tint = Icons::Tint::Dim)
+{
+    auto *l = new QLabel;
+    l->setAttribute(Qt::WA_TransparentForMouseEvents);
+    l->setPixmap(Icons::pixmap(name, size, tint));
+    l->setFixedSize(size, size);
+    return l;
+}
 
 } // namespace
 
 void MainWindow::buildWelcomePage()
 {
-    // WelcomeBackdrop paints a soft radial glow + bottom fade; root widget
-    // for the page so the ambient backdrop stays consistent with v2.
-    m_welcomePage = new WelcomeBackdrop();
-    m_welcomePage->setAutoFillBackground(false);
-    m_welcomePage->setStyleSheet(
-        QString("WelcomeBackdrop { background:%1; }").arg(Theme::bgRoot()));
+    m_welcomePage = new QWidget();
+    m_welcomePage->setObjectName(QStringLiteral("welcomePage"));
+    m_welcomePage->setStyleSheet(QStringLiteral("#welcomePage { background:%1; }").arg(Theme::bgRoot()));
 
     auto *root = new QVBoxLayout(m_welcomePage);
     root->setContentsMargins(0, 0, 0, 0);
     root->setSpacing(0);
 
-    // ── 0. Slim top bar (36px) — KEPT FROM v1 ──────────────────────────────
-    auto *topBar = new QFrame();
-    topBar->setFixedHeight(36);
-    topBar->setStyleSheet(QString(
-        "QFrame {"
-        "  background:qlineargradient(x1:0,y1:0,x2:0,y2:1,"
-        "    stop:0 " + AppConfig::instance().colors.uiPanel.name() + ", stop:1 " + AppConfig::instance().colors.uiBg.name() + ");"
-        "  border:none; border-bottom:1px solid %1;"
-        "}").arg(Theme::borderSubtle()));
-    auto *topLay = new QHBoxLayout(topBar);
-    topLay->setContentsMargins(Theme::spaceM, 0, Theme::spaceS, 0);
-    topLay->setSpacing(Theme::spaceS);
-
-    // Hex glow logo (24x24)
-    auto *hexTile = new QLabel(QStringLiteral("\u2B22"));
-    hexTile->setFixedSize(24, 24);
-    hexTile->setAlignment(Qt::AlignCenter);
-    hexTile->setStyleSheet(QString(
-        "QLabel { background:%1; color:white;"
-        "         border:1px solid rgba(88,166,255,0.6); border-radius:6px;"
-        "         font-size:11pt; font-weight:bold; }")
-        .arg(Theme::primary()));
-    {
-        auto *glow = new QGraphicsDropShadowEffect(hexTile);
-        glow->setBlurRadius(16);
-        glow->setColor(QColor(31, 111, 235, 160));
-        glow->setOffset(0, 0);
-        hexTile->setGraphicsEffect(glow);
-    }
-    topLay->addWidget(hexTile);
-
-    // Wordmark
-    auto *wordmark = new QLabel(QStringLiteral("romHEX14"));
-    {
-        QFont f = wordmark->font();
-        f.setPointSize(11);
-        f.setWeight(QFont::DemiBold);
-        f.setLetterSpacing(QFont::AbsoluteSpacing, 0.2);
-        wordmark->setFont(f);
-    }
-    wordmark->setStyleSheet(
-        QString("color:%1; background:transparent;").arg(Theme::textBright()));
-    topLay->addWidget(wordmark);
-
-    // Version pill (neutral)
-    auto *versionPill = UI::makePill(QString("v") + qApp->applicationVersion(),
-                                     QStringLiteral("neutral"));
-    {
-        QFont f = versionPill->font();
-        f.setPointSize(9);
-        versionPill->setFont(f);
-    }
-    topLay->addWidget(versionPill);
-
-    topLay->addStretch(1);
-
-#ifdef RX14_PRO_BUILD
-    // Account chip / Sign-in button. When signed in, give the chip a subtle
-    // green gradient + 1px success border so the bar feels alive.
-    // Pro-only: the community edition has no account system, so no sign-in UI.
-    {
-        auto &api = ApiClient::instance();
-        if (api.isLoggedIn()) {
-            const QString email = api.userEmail();
-            const QStringList mods = api.modules();
-            const int modCount = mods.size();
-            // Show the FULL email — there's plenty of horizontal real estate
-            // in the top bar and ellipsising "test@ct14garage.com" down to
-            // "test@…" hid the actually-useful info. Only truncate if the
-            // email exceeds 32 chars (rare in practice).
-            QString displayEmail = email;
-            if (displayEmail.size() > 32)
-                displayEmail = displayEmail.left(29) + QStringLiteral("\u2026");
-            const QString modsText = (modCount > 0)
-                ? tr("%n modules", "", modCount)
-                : tr("Free");
-            const QString chipText = QStringLiteral("\u25CF  ") + displayEmail
-                + QStringLiteral(" \u00B7 ") + modsText;
-
-            auto *acctBtn = new QPushButton(chipText);
-            acctBtn->setCursor(Qt::PointingHandCursor);
-            acctBtn->setToolTip(email);
-            acctBtn->setFlat(true);
-            acctBtn->setFocusPolicy(Qt::NoFocus);
-            {
-                QFont f = acctBtn->font();
-                f.setPointSize(10);             // bumped 9→10 for legibility
-                f.setWeight(QFont::DemiBold);
-                acctBtn->setFont(f);
-            }
-            // Brighter fills + green text (#3fb950) so the chip reads at a
-            // glance against the dark backdrop. Previous gradient was so
-            // subtle the user couldn't see it at all.
-            acctBtn->setStyleSheet(QString(
-                "QPushButton {"
-                "  background: qlineargradient(x1:0,y1:0,x2:1,y2:1,"
-                "    stop:0 rgba(63,185,80,0.30), stop:1 rgba(63,185,80,0.12));"
-                "  color:%1; border:1px solid %1; border-radius:14px;"
-                "  padding:4px 12px;"
-                "}"
-                "QPushButton:hover {"
-                "  background: qlineargradient(x1:0,y1:0,x2:1,y2:1,"
-                "    stop:0 rgba(63,185,80,0.45), stop:1 rgba(63,185,80,0.20));"
-                "  color:#ffffff;"
-                "}"
-                "QPushButton:pressed { background:rgba(63,185,80,0.40); }")
-                .arg(Theme::success));
-            connect(acctBtn, &QPushButton::clicked, this, [this]() {
-                LoginDialog dlg(this);
-                dlg.exec();
-            });
-            topLay->addWidget(acctBtn);
-        } else {
-            auto *signInBtn = UI::makeFlatButton(tr("Sign in"));
-            signInBtn->setCursor(Qt::PointingHandCursor);
-            signInBtn->setToolTip(tr("Sign in to your account"));
-            signInBtn->setFocusPolicy(Qt::NoFocus);
-            {
-                QFont f = signInBtn->font();
-                f.setPointSize(10);
-                signInBtn->setFont(f);
-            }
-            connect(signInBtn, &QPushButton::clicked, this, [this]() {
-                LoginDialog dlg(this);
-                dlg.exec();
-            });
-            topLay->addWidget(signInBtn);
-        }
-    }
-#endif // RX14_PRO_BUILD
-
-    // Top-bar icon buttons: small inline pushbuttons. We do NOT use
-    // makeFlatButton here because its #flat QSS adds 6×14px padding, which
-    // would leave a 28×28 button with 0px content room and the icon-glyph
-    // gets clipped to nothing. Inline style with no padding + larger size.
-    auto makeTopBarIconBtn = [this](const QString &glyph,
-                                    const QString &tip,
-                                    std::function<void()> action) -> QPushButton * {
-        auto *b = new QPushButton(glyph);
-        b->setCursor(Qt::PointingHandCursor);
-        b->setToolTip(tip);
-        b->setFixedSize(32, 32);
-        b->setFocusPolicy(Qt::NoFocus);  // no focus ring on welcome chrome
-        b->setStyleSheet(QString(
-            "QPushButton {"
-            "  background:transparent; color:%1; border:1px solid transparent;"
-            "  border-radius:6px; padding:0; font-size:14pt;"
-            "}"
-            "QPushButton:hover {"
-            "  background:rgba(31,111,235,0.18); color:%2;"
-            "  border:1px solid rgba(31,111,235,0.5);"
-            "}"
-            "QPushButton:pressed { background:rgba(31,111,235,0.30); }")
-            .arg(Theme::textBright(), Theme::accent()));
-        connect(b, &QPushButton::clicked, this, std::move(action));
-        return b;
-    };
-
-    auto *prefsBtn = makeTopBarIconBtn(
-        QStringLiteral("\u2699"), tr("Preferences"), [this]() {
-            ConfigDialog dlg(this);
-            dlg.exec();
-        refreshProjectTree();
-        for (const auto &record : std::as_const(m_workspaceViews))
-                if (record.content) record.content->update();
-        });
-    topLay->addWidget(prefsBtn);
-
-    auto *helpBtn = makeTopBarIconBtn(
-        QStringLiteral("?"), tr("Help"), []() {
-            QString lang = rx14::appSettings().value("language", "en").toString();
-            if (lang == QLatin1String("zh_CN") || lang == QLatin1String("zh"))
-                lang = QStringLiteral("zh");
-            QDesktopServices::openUrl(QUrl(
-                QStringLiteral("https://romhex14.com/docs/?lang=%1").arg(lang)));
-        });
-    topLay->addWidget(helpBtn);
-
-    root->addWidget(topBar);
-
-    // ── Scrollable single-column content host ──────────────────────────────
     auto *scroll = new QScrollArea();
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    scroll->setStyleSheet(
-        "QScrollArea { background:transparent; border:none; }"
-        "QScrollArea > QWidget > QWidget { background:transparent; }");
-    scroll->viewport()->setAutoFillBackground(false);
+    auto *host = new QWidget();
+    auto *hostLay = new QHBoxLayout(host);
+    hostLay->setContentsMargins(Theme::spaceXL, 0, Theme::spaceXL, 0);
 
-    auto *scrollHost = new QWidget();
-    scrollHost->setAttribute(Qt::WA_TranslucentBackground);
-    auto *hostLay = new QVBoxLayout(scrollHost);
-    hostLay->setContentsMargins(Theme::spaceXL, 0, Theme::spaceXL, Theme::spaceL);
-    hostLay->setSpacing(0);
+    // One centred column holds everything.
+    auto *column = new QWidget();
+    column->setMaximumWidth(720);
+    column->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    hostLay->addStretch(1);
+    hostLay->addWidget(column, 100);
+    hostLay->addStretch(1);
+    auto *lay = new QVBoxLayout(column);
+    lay->setContentsMargins(0, 48, 0, 20);
+    lay->setSpacing(0);
 
-    // ── Helper: thin horizontal divider with breathing room above + below ──
-    auto addSectionDivider = [&hostLay](int spaceAbove = 16, int spaceBelow = 16) {
-        hostLay->addSpacing(spaceAbove);
-        auto *div = new QFrame();
-        div->setFrameShape(QFrame::NoFrame);
-        div->setFixedHeight(1);
-        div->setMaximumWidth(640);
-        div->setStyleSheet(QString("background:%1; border:none;")
-                           .arg(Theme::borderSubtle()));
-        auto *divWrap = new QHBoxLayout();
-        divWrap->setContentsMargins(0, 0, 0, 0);
-        divWrap->addStretch(1);
-        divWrap->addWidget(div);
-        divWrap->addStretch(1);
-        hostLay->addLayout(divWrap);
-        hostLay->addSpacing(spaceBelow);
-    };
-
-    // ── 1. Hero block (logo + title + subtitle + drop zone) ────────────────
-    hostLay->addSpacing(56);
-
-    auto *hexLogo = new QLabel(QStringLiteral("\u2B22"));
-    hexLogo->setAlignment(Qt::AlignCenter);
-    hexLogo->setAttribute(Qt::WA_TranslucentBackground);
+    // ── 1. Name ────────────────────────────────────────────────────────────
+    auto *head = new QHBoxLayout();
+    head->setSpacing(16);
+    auto *logo = new QLabel;
     {
-        QFont f = hexLogo->font();
-        f.setPointSize(56);
-        hexLogo->setFont(f);
+        const qreal dpr = devicePixelRatio();
+        QPixmap pm = QPixmap(QStringLiteral(":/icon.png")).scaled(
+            QSize(60, 60) * dpr, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        pm.setDevicePixelRatio(dpr);
+        logo->setPixmap(pm);
     }
-    hexLogo->setStyleSheet(
-        QString("color:%1; background:transparent;").arg(Theme::accent()));
+    head->addWidget(logo);
+    auto *headText = new QVBoxLayout();
+    headText->setSpacing(2);
+    auto *titleRow = new QHBoxLayout();
+    titleRow->setSpacing(10);
+    titleRow->addWidget(welcomeLabel(tr("romHEX 14"), 21, Theme::textBright(), QFont::DemiBold));
+    titleRow->addWidget(welcomeLabel(QStringLiteral("v") + qApp->applicationVersion(), 10,
+                                     Theme::faint().name()), 0, Qt::AlignBottom);
+    titleRow->addStretch(1);
+    headText->addLayout(titleRow);
+    headText->addWidget(welcomeLabel(tr("AI-assisted ECU calibration"), 11, Theme::textMuted()));
+    head->addLayout(headText, 1);
+#ifdef RX14_PRO_BUILD
     {
-        // Soft brand-blue glow around the hero hex
-        auto *glow = new QGraphicsDropShadowEffect(hexLogo);
-        glow->setBlurRadius(24);
-        glow->setColor(QColor(88, 166, 255, 100));
-        glow->setOffset(0, 0);
-        hexLogo->setGraphicsEffect(glow);
+        const auto &api = ApiClient::instance();
+        auto *account = new QPushButton(api.isLoggedIn() ? api.userEmail() : tr("Sign in"));
+        account->setIcon(Icons::get(QStringLiteral("users")));
+        account->setToolTip(tr("Sign in to your account"));
+        account->setCursor(Qt::PointingHandCursor);
+        connect(account, &QPushButton::clicked, this, [this]() { LoginDialog dlg(this); dlg.exec(); });
+        head->addWidget(account, 0, Qt::AlignVCenter);
     }
-    hostLay->addWidget(hexLogo);
+#endif
+    lay->addLayout(head);
+    lay->addSpacing(26);
 
-    hostLay->addSpacing(14);
-
-    auto *titleLbl = new QLabel(tr("romHEX 14"));
-    titleLbl->setAlignment(Qt::AlignCenter);
-    titleLbl->setAttribute(Qt::WA_TranslucentBackground);
-    {
-        QFont f = titleLbl->font();
-        f.setPointSize(32);
-        f.setWeight(QFont::DemiBold);
-        titleLbl->setFont(f);
-    }
-    titleLbl->setStyleSheet(
-        QString("color:%1; background:transparent;").arg(Theme::textBright()));
-    hostLay->addWidget(titleLbl);
-
-    hostLay->addSpacing(4);
-
-    auto *subtitleLbl = new QLabel(tr("AI-assisted ECU calibration"));
-    subtitleLbl->setAlignment(Qt::AlignCenter);
-    subtitleLbl->setAttribute(Qt::WA_TranslucentBackground);
-    {
-        QFont f = subtitleLbl->font();
-        f.setPointSize(13);
-        subtitleLbl->setFont(f);
-    }
-    subtitleLbl->setStyleSheet(
-        QString("color:%1; background:transparent;").arg(Theme::textMuted()));
-    hostLay->addWidget(subtitleLbl);
-
-    hostLay->addSpacing(28);
-
-    // Drop zone — primary action. Tightened to 180px so Quick Actions sits
-    // visible above the fold on a 14" laptop.
+    // ── 2. Drop zone ───────────────────────────────────────────────────────
     auto *dropZone = new QFrame();
     dropZone->setObjectName("welcomeDropZone");
     dropZone->setCursor(Qt::PointingHandCursor);
-    dropZone->setFixedHeight(180);
-    dropZone->setMaximumWidth(640);
-    dropZone->setStyleSheet(QString(
-        "QFrame#welcomeDropZone {"
-        "  background: qlineargradient(x1:0,y1:0,x2:1,y2:1,"
-        "    stop:0 transparent, stop:1 rgba(31,111,235,0.05));"
-        "  border:2px dashed %1;"
-        "  border-radius:%2px;"
-        "}"
-        "QFrame#welcomeDropZone:hover {"
-        "  border:2px dashed %3;"
-        "  background: qlineargradient(x1:0,y1:0,x2:1,y2:1,"
-        "    stop:0 rgba(88,166,255,0.08), stop:1 rgba(31,111,235,0.16));"
-        "}")
-        .arg(Theme::accent())
-        .arg(Theme::radiusCard)
-        .arg(Theme::accentDim()));
+    dropZone->setAttribute(Qt::WA_Hover, true);
+    dropZone->setStyleSheet(QStringLiteral(
+        "QFrame#welcomeDropZone { background:%1; border:1px dashed %2; border-radius:12px; }"
+        "QFrame#welcomeDropZone:hover { background:%3; border-color:%4; }")
+        .arg(Theme::bgCard(), Theme::faint().name(), Theme::bgHover(), Theme::textMuted()));
+    auto *dz = new QVBoxLayout(dropZone);
+    dz->setContentsMargins(20, 26, 20, 24);
+    dz->setSpacing(4);
+    dz->addWidget(welcomeIcon(QStringLiteral("cpu"), 34), 0, Qt::AlignHCenter);
+    dz->addSpacing(6);
+    dz->addWidget(welcomeLabel(tr("Drop a ROM file to start"), 13, Theme::textBright(), QFont::DemiBold),
+                  0, Qt::AlignHCenter);
+    dz->addWidget(welcomeLabel(tr("or click to browse"), 10, Theme::textMuted()), 0, Qt::AlignHCenter);
+    dz->addSpacing(4);
+    dz->addWidget(welcomeLabel(tr("Supported: .hex .bin .rom .ori .s19 .mpc"), 9, Theme::faint().name()),
+                  0, Qt::AlignHCenter);
+    dropZone->installEventFilter(new WelcomeClickRelay(dropZone, [this]() { actNewProject(); }));
+    lay->addWidget(dropZone);
+    lay->addSpacing(12);
 
-    auto *dzLay = new QVBoxLayout(dropZone);
-    dzLay->setContentsMargins(Theme::spaceL, Theme::spaceL,
-                              Theme::spaceL, Theme::spaceL);
-    dzLay->setSpacing(0);
-    dzLay->setAlignment(Qt::AlignCenter);
-
-    auto *dzIcon = new QLabel(QStringLiteral("\U0001F4E5"));
-    dzIcon->setAlignment(Qt::AlignCenter);
-    dzIcon->setAttribute(Qt::WA_TransparentForMouseEvents);
-    {
-        QFont f = dzIcon->font();
-        f.setPointSize(32);
-        dzIcon->setFont(f);
-    }
-    dzIcon->setStyleSheet(
-        QString("color:%1; background:transparent;").arg(Theme::accent()));
-    dzLay->addWidget(dzIcon);
-
-    dzLay->addSpacing(8);
-
-    auto *dzTitle = new QLabel(tr("Drop a ROM file to start"));
-    dzTitle->setAlignment(Qt::AlignCenter);
-    dzTitle->setAttribute(Qt::WA_TransparentForMouseEvents);
-    {
-        QFont f = dzTitle->font();
-        f.setPointSize(15);
-        f.setWeight(QFont::DemiBold);
-        dzTitle->setFont(f);
-    }
-    dzTitle->setStyleSheet(
-        QString("color:%1; background:transparent;").arg(Theme::textBright()));
-    dzLay->addWidget(dzTitle);
-
-    auto *dzSub = new QLabel(tr("or click to browse"));
-    dzSub->setAlignment(Qt::AlignCenter);
-    dzSub->setAttribute(Qt::WA_TransparentForMouseEvents);
-    {
-        QFont f = dzSub->font();
-        f.setPointSize(11);
-        f.setItalic(true);
-        dzSub->setFont(f);
-    }
-    dzSub->setStyleSheet(
-        QString("color:%1; background:transparent;").arg(Theme::textMuted()));
-    dzLay->addWidget(dzSub);
-
-    dzLay->addSpacing(8);
-
-    auto *dzFmt = new QLabel(
-        tr("Supported: .hex .bin .rom .ori .s19 .mpc"));
-    dzFmt->setAlignment(Qt::AlignCenter);
-    dzFmt->setAttribute(Qt::WA_TransparentForMouseEvents);
-    {
-        QFont f = dzFmt->font();
-        f.setPointSize(10);
-        dzFmt->setFont(f);
-    }
-    dzFmt->setStyleSheet(
-        QString("color:%1; background:transparent; border:none;")
-            .arg(Theme::textDim()));
-    dzLay->addWidget(dzFmt);
-
-    dropZone->installEventFilter(new WelcomeClickRelay(dropZone, [this]() {
-        actNewProject();
-    }));
-
-    auto *dzOuter = new QHBoxLayout();
-    dzOuter->setContentsMargins(0, 0, 0, 0);
-    dzOuter->addStretch(1);
-    dzOuter->addWidget(dropZone);
-    dzOuter->addStretch(1);
-    hostLay->addLayout(dzOuter);
-
-    // ── Divider: Hero / QuickActions ───────────────────────────────────────
-    addSectionDivider(24, 24);
-
-    // ── 2. Quick Actions row (7 icon tiles) ────────────────────────────────
-    // Each tile is its own QFrame; we install hover/press paint via stylesheet
-    // and add a coloured drop-shadow on hover via QGraphicsDropShadowEffect.
-    struct QATile {
-        QString  glyph;
-        QString  label;
-        std::function<void()> action;
+    // ── 3. Quick actions ───────────────────────────────────────────────────
+    struct Quick { const char *icon; QString label; std::function<void()> run; };
+    const Quick quick[] = {
+        { "folder-open", tr("Open"),    [this]() { actOpenProject(); } },
+        { "file-plus",   tr("New"),     [this]() { actNewProject(); } },
+        { "library",     tr("Manager"), [this]() { actProjectManager(); } },
+        { "search",      tr("Find"),    [this]() { actShowCommandPalette(); } },
+        { "settings",    tr("Preferences"), [this]() {
+              ConfigDialog dlg(this);
+              dlg.exec();
+              refreshProjectTree();
+              for (const auto &record : std::as_const(m_workspaceViews))
+                  if (record.content) record.content->update();
+          } },
+        { "book-open",   tr("Documentation"), []() {
+              QString lang = rx14::appSettings().value("language", "en").toString();
+              if (lang == QLatin1String("zh_CN") || lang == QLatin1String("zh"))
+                  lang = QStringLiteral("zh");
+              QDesktopServices::openUrl(QUrl(
+                  QStringLiteral("https://romhex14.com/docs/?lang=%1").arg(lang)));
+          } },
+        { "info",        tr("About"),   [this]() { AboutDialog dlg(this); dlg.exec(); } },
     };
-    QVector<QATile> tiles;
-    tiles.reserve(7);
-    tiles.push_back({QStringLiteral("\U0001F4C2"), tr("Open"),
-                     [this]() { actOpenProject(); }});
-    tiles.push_back({QStringLiteral("\u2795"),     tr("New"),
-                     [this]() { actNewProject(); }});
-    tiles.push_back({QStringLiteral("\U0001F4CA"), tr("Manager"),
-                     [this]() { actProjectManager(); }});
-    tiles.push_back({QStringLiteral("\U0001F50D"), tr("Find"),
-                     [this]() { actShowCommandPalette(); }});
-    tiles.push_back({QStringLiteral("\u2699"),     tr("Preferences"),
-                     [this]() { ConfigDialog dlg(this); dlg.exec(); refreshProjectTree(); }});
-    tiles.push_back({QStringLiteral("\U0001F4DA"), tr("Documentation"),
-                     []() {
-                         QString lang = rx14::appSettings()
-                             .value("language", "en").toString();
-                         if (lang == QLatin1String("zh_CN")
-                             || lang == QLatin1String("zh"))
-                             lang = QStringLiteral("zh");
-                         QDesktopServices::openUrl(QUrl(QStringLiteral(
-                             "https://romhex14.com/docs/?lang=%1").arg(lang)));
-                     }});
-    tiles.push_back({QStringLiteral("\u2139"),     tr("About"),
-                     [this]() { AboutDialog dlg(this); dlg.exec(); }});
+    auto *quickRow = new QHBoxLayout();
+    quickRow->setSpacing(6);
+    for (const Quick &q : quick) {
+        auto *b = new QPushButton(q.label);
+        b->setIcon(Icons::get(QLatin1String(q.icon)));
+        b->setIconSize(QSize(16, 16));
+        b->setCursor(Qt::PointingHandCursor);
+        b->setFocusPolicy(Qt::NoFocus);
+        b->setStyleSheet(QStringLiteral("QPushButton { padding:6px 8px; }"));
+        const auto run = q.run;
+        // Queued: some actions rebuild this page and with it the button.
+        connect(b, &QPushButton::clicked, this, [run]() { run(); }, Qt::QueuedConnection);
+        quickRow->addWidget(b, 1);
+    }
+    lay->addLayout(quickRow);
+    lay->addSpacing(30);
 
-    auto makeQuickActionTile = [this](const QATile &t) -> QFrame * {
-        auto *tile = new QFrame();
-        // ObjectName-scoped QSS — without this, the QFrame { ... } selector
-        // cascades to every QLabel inside (QLabel IS-A QFrame in Qt's class
-        // hierarchy) and each label gains the tile's border + background,
-        // rendering as a small box around the icon and another around the
-        // label text. Scoping to "#qaTile" stops the cascade dead.
-        tile->setObjectName("qaTile");
-        tile->setCursor(Qt::PointingHandCursor);
-        tile->setAttribute(Qt::WA_Hover, true);
-        tile->setFocusPolicy(Qt::NoFocus);   // welcome chrome — no focus ring
-        // 88×88 — large enough for the 24pt icon to read but tight enough
-        // that 7 tiles in a row fit comfortably within the 640px content
-        // column. (96×96 last pass was too chunky; 80×80 felt cramped.)
-        tile->setFixedSize(88, 88);
-        tile->setStyleSheet(QString(
-            "QFrame#qaTile {"
-            "  background:%1; border:1px solid %2; border-radius:12px;"
-            "}"
-            "QFrame#qaTile:hover {"
-            "  background:#1c2128; border:1px solid %3;"
-            "}").arg(Theme::bgCard(), Theme::borderSubtle(), Theme::accent()));
-
-        // Subtle resting shadow that intensifies on hover via Qt's hover state
-        // changes (the effect itself is constant — re-paint changes are driven
-        // by the QSS hover rule above; lift "feel" comes from the shadow).
-        {
-            auto *fx = new QGraphicsDropShadowEffect(tile);
-            fx->setBlurRadius(14);
-            fx->setColor(QColor(0, 0, 0, 90));
-            fx->setOffset(0, 4);
-            tile->setGraphicsEffect(fx);
+    // Rows of the two lists below: icon, name, detail, right-hand note.
+    auto addRow = [](QVBoxLayout *list, QWidget *lead, const QString &title,
+                     const QString &detail, const QString &note, std::function<void()> run) {
+        auto *row = new QFrame();
+        row->setObjectName(QStringLiteral("welcomeRow"));
+        row->setCursor(Qt::PointingHandCursor);
+        row->setAttribute(Qt::WA_Hover, true);
+        row->setStyleSheet(QStringLiteral(
+            "QFrame#welcomeRow { background:transparent; border:none; border-radius:8px; }"
+            "QFrame#welcomeRow:hover { background:%1; }").arg(Theme::bgHover()));
+        auto *l = new QHBoxLayout(row);
+        l->setContentsMargins(10, 8, 12, 8);
+        l->setSpacing(12);
+        l->addWidget(lead, 0, Qt::AlignVCenter);
+        auto *text = new QVBoxLayout();
+        text->setSpacing(1);
+        auto *name = welcomeLabel(QString(), 10, Theme::textBright(), QFont::DemiBold);
+        name->setText(name->fontMetrics().elidedText(title, Qt::ElideMiddle, 460));
+        text->addWidget(name);
+        if (!detail.isEmpty()) {
+            auto *sub = welcomeLabel(QString(), 9, Theme::textMuted());
+            sub->setText(sub->fontMetrics().elidedText(detail, Qt::ElideRight, 460));
+            text->addWidget(sub);
         }
-
-        auto *vl = new QVBoxLayout(tile);
-        // Tighter padding so icon+label fill the 88px tile without floating
-        // in dead space; centred so the visual mass sits just above the
-        // mathematical centre (icon-heavy stack reads more balanced that way).
-        vl->setContentsMargins(6, 8, 6, 8);
-        vl->setSpacing(4);
-        vl->setAlignment(Qt::AlignCenter);
-
-        auto *icon = new QLabel(t.glyph);
-        icon->setAlignment(Qt::AlignCenter);
-        icon->setAttribute(Qt::WA_TransparentForMouseEvents);
-        {
-            QFont f = icon->font();
-            f.setPointSize(24);    // 24pt: clear without dwarfing the label
-            icon->setFont(f);
-        }
-        icon->setStyleSheet(QString("color:%1; background:transparent;")
-                            .arg(Theme::accent()));
-        {
-            // Tiny coloured glow under the icon — soft, not garish
-            auto *glow = new QGraphicsDropShadowEffect(icon);
-            glow->setBlurRadius(8);
-            glow->setColor(QColor(88, 166, 255, 100));
-            glow->setOffset(0, 0);
-            icon->setGraphicsEffect(glow);
-        }
-        vl->addWidget(icon, 0, Qt::AlignHCenter);
-
-        auto *lbl = new QLabel(t.label);
-        lbl->setAlignment(Qt::AlignCenter);
-        lbl->setAttribute(Qt::WA_TransparentForMouseEvents);
-        {
-            QFont f = lbl->font();
-            f.setPointSize(9);
-            f.setWeight(QFont::DemiBold);
-            lbl->setFont(f);
-        }
-        lbl->setStyleSheet(QString("color:%1; background:transparent;")
-                           .arg(Theme::textBright()));
-        vl->addWidget(lbl, 0, Qt::AlignHCenter);
-
-        auto fn = t.action;
-        tile->installEventFilter(new WelcomeClickRelay(tile, std::move(fn)));
-        return tile;
+        l->addLayout(text, 1);
+        if (!note.isEmpty()) l->addWidget(welcomeLabel(note, 9, Theme::faint().name()));
+        row->installEventFilter(new WelcomeClickRelay(row, std::move(run)));
+        list->addWidget(row);
+    };
+    auto addHeader = [&](const QString &text) {
+        auto *h = new QHBoxLayout();
+        h->setContentsMargins(10, 0, 10, 0);
+        h->addWidget(welcomeLabel(text, 10, Theme::textMuted(), QFont::DemiBold));
+        h->addStretch(1);
+        lay->addLayout(h);
+        lay->addSpacing(6);
+        return h;
     };
 
-    QVector<QFrame *> qaTiles;
-    qaTiles.reserve(tiles.size());
-    for (const auto &t : tiles) qaTiles.push_back(makeQuickActionTile(t));
-
-    // Two HBox rows; reflow logic moves the trailing 3 between them based on
-    // viewport width. Wide → all in row1; narrow (<720) → 4 in row1, 3 in row2.
-    auto *qaHost = new QWidget();
-    qaHost->setAttribute(Qt::WA_TranslucentBackground);
-    // 7 tiles × 88px + 6 × 10px gutters = 676px, plus a 24px slack so
-    // QHBoxLayout's centered alignment can't clip the rightmost tile when
-    // the parent column shrinks slightly. Drop-zone above stays at 640.
-    qaHost->setMaximumWidth(720);
-    auto *qaCol = new QVBoxLayout(qaHost);
-    qaCol->setContentsMargins(0, 0, 0, 0);
-    qaCol->setSpacing(10);
-
-    auto *qaRow1 = new QHBoxLayout();
-    qaRow1->setContentsMargins(0, 0, 0, 0);
-    qaRow1->setSpacing(10);
-    qaRow1->setAlignment(Qt::AlignHCenter);
-    auto *qaRow2 = new QHBoxLayout();
-    qaRow2->setContentsMargins(0, 0, 0, 0);
-    qaRow2->setSpacing(10);
-    qaRow2->setAlignment(Qt::AlignHCenter);
-
-    auto *qaRow2Wrap = new QWidget();
-    qaRow2Wrap->setAttribute(Qt::WA_TranslucentBackground);
-    auto *qaRow2WrapLay = new QVBoxLayout(qaRow2Wrap);
-    qaRow2WrapLay->setContentsMargins(0, 0, 0, 0);
-    qaRow2WrapLay->setSpacing(0);
-    qaRow2WrapLay->addLayout(qaRow2);
-
-    qaCol->addLayout(qaRow1);
-    qaCol->addWidget(qaRow2Wrap);
-
-    auto qaReflow = [qaTiles, qaRow1, qaRow2, qaRow2Wrap](int viewportW) {
-        // Wrap to a 4+3 split when the viewport narrower than the
-        // single-row footprint (7 tiles + gutters + a little breathing
-        // room). Bumped 720→760 to match the new tile size.
-        const bool wrap = (viewportW < 760);
-        // Strip both rows of widgets without destroying the tiles.
-        auto strip = [](QHBoxLayout *row) {
-            while (row->count() > 0) {
-                QLayoutItem *it = row->takeAt(0);
-                if (!it) continue;
-                if (QWidget *w = it->widget()) w->setParent(nullptr);
-                delete it;
-            }
-        };
-        strip(qaRow1);
-        strip(qaRow2);
-
-        const int splitAt = wrap ? 4 : qaTiles.size();
-        for (int i = 0; i < qaTiles.size(); ++i) {
-            QHBoxLayout *target = (i < splitAt) ? qaRow1 : qaRow2;
-            target->addWidget(qaTiles[i]);
-        }
-        qaRow2Wrap->setVisible(wrap);
-    };
-    qaReflow(m_welcomePage->width());
-
-    auto *qaOuter = new QHBoxLayout();
-    qaOuter->setContentsMargins(0, 0, 0, 0);
-    qaOuter->addStretch(1);
-    qaOuter->addWidget(qaHost);
-    qaOuter->addStretch(1);
-    hostLay->addLayout(qaOuter);
-
-    // Resize filter for Quick Actions (separate from the grid one — they may
-    // wrap at different breakpoints).
-    m_welcomePage->installEventFilter(
-        new WelcomeResizeFilter(m_welcomePage, qaReflow));
-
-    // ── Divider: QuickActions / Recent Projects ────────────────────────────
-    addSectionDivider(24, 16);
-
-    // ── 3. Recent projects (always rendered; empty state if no entries) ────
-    const auto entries = ProjectRegistry::instance().entries();
-    if (!entries.isEmpty()) {
-        // Header row (640px max width matching drop zone)
-        auto *recentHdrWrap = new QWidget();
-        recentHdrWrap->setAttribute(Qt::WA_TranslucentBackground);
-        recentHdrWrap->setMaximumWidth(640);
-        auto *hdrLay = new QHBoxLayout(recentHdrWrap);
-        hdrLay->setContentsMargins(0, 0, 0, 0);
-        hdrLay->setSpacing(0);
-
-        auto *recentTitle = new QLabel(tr("Recent projects"));
-        recentTitle->setAttribute(Qt::WA_TranslucentBackground);
-        {
-            QFont f = recentTitle->font();
-            f.setPointSize(14);
-            f.setWeight(QFont::DemiBold);
-            recentTitle->setFont(f);
-        }
-        recentTitle->setStyleSheet(
-            QString("color:%1; background:transparent;").arg(Theme::textBright()));
-        hdrLay->addWidget(recentTitle);
-
-        hdrLay->addStretch(1);
-
+    // ── 4. Recent projects ─────────────────────────────────────────────────
+    QVector<ProjectEntry> sorted = ProjectRegistry::instance().entries();
+    auto *recentHeader = addHeader(tr("Recent projects"));
+    if (sorted.isEmpty()) {
+        auto *empty = welcomeLabel(tr("No projects yet \u2014 drop a ROM above to begin."), 10,
+                                   Theme::faint().name());
+        empty->setContentsMargins(10, 4, 0, 0);
+        lay->addWidget(empty);
+    } else {
         auto *viewAll = new QLabel(tr("View all  \u2192"));
         viewAll->setCursor(Qt::PointingHandCursor);
-        viewAll->setAttribute(Qt::WA_TranslucentBackground);
-        {
-            QFont f = viewAll->font();
-            f.setPointSize(11);
-            viewAll->setFont(f);
-        }
-        viewAll->setStyleSheet(QString(
-            "QLabel { color:%1; background:transparent; }"
-            "QLabel:hover { color:%2; }")
-            .arg(Theme::accent(), Theme::accentDim()));
-        viewAll->installEventFilter(
-            new WelcomeClickRelay(viewAll, [this]() { actProjectManager(); }));
-        hdrLay->addWidget(viewAll);
+        viewAll->setStyleSheet(QStringLiteral(
+            "QLabel { color:%1; background:transparent; } QLabel:hover { color:%2; }")
+            .arg(Theme::textMuted(), Theme::textBright()));
+        viewAll->installEventFilter(new WelcomeClickRelay(viewAll, [this]() { actProjectManager(); }));
+        recentHeader->addWidget(viewAll);
 
-        auto *hdrOuter = new QHBoxLayout();
-        hdrOuter->setContentsMargins(0, 0, 0, 0);
-        hdrOuter->addStretch(1);
-        hdrOuter->addWidget(recentHdrWrap);
-        hdrOuter->addStretch(1);
-        hostLay->addLayout(hdrOuter);
-
-        hostLay->addSpacing(12);
-
-        // Sort + cap to last 12
-        QVector<ProjectEntry> sorted = entries;
-        std::sort(sorted.begin(), sorted.end(),
-                  [](const ProjectEntry &a, const ProjectEntry &b) {
-                      return a.changedAt > b.changedAt;
-                  });
+        std::sort(sorted.begin(), sorted.end(), [](const ProjectEntry &a, const ProjectEntry &b) {
+            return a.changedAt > b.changedAt;
+        });
         if (sorted.size() > 12) sorted.resize(12);
 
-        // Relative-time formatter (today / yesterday / N days/weeks/months ago)
-        auto relativeTime = [this](const QDateTime &when) -> QString {
+        auto relativeTime = [](const QDateTime &when) -> QString {
             if (!when.isValid()) return QString();
-            const qint64 secs = when.secsTo(QDateTime::currentDateTime());
-            const qint64 days = secs / 86400;
+            const qint64 days = when.secsTo(QDateTime::currentDateTime()) / 86400;
             if (days <= 0) return tr("today");
             if (days == 1) return tr("yesterday");
             if (days < 7) return tr("%n days ago", "", int(days));
-            if (days < 30) {
-                const int w = int(days / 7);
-                return tr("%n weeks ago", "", w);
-            }
-            const int m = int(days / 30);
-            return tr("%n months ago", "", m);
+            if (days < 30) return tr("%n weeks ago", "", int(days / 7));
+            return tr("%n months ago", "", int(days / 30));
         };
 
-        // Card factory — 240x140 tile with brand logo
-        auto makeProjectCard = [this, &relativeTime](
-                                   const ProjectEntry &e) -> QFrame *
-        {
-            auto *card = new QFrame();
-            // Same scoping trick as quick-action tiles: prevent the QFrame
-            // border/background from cascading to every QLabel child (which
-            // would render visible boxes around the project name, ECU,
-            // brand-logo placeholder, and "today" footer).
-            card->setObjectName("recentCard");
-            card->setCursor(Qt::PointingHandCursor);
-            card->setAttribute(Qt::WA_Hover, true);
-            card->setFocusPolicy(Qt::NoFocus);   // welcome chrome — no focus ring
-            card->setFixedSize(260, 150);        // bumped 240×140→260×150 for bigger logo
-            card->setStyleSheet(QString(
-                "QFrame#recentCard {"
-                "  background:%1; border:1px solid %2; border-radius:12px;"
-                "}"
-                "QFrame#recentCard:hover {"
-                "  background:#1c2128; border:1px solid %3;"
-                "}").arg(Theme::bgCard(), Theme::borderSubtle(), Theme::accent()));
-
-            // Hover-lift drop shadow (3px feel via dy=5 + larger blur)
-            {
-                auto *fx = new QGraphicsDropShadowEffect(card);
-                fx->setBlurRadius(18);
-                fx->setColor(QColor(0, 0, 0, 100));
-                fx->setOffset(0, 5);
-                card->setGraphicsEffect(fx);
+        for (int i = 0; i < sorted.size(); ++i) {
+            const ProjectEntry &e = sorted[i];
+            auto *mark = new QLabel;
+            mark->setAttribute(Qt::WA_TransparentForMouseEvents);
+            mark->setFixedSize(36, 36);
+            mark->setAlignment(Qt::AlignCenter);
+            mark->setPixmap(Icons::pixmap(QStringLiteral("cpu"), 20));
+            mark->setStyleSheet(QStringLiteral("QLabel { background:%1; border-radius:8px; }")
+                                    .arg(Theme::bgHover()));
+            // The brand logo replaces the chip once it has been fetched.
+            if (const QString brand = e.brand.trimmed(); !brand.isEmpty()) {
+                QPointer<QLabel> safe = mark;
+                BrandLogo::instance().requestLogo(brand, [safe](const QPixmap &pm) {
+                    if (!safe || pm.isNull()) return;
+                    const qreal dpr = safe->devicePixelRatio();
+                    QPixmap scaled = pm.scaled(QSize(32, 32) * dpr, Qt::KeepAspectRatio,
+                                               Qt::SmoothTransformation);
+                    scaled.setDevicePixelRatio(dpr);
+                    safe->setPixmap(scaled);
+                    safe->setStyleSheet(QStringLiteral("QLabel { background:transparent; }"));
+                });
             }
-
-            auto *cl = new QVBoxLayout(card);
-            cl->setContentsMargins(14, 14, 14, 14);
-            cl->setSpacing(0);
-
-            // Top row: brand logo (40x40) | name + subtitle stack
-            auto *topRow = new QHBoxLayout();
-            topRow->setContentsMargins(0, 0, 0, 0);
-            topRow->setSpacing(12);
-
-            // Brand logo placeholder — letter avatar fallback while async load
-            const QString brandKey = e.brand.trimmed();
-            const QString letter = brandKey.isEmpty()
-                ? QStringLiteral("?")
-                : brandKey.left(1).toUpper();
-
-            auto *logo = new QLabel(letter);
-            logo->setAttribute(Qt::WA_TransparentForMouseEvents);
-            logo->setFixedSize(56, 56);          // bumped 40→56 for legibility
-            logo->setAlignment(Qt::AlignCenter);
-            logo->setScaledContents(false);
-            {
-                QFont f = logo->font();
-                f.setPointSize(22);              // bumped 16→22 to match 56px size
-                f.setWeight(QFont::DemiBold);
-                logo->setFont(f);
-            }
-            // Soft circular placeholder — no harsh border. The accent letter
-            // sits centered on a slightly-lighter chip; once the real brand
-            // logo arrives via async fetch, the chip gets replaced.
-            logo->setStyleSheet(QString(
-                "QLabel { background:%1; color:%2; border:none; border-radius:8px; }")
-                .arg(Theme::bgRoot(), Theme::accent()));
-            topRow->addWidget(logo, 0, Qt::AlignTop);
-
-            // Async fetch real brand logo. Use a QPointer so the callback is
-            // safe if the welcome page is rebuilt before the fetch completes.
-            if (!brandKey.isEmpty()) {
-                QPointer<QLabel> safe = logo;
-                BrandLogo::instance().requestLogo(brandKey,
-                    [safe](const QPixmap &pm) {
-                        if (!safe || pm.isNull()) return;
-                        QPixmap scaled = pm.scaled(
-                            56, 56, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-                        // Round corners 8px to match the placeholder
-                        QPixmap rounded(scaled.size());
-                        rounded.fill(Qt::transparent);
-                        QPainter p(&rounded);
-                        p.setRenderHint(QPainter::Antialiasing);
-                        QPainterPath pp;
-                        pp.addRoundedRect(QRectF(0, 0, scaled.width(),
-                                                 scaled.height()), 8, 8);
-                        p.setClipPath(pp);
-                        p.drawPixmap(0, 0, scaled);
-                        p.end();
-                        safe->setText(QString());
-                        safe->setPixmap(rounded);
-                        safe->setStyleSheet(
-                            "QLabel { background:transparent; border:none; }");
-                    });
-            }
-
-            auto *txt = new QVBoxLayout();
-            txt->setContentsMargins(0, 0, 0, 0);
-            txt->setSpacing(2);
-
-            const QString tail = QFileInfo(e.path).fileName();
-            const QString name = e.name.isEmpty() ? tail : e.name;
-            auto *nameLbl = new QLabel();
-            nameLbl->setAttribute(Qt::WA_TransparentForMouseEvents);
-            {
-                QFont f = nameLbl->font();
-                f.setPointSize(14);
-                f.setWeight(QFont::DemiBold);
-                nameLbl->setFont(f);
-            }
-            nameLbl->setStyleSheet(QString("color:%1; background:transparent;")
-                                   .arg(Theme::textBright()));
-            const int textW = 240 - 14 * 2 - 40 - 12;
-            nameLbl->setText(QFontMetrics(nameLbl->font()).elidedText(
-                                 name, Qt::ElideRight, textW));
-            txt->addWidget(nameLbl);
-
-            QString sub;
-            if (!e.brand.isEmpty() && !e.ecuType.isEmpty())
-                sub = e.brand + QStringLiteral(" \u00B7 ") + e.ecuType;
-            else if (!e.brand.isEmpty())
-                sub = e.brand;
-            else if (!e.ecuType.isEmpty())
-                sub = e.ecuType;
-            else
-                sub = tail;
-            auto *subLbl = new QLabel();
-            subLbl->setAttribute(Qt::WA_TransparentForMouseEvents);
-            {
-                QFont f = subLbl->font();
-                f.setPointSize(11);
-                subLbl->setFont(f);
-            }
-            subLbl->setStyleSheet(QString("color:%1; background:transparent;")
-                                  .arg(Theme::textMuted()));
-            subLbl->setText(QFontMetrics(subLbl->font()).elidedText(
-                                sub, Qt::ElideRight, textW));
-            txt->addWidget(subLbl);
-
-            topRow->addLayout(txt, 1);
-
-            cl->addLayout(topRow);
-            cl->addSpacing(8);
-            cl->addStretch(1);
-
-            // Footer: relative time
-            auto *timeLbl = new QLabel(relativeTime(e.changedAt));
-            timeLbl->setAttribute(Qt::WA_TransparentForMouseEvents);
-            {
-                QFont f = timeLbl->font();
-                f.setPointSize(10);
-                f.setItalic(true);
-                timeLbl->setFont(f);
-            }
-            timeLbl->setStyleSheet(QString("color:%1; background:transparent;")
-                                   .arg(Theme::textDim()));
-            cl->addWidget(timeLbl);
-
+            const QString file = QFileInfo(e.path).fileName();
+            QStringList detail;
+            for (const QString &part : { e.brand, e.ecuType })
+                if (!part.isEmpty()) detail << part;
+            if (detail.isEmpty()) detail << file;
             const QString path = e.path;
-            card->installEventFilter(
-                new WelcomeClickRelay(card, [this, path]() {
-                    if (path.isEmpty()) return;
-                    auto *project = Project::open(path, this);
-                    if (!project) {
-                        QMessageBox::critical(this, tr("Error"),
-                            tr("Failed to open project:\n%1").arg(path));
-                        return;
-                    }
-                    openProject(project);
-                }));
-            return card;
-        };
-
-        // Adaptive grid host: rebuilt on resize via WelcomeResizeFilter.
-        auto *gridHost = new QWidget();
-        gridHost->setAttribute(Qt::WA_TranslucentBackground);
-        auto *gridLay = new QGridLayout(gridHost);
-        gridLay->setContentsMargins(0, 0, 0, 0);
-        gridLay->setHorizontalSpacing(20);
-        gridLay->setVerticalSpacing(20);
-
-        QVector<QFrame *> cards;
-        cards.reserve(sorted.size());
-        for (const auto &e : sorted)
-            cards.push_back(makeProjectCard(e));
-
-        // Re-pack on resize. 260 = 240 card + 20 gutter.
-        auto reflow = [gridLay, cards](int viewportW) {
-            // Card is 260px wide + 20px gutter = 280px reserved per column.
-            // qBound(1, ..., 10) keeps grid usable on narrow + ultrawide displays.
-            const int cols = qBound(1, viewportW / 280, 10);
-            for (QFrame *c : cards) gridLay->removeWidget(c);
-            for (int i = 0; i < cards.size(); ++i)
-                gridLay->addWidget(cards[i], i / cols, i % cols);
-        };
-        reflow(m_welcomePage->width());
-
-        auto *gridOuter = new QHBoxLayout();
-        gridOuter->setContentsMargins(0, 0, 0, 0);
-        gridOuter->addStretch(1);
-        gridOuter->addWidget(gridHost, 0);
-        gridOuter->addStretch(1);
-        hostLay->addLayout(gridOuter);
-
-        m_welcomePage->installEventFilter(
-            new WelcomeResizeFilter(m_welcomePage, std::move(reflow)));
-    } else {
-        // Empty state: single muted italic line
-        auto *empty = new QLabel(
-            tr("No projects yet \u2014 drop a ROM above to begin."));
-        empty->setAlignment(Qt::AlignCenter);
-        empty->setAttribute(Qt::WA_TranslucentBackground);
-        {
-            QFont f = empty->font();
-            f.setPointSize(12);
-            f.setItalic(true);
-            empty->setFont(f);
-        }
-        empty->setStyleSheet(QString("color:%1; background:transparent;")
-                             .arg(Theme::textMuted()));
-        hostLay->addWidget(empty);
-    }
-
-    // ── 4. Recent Maps chip strip (only when ≥1 entry) ─────────────────────
-    if (!m_recentMaps.isEmpty()) {
-        addSectionDivider(24, 16);
-
-        auto *mapsHdrWrap = new QWidget();
-        mapsHdrWrap->setAttribute(Qt::WA_TranslucentBackground);
-        mapsHdrWrap->setMaximumWidth(640);
-        auto *mhLay = new QHBoxLayout(mapsHdrWrap);
-        mhLay->setContentsMargins(0, 0, 0, 0);
-        mhLay->setSpacing(0);
-
-        auto *mapsTitle = new QLabel(tr("Recent maps"));
-        mapsTitle->setAttribute(Qt::WA_TranslucentBackground);
-        {
-            QFont f = mapsTitle->font();
-            f.setPointSize(14);
-            f.setWeight(QFont::DemiBold);
-            mapsTitle->setFont(f);
-        }
-        mapsTitle->setStyleSheet(QString("color:%1; background:transparent;")
-                                 .arg(Theme::textBright()));
-        mhLay->addWidget(mapsTitle);
-        mhLay->addStretch(1);
-
-        auto *mapsHdrOuter = new QHBoxLayout();
-        mapsHdrOuter->setContentsMargins(0, 0, 0, 0);
-        mapsHdrOuter->addStretch(1);
-        mapsHdrOuter->addWidget(mapsHdrWrap);
-        mapsHdrOuter->addStretch(1);
-        hostLay->addLayout(mapsHdrOuter);
-
-        hostLay->addSpacing(12);
-
-        auto *chipsHost = new QWidget();
-        chipsHost->setAttribute(Qt::WA_TranslucentBackground);
-        chipsHost->setMaximumWidth(640);
-        auto *chipsLay = new QHBoxLayout(chipsHost);
-        chipsLay->setContentsMargins(0, 0, 0, 0);
-        chipsLay->setSpacing(8);
-        chipsLay->setAlignment(Qt::AlignHCenter);
-
-        const int kMaxChips = 5;
-        int added = 0;
-        for (const auto &entry : m_recentMaps) {
-            if (added >= kMaxChips) break;
-            Project *proj = entry.first;
-            const QString name = entry.second;
-            if (!proj || !m_projects.contains(proj)) continue;
-
-            QString shown = name;
-            if (shown.size() > 14)
-                shown = shown.left(13) + QStringLiteral("\u2026");
-
-            auto *chip = new QFrame();
-            chip->setCursor(Qt::PointingHandCursor);
-            chip->setAttribute(Qt::WA_Hover, true);
-            chip->setFixedHeight(32);
-            chip->setMinimumWidth(120);
-            chip->setStyleSheet(QString(
-                "QFrame {"
-                "  background:%1; border:1px solid %2; border-radius:16px;"
-                "}"
-                "QFrame:hover {"
-                "  background:#1c2128; border:1px solid %3;"
-                "}").arg(Theme::bgCard(), Theme::borderSubtle(), Theme::accent()));
-            {
-                auto *fx = new QGraphicsDropShadowEffect(chip);
-                fx->setBlurRadius(10);
-                fx->setColor(QColor(0, 0, 0, 70));
-                fx->setOffset(0, 2);
-                chip->setGraphicsEffect(fx);
-            }
-            chip->setToolTip(name + QStringLiteral("  \u2014  ")
-                             + proj->displayName());
-
-            auto *cl = new QHBoxLayout(chip);
-            cl->setContentsMargins(12, 0, 14, 0);
-            cl->setSpacing(6);
-            cl->setAlignment(Qt::AlignVCenter);
-
-            auto *gl = new QLabel(QStringLiteral("\u25A6"));
-            gl->setAttribute(Qt::WA_TransparentForMouseEvents);
-            {
-                QFont f = gl->font();
-                f.setPointSize(10);
-                gl->setFont(f);
-            }
-            gl->setStyleSheet(QString("color:%1; background:transparent;")
-                              .arg(Theme::accent()));
-            cl->addWidget(gl);
-
-            auto *tl = new QLabel(shown);
-            tl->setAttribute(Qt::WA_TransparentForMouseEvents);
-            {
-                QFont f = tl->font();
-                f.setPointSize(11);
-                f.setWeight(QFont::DemiBold);
-                tl->setFont(f);
-            }
-            tl->setStyleSheet(QString("color:%1; background:transparent;")
-                              .arg(Theme::textBright()));
-            cl->addWidget(tl);
-
-            chip->installEventFilter(new WelcomeClickRelay(chip,
-                [this, proj, name]() {
-                    if (!m_projects.contains(proj)) return;
-                    for (const auto &m : proj->maps) {
-                        if (m.name == name) {
-                            onMapActivated(m, proj);
-                            return;
-                        }
-                    }
-                    for (const auto &m : proj->autoDetectedMaps) {
-                        if (m.name == name) {
-                            onMapActivated(m, proj);
-                            return;
-                        }
-                    }
-                }));
-
-            chipsLay->addWidget(chip);
-            ++added;
-        }
-
-        if (added > 0) {
-            auto *chipsOuter = new QHBoxLayout();
-            chipsOuter->setContentsMargins(0, 0, 0, 0);
-            chipsOuter->addStretch(1);
-            chipsOuter->addWidget(chipsHost);
-            chipsOuter->addStretch(1);
-            hostLay->addLayout(chipsOuter);
-        } else {
-            // All recent-map entries pointed at unloaded projects; hide host
-            chipsHost->deleteLater();
+            addRow(lay, mark, e.name.isEmpty() ? file : e.name,
+                   detail.join(QStringLiteral(" \u00B7 ")), relativeTime(e.changedAt), [this, path]() {
+                if (path.isEmpty()) return;
+                auto *project = Project::open(path, this);
+                if (!project) {
+                    QMessageBox::critical(this, tr("Error"),
+                        tr("Failed to open project:\n%1").arg(path));
+                    return;
+                }
+                openProject(project);
+            });
         }
     }
 
-    // ── 5. Footer (single muted line, always shown) ────────────────────────
-    hostLay->addSpacing(28);
-    hostLay->addStretch(1);
-    hostLay->addSpacing(12);
-    auto *footer = new QLabel(
-        tr("CT14 Garage \u00B7 Bangkok, Thailand \u00B7 \u00A9 2026"));
-    footer->setAlignment(Qt::AlignCenter);
-    footer->setAttribute(Qt::WA_TranslucentBackground);
-    {
-        QFont f = footer->font();
-        f.setPointSize(8);
-        footer->setFont(f);
+    // ── 5. Recent maps, as far as their projects are open ──────────────────
+    QVector<QPair<Project *, QString>> maps;
+    for (const auto &entry : m_recentMaps)
+        if (entry.first && m_projects.contains(entry.first) && maps.size() < 5)
+            maps.append({entry.first, entry.second});
+    if (!maps.isEmpty()) {
+        lay->addSpacing(22);
+        addHeader(tr("Recent maps"));
+        for (int i = 0; i < maps.size(); ++i) {
+            Project *proj = maps[i].first;
+            const QString name = maps[i].second;
+            addRow(lay, welcomeIcon(QStringLiteral("grid-3x3"), 18), name,
+                   QString(), proj->displayName(), [this, proj, name]() {
+                if (!m_projects.contains(proj)) return;
+                for (const auto *list : { &proj->maps, &proj->autoDetectedMaps })
+                    for (const auto &m : *list)
+                        if (m.name == name) { onMapActivated(m, proj); return; }
+            });
+        }
     }
-    footer->setStyleSheet(QString("color:%1; background:transparent;")
-                          .arg(Theme::textDim()));
-    hostLay->addWidget(footer);
-    hostLay->addSpacing(12);
 
-    scroll->setWidget(scrollHost);
+    // ── 6. Footer ──────────────────────────────────────────────────────────
+    lay->addSpacing(28);
+    lay->addStretch(1);
+    lay->addWidget(welcomeLabel(tr("CT14 Garage \u00B7 Bangkok, Thailand \u00B7 \u00A9 2026"), 9,
+                                Theme::faint().name()), 0, Qt::AlignHCenter);
+
+    scroll->setWidget(host);
     root->addWidget(scroll, 1);
 }
 
@@ -6458,19 +5514,19 @@ void MainWindow::refreshProjectTreeNow()
     const int headerSize = m_treeFontSize;
     const int leafSize   = m_treeFontSize;
 
-    m_projectTree->setFont(QFont("Segoe UI", leafSize));
-    QFont leafFont("Segoe UI", leafSize);
-    QFont boldFont("Segoe UI", headerSize);
+    m_projectTree->setFont(QFont(Theme::uiFamily(), leafSize));
+    QFont leafFont(Theme::uiFamily(), leafSize);
+    QFont boldFont(Theme::uiFamily(), headerSize);
     boldFont.setBold(true);
-    QFont monoFont("Consolas", qMax(7, leafSize - 1));
+    QFont monoFont(Theme::monoFamily(), qMax(9, leafSize - 1));
     monoFont.setStyleHint(QFont::Monospace);
 
-    static const QIcon iconMap   = makeIcon("\u25A6", QColor("" + AppConfig::instance().colors.uiAccent.lighter(120).name() + ""), 9);
-    static const QIcon iconCurve = makeIcon("\u223F", QColor("#bc8cff"), 10);
-    static const QIcon iconValue = makeIcon("\u25CF", QColor("#3fb950"), 9);
-    static const QIcon iconBlk   = makeIcon("\u25AA", QColor("#6e7681"), 9);
-    const QIcon iconFolderClosed = QApplication::style()->standardIcon(QStyle::SP_DirClosedIcon);
-    const QIcon iconFolderOpen   = QApplication::style()->standardIcon(QStyle::SP_DirOpenIcon);
+    const QIcon iconMap   = Icons::get(QStringLiteral("grid-3x3"),     Icons::Tint::Accent);
+    const QIcon iconCurve = Icons::get(QStringLiteral("chart-spline"), Icons::Tint::Special);
+    const QIcon iconValue = Icons::get(QStringLiteral("hash"),         Icons::Tint::Good);
+    const QIcon iconBlk   = Icons::get(QStringLiteral("rows-3"));
+    const QIcon iconFolderClosed = Icons::get(QStringLiteral("folder"));
+    const QIcon iconFolderOpen   = Icons::get(QStringLiteral("folder-open"));
 
     // Render "My maps (N)" tree for any Project under the given tree item.
     // Shared by top-level projects AND sub-projects (multi-Version .ols
@@ -6533,11 +5589,11 @@ void MainWindow::refreshProjectTreeNow()
             mi->setTextAlignment(4, Qt::AlignRight | Qt::AlignVCenter);
             QColor mapColor;
             if (starred)
-                mapColor = changed ? QColor("#ff7b72") : QColor("#d4a017");
+                mapColor = changed ? Theme::color("#ff7b72") : Theme::color("#d4a017");
             else if (changed)
-                mapColor = QColor("#ff7b72");
+                mapColor = Theme::color("#ff7b72");
             else if (!m.userNotes.isEmpty())
-                mapColor = QColor("#d29a22");
+                mapColor = Theme::color("#d29a22");
             else if (!tx)
                 mapColor = QColor(AppConfig::instance().colors.uiTextDim);
             if (mapColor.isValid()) {
@@ -6577,7 +5633,7 @@ void MainWindow::refreshProjectTreeNow()
         myMaps->setText(0, tr("My maps  (%1)").arg(mapCount));
         myMaps->setData(0, kTreeFolderRole, true);
         myMaps->setFont(0, boldFont);
-        myMaps->setForeground(0, QColor("" + AppConfig::instance().colors.uiText.name() + ""));
+        myMaps->setForeground(0, AppConfig::instance().colors.uiText);
         myMaps->setExpanded(!isLargeProject);
         myMaps->setIcon(0, myMaps->isExpanded() ? iconFolderOpen : iconFolderClosed);
         myMaps->setFlags(myMaps->flags() & ~Qt::ItemIsSelectable);
@@ -6596,7 +5652,7 @@ void MainWindow::refreshProjectTreeNow()
                                       .arg(detected.size()));
             autoGroup->setData(0, kTreeFolderRole, true);
             autoGroup->setFont(0, boldFont);
-            autoGroup->setForeground(0, QColor("#d29922"));   // amber
+            autoGroup->setForeground(0, Theme::color("#d29922"));   // amber
             autoGroup->setExpanded(!isLargeProject);
             autoGroup->setIcon(0, autoGroup->isExpanded() ? iconFolderOpen : iconFolderClosed);
             autoGroup->setFlags(autoGroup->flags() & ~Qt::ItemIsSelectable);
@@ -6747,8 +5803,11 @@ void MainWindow::refreshProjectTreeNow()
         projItem->setData(0, Qt::UserRole,
                           QVariant::fromValue(static_cast<void *>(project)));
         projItem->setFont(0, boldFont);
+        projItem->setIcon(0, Icons::get(QStringLiteral("cpu"), project->isLinkedReference
+                                    ? Icons::Tint::Good : Icons::Tint::Text));
         projItem->setForeground(0, project->isLinkedReference
-                                    ? QColor("#3fb950") : QColor("" + AppConfig::instance().colors.uiAccent.lighter(140).name() + ""));
+                                    ? Theme::tone(Theme::Tone::Good)
+                                    : AppConfig::instance().colors.uiText);
         projItem->setExpanded(true);
 
         // ECU info row
@@ -6757,9 +5816,9 @@ void MainWindow::refreshProjectTreeNow()
             QString ecuText = project->ecuType;
             if (project->year > 0) ecuText += "  " + QString::number(project->year);
             ecuItem->setText(0, ecuText);
-            QFont ef("Segoe UI", qMax(7, headerSize - 2)); ef.setItalic(true);
+            QFont ef(Theme::uiFamily(), qMax(9, headerSize - 1)); ef.setItalic(true);
             ecuItem->setFont(0, ef);
-            ecuItem->setForeground(0, QColor("" + AppConfig::instance().colors.uiTextDim.name() + ""));
+            ecuItem->setForeground(0, AppConfig::instance().colors.uiTextDim);
             ecuItem->setFlags(ecuItem->flags() & ~Qt::ItemIsSelectable);
         }
 
@@ -6767,9 +5826,9 @@ void MainWindow::refreshProjectTreeNow()
         {
             auto *hexItem = new QTreeWidgetItem(projItem);
             hexItem->setText(0, tr("Hexdump  ") + fmtSize(project->currentData.size()));
-            hexItem->setFont(0, QFont("Segoe UI", qMax(7, headerSize - 2)));
-            hexItem->setForeground(0, QColor("" + AppConfig::instance().colors.uiTextDim.name() + ""));
-            hexItem->setIcon(0, makeIcon("Hex", QColor("#6e7681"), 5));
+            hexItem->setFont(0, QFont(Theme::uiFamily(), qMax(9, headerSize - 1)));
+            hexItem->setForeground(0, AppConfig::instance().colors.uiTextDim);
+            hexItem->setIcon(0, Icons::get(QStringLiteral("binary")));
             hexItem->setData(0, Qt::UserRole,
                              QVariant::fromValue(static_cast<void *>(project)));
         }
@@ -6780,7 +5839,7 @@ void MainWindow::refreshProjectTreeNow()
             auto *linksItem = new QTreeWidgetItem(projItem);
             linksItem->setText(0, tr("Linked ROMs  (%1)").arg(project->linkedRoms.size()));
             linksItem->setFont(0, boldFont);
-            linksItem->setForeground(0, QColor("" + AppConfig::instance().colors.uiText.name() + ""));
+            linksItem->setForeground(0, AppConfig::instance().colors.uiText);
             linksItem->setExpanded(expandedGroups.contains("__linkedroms__"));
             linksItem->setFlags(linksItem->flags() & ~Qt::ItemIsSelectable);
             for (const auto &lr : project->linkedRoms) {
@@ -6791,11 +5850,11 @@ void MainWindow::refreshProjectTreeNow()
                 lrItem->setText(0, lbl);
                 lrItem->setFont(0, leafFont);
                 lrItem->setForeground(0, lr.isReference
-                    ? QColor("#3fb950")   // green for ORI
-                    : QColor("" + AppConfig::instance().colors.uiText.name() + ""));
+                    ? Theme::color("#3fb950")   // green for ORI
+                    : AppConfig::instance().colors.uiText);
                 lrItem->setIcon(0, lr.isReference
-                    ? makeIcon("◉", QColor("#3fb950"), 9)
-                    : makeIcon("◎", QColor("#6e7681"), 9));
+                    ? Icons::get(QStringLiteral("link-2"), Icons::Tint::Good)
+                    : Icons::get(QStringLiteral("link-2")));
                 lrItem->setFlags(lrItem->flags() & ~Qt::ItemIsSelectable);
             }
         }
@@ -6805,7 +5864,7 @@ void MainWindow::refreshProjectTreeNow()
             auto *versItem = new QTreeWidgetItem(projItem);
             versItem->setText(0, tr("Versions  (%1)").arg(project->versions.size()));
             versItem->setFont(0, boldFont);
-            versItem->setForeground(0, QColor("" + AppConfig::instance().colors.uiText.name() + ""));
+            versItem->setForeground(0, AppConfig::instance().colors.uiText);
             versItem->setExpanded(expandedGroups.contains("__versions__"));
             versItem->setFlags(versItem->flags() & ~Qt::ItemIsSelectable);
             for (int vi = 0; vi < project->versions.size(); ++vi) {
@@ -6814,8 +5873,8 @@ void MainWindow::refreshProjectTreeNow()
                 vItem->setText(0, v.name + "  "
                     + v.created.toString("dd/MM/yy HH:mm"));
                 vItem->setFont(0, leafFont);
-                vItem->setForeground(0, QColor("" + AppConfig::instance().colors.uiTextDim.name() + ""));
-                vItem->setIcon(0, makeIcon("\u25F7", QColor("#6e7681"), 9));
+                vItem->setForeground(0, AppConfig::instance().colors.uiTextDim);
+                vItem->setIcon(0, Icons::get(QStringLiteral("history")));
                 // Clickable: Qt::UserRole carries the Project*, UserRole+4
                 // flags this as a ProjectVersion snapshot with its index
                 // so onTreeItemClicked can call restoreVersion().
@@ -6832,7 +5891,7 @@ void MainWindow::refreshProjectTreeNow()
         auto *potMaps = new QTreeWidgetItem(projItem);
         potMaps->setText(0, tr("Potential maps  (0)"));
         potMaps->setFont(0, boldFont);
-        potMaps->setForeground(0, QColor("#7d8590"));
+        potMaps->setForeground(0, Theme::color("#7d8590"));
         potMaps->setExpanded(false);
         potMaps->setDisabled(true);
     }
@@ -6886,8 +5945,9 @@ void MainWindow::updateMapTreeEditorAccents()
     // Use opaque tints rather than translucent brushes: several platform
     // styles discard an item's alpha channel under QTreeWidget's stylesheet,
     // making the former marker effectively invisible.
-    const QColor openTint(QStringLiteral("#153a55"));
-    const QColor activeTint(QStringLiteral("#1f5f84"));
+    const AppColors &palette = AppConfig::instance().colors;
+    const QColor openTint   = Theme::blend(palette.uiAccent, palette.treeBg, 0.07);
+    const QColor activeTint = Theme::blend(palette.uiAccent, palette.treeBg, 0.18);
 
     for (auto it = m_mapTreeItems.cbegin(); it != m_mapTreeItems.cend(); ++it) {
         QTreeWidgetItem *item = it.value();
@@ -8109,14 +7169,20 @@ void MainWindow::openMapEditor(const QByteArray &romData, const MapInfo &map,
         connect(ov, &MapEditorView::purposeRequested, this, [this, ov, target = QPointer<Project>(project)] {
             if (target) confirmPurpose(target, ov->map());
         });
-        const QString &desc = displayMap.description;
+        const QString desc = displayMap.description.simplified();
         QString title = desc.isEmpty() || desc == displayMap.name
                           ? displayMap.name
                           : displayMap.name + QStringLiteral("  \u2014  ") + desc;
         ov->setWindowTitle(title);
     }
 
-    auto *dock = new ads::CDockWidget(m_dockManager, ov->windowTitle());
+    // The tab shows the start of the title, its tooltip all of it
+    auto shortTitle = [](const QString &title) {
+        const QString line = title.simplified();
+        return line.size() <= 44 ? line : line.left(42).trimmed() + QStringLiteral("…");
+    };
+    auto *dock = new ads::CDockWidget(m_dockManager, shortTitle(ov->windowTitle()));
+    dock->setTabToolTip(ov->windowTitle());
     dock->setObjectName(QStringLiteral("mapEditor_%1")
                             .arg(mapTreeKey(project, map)));
     dock->setFeatures(ads::CDockWidget::DefaultDockWidgetFeatures
@@ -8124,8 +7190,10 @@ void MainWindow::openMapEditor(const QByteArray &romData, const MapInfo &map,
                       | ads::CDockWidget::CustomCloseHandling);
     dock->setMinimumSize(480, 320);
     dock->setWidget(ov, ads::CDockWidget::ForceNoScrollArea);
-    connect(ov, &QWidget::windowTitleChanged,
-            dock, &ads::CDockWidget::setWindowTitle);
+    connect(ov, &QWidget::windowTitleChanged, dock, [dock, shortTitle](const QString &title) {
+        dock->setWindowTitle(shortTitle(title));
+        dock->setTabToolTip(title);
+    });
     connect(ov, &MapEditorView::closeRequested,
             dock, &ads::CDockWidget::requestCloseDockWidget);
     connect(ov, &MapEditorView::floatToggleRequested,
@@ -8301,6 +7369,8 @@ void MainWindow::refreshRecentMapsStrip()
         delete item;
     }
 
+    // Nothing to offer yet: leave the room to the list.
+    m_recentMapsStrip->setVisible(!m_recentMaps.isEmpty());
     if (m_recentMaps.isEmpty()) {
         if (m_recentMapsEmpty) {
             m_recentMapsRow->addWidget(m_recentMapsEmpty);
@@ -8309,14 +7379,6 @@ void MainWindow::refreshRecentMapsStrip()
         m_recentMapsRow->addStretch();
         return;
     }
-
-    const QString chipSS = QString(
-        "QPushButton { background:#1c2330; color:" + AppConfig::instance().colors.uiText.name() + ";"
-        " border:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; border-radius:11px;"
-        " font-size:8pt; padding:0 8px; }"
-        "QPushButton:hover { border-color:" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; color:#ffffff;"
-        " background:#1f2a3d; }"
-        "QPushButton:pressed { background:" + AppConfig::instance().colors.uiAccent.name() + "; color:#ffffff; }");
 
     const int kMax = 5;
     int count = 0;
@@ -8334,8 +7396,7 @@ void MainWindow::refreshRecentMapsStrip()
 
         auto *chip = new QPushButton(shown);
         chip->setCursor(Qt::PointingHandCursor);
-        chip->setFixedHeight(24);
-        chip->setStyleSheet(chipSS);
+        chip->setObjectName(QStringLiteral("recentChip"));
         chip->setToolTip(name + QStringLiteral("  \u2014  ") + proj->displayName());
 
         connect(chip, &QPushButton::clicked, this, [this, proj, name]() {
@@ -9383,59 +8444,25 @@ void MainWindow::applyUiTheme()
 {
     const AppColors &c = AppConfig::instance().colors;
 
-    // Load the QSS template and substitute color placeholders
-    QFile qssFile(":/style.qss");
-    QString qss;
-    if (qssFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qss = QString::fromUtf8(qssFile.readAll());
-        qss.replace("${uiBg}",          c.uiBg.name());
-        qss.replace("${uiPanel}",       c.uiPanel.name());
-        qss.replace("${buttonBg}",      c.buttonBg.name());
-        qss.replace("${uiBorder}",      c.uiBorder.name());
-        qss.replace("${uiAccent}",      c.uiAccent.name());
-        qss.replace("${uiAccentHover}", c.uiAccent.lighter(120).name());
-        qss.replace("${uiAccentLight}", c.uiAccent.lighter(140).name());
-        qss.replace("${uiTextDim}",     c.uiTextDim.name());
-        qss.replace("${uiText}",        c.uiText.name());
-    }
-    qApp->setStyleSheet(qss);
+    // Widgets with a style sheet of their own keep the colours they were
+    // built with, so those are swapped first.
+    if (m_shownColors) Theme::restyleWidgets(*m_shownColors);
+    m_shownColors = std::make_unique<AppColors>(c);
+    qApp->setStyleSheet(Theme::appStyleSheet());
 
     // Dock chrome follows the theme too (rebuilds ADS's sheet from scratch,
     // so repeated re-themes never stack overrides).
     applyDockManagerTheme();
 
-    // Left panel & tree
-    auto hex = [](const QColor &col) { return col.name(); };
-    auto rgba = [](const QColor &col) {
-        return QString("rgba(%1,%2,%3,%4)")
-            .arg(col.red()).arg(col.green()).arg(col.blue())
-            .arg(QString::number(col.alphaF(), 'f', 2));
-    };
-    m_projectTree->setStyleSheet(QString(
-        "QTreeWidget { font-size:7pt; background:%1; color:%2;"
-        "  border:none; alternate-background-color:%3; }"
-        "QTreeWidget::item { padding-top:0px; padding-bottom:0px; min-height:14px; }"
-        "QTreeWidget::item:selected { background:%4; color:#ffffff; }"
-        "QTreeWidget::branch { background:%1; }"
-        "QHeaderView::section { background:%5; color:%6; font-size:7pt;"
-        "  border:none; border-bottom:1px solid %7; padding:2px 4px; }")
-        .arg(hex(c.treeBg))
-        .arg(hex(c.uiText))
-        .arg(hex(c.uiPanel))
-        .arg(rgba(c.treeSelected))
-        .arg(hex(c.uiPanel))
-        .arg(hex(c.uiTextDim))
-        .arg(hex(c.uiBorder)));
-
     // Update bar
     if (m_updateBar) {
-        m_updateBar->setStyleSheet(QString(
+        m_updateBar->setStyleSheet(Theme::css(QString(
             "QFrame{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,"
             "stop:0 rgba(%1,0.15), stop:0.5 rgba(%1,0.08), stop:1 rgba(%1,0.15));"
             "border-bottom:1px solid rgba(%1,0.4);padding:0}")
-            .arg(QString("%1,%2,%3").arg(c.uiAccent.red()).arg(c.uiAccent.green()).arg(c.uiAccent.blue())));
+            .arg(QString("%1,%2,%3").arg(c.uiAccent.red()).arg(c.uiAccent.green()).arg(c.uiAccent.blue()))));
         if (m_updateLabel)
-            m_updateLabel->setStyleSheet("color:" + c.uiText.name() + ";font-size:9pt;font-weight:500");
+            m_updateLabel->setStyleSheet(Theme::css("color:" + c.uiText.name() + ";font-size:10pt;font-weight:500"));
     }
 
     // Force full repaint on all open views — schedule a deferred
@@ -9741,9 +8768,9 @@ void MainWindow::actLinkRom()
         // Create a floating label below the button
         auto *tip = new QLabel(tr("  \u21d4  Cursors are now synchronized.\n"
                                   "       Click this button to unlink them."), this);
-        tip->setStyleSheet(
-            "QLabel { background:#1f3a6e; color:" + AppConfig::instance().colors.uiText.name() + "; border:1px solid " + AppConfig::instance().colors.uiAccent.lighter(140).name() + ";"
-            "  border-radius:6px; padding:8px 14px; font-size:9pt; }");
+        tip->setStyleSheet(Theme::css(
+            "QLabel { background:#1f3a6e; color:" + AppConfig::instance().colors.uiText.name() + "; border:1px solid " + Theme::tone(Theme::Tone::Accent).name() + ";"
+            "  border-radius:6px; padding:8px 14px; font-size:10pt; }"));
         tip->setWindowFlags(Qt::ToolTip);
         tip->setAttribute(Qt::WA_DeleteOnClose);
         tip->adjustSize();
@@ -9961,7 +8988,7 @@ void MainWindow::updateAutoSaveStatus()
     for (Project *p : m_projects) if (p->modified) { anyModified = true; break; }
     if (anyModified) {
         m_saveStatusLabel->setText(tr("\u25CF  Modified"));
-        m_saveStatusLabel->setStyleSheet("color:#d29922;font-weight:bold");
+        m_saveStatusLabel->setStyleSheet(Theme::css("color:#d29922;font-weight:bold"));
         return;
     }
     if (!m_lastAutoSaveTime.isValid()) {
@@ -9975,7 +9002,7 @@ void MainWindow::updateAutoSaveStatus()
     else if (secs < 3600) text = tr("\u2713  Saved %1m ago").arg(secs / 60);
     else                  text = tr("\u2713  Saved %1h ago").arg(secs / 3600);
     m_saveStatusLabel->setText(text);
-    m_saveStatusLabel->setStyleSheet("color:#3fb950;");
+    m_saveStatusLabel->setStyleSheet(Theme::css("color:#3fb950;"));
 }
 
 void MainWindow::closeEvent(QCloseEvent *e)
@@ -10092,17 +9119,35 @@ void MainWindow::applyDockManagerTheme()
     // ADS's bundled css paints tab chrome from QPalette gradients; this app
     // themes via stylesheet so the palette is meaningless. Flatten the dock
     // chrome with the theme's own colors instead of hardcoded dark ones.
-    m_dockManager->setStyleSheet(base + QString(
-        "\nads--CDockWidgetTab { background:%1; border-right:1px solid %2; }"
-        "\nads--CDockWidgetTab[activeTab=\"true\"] { background:%3; }"
-        "\nads--CDockWidgetTab QLabel { color:%4; }"
-        "\nads--CDockWidgetTab[activeTab=\"true\"] QLabel { color:%5; }"
-        "\nads--CDockAreaTitleBar { background:%1; border-bottom:1px solid %2; }"
-        "\nads--CDockWidget { background:%1; border-top:1px solid %2; }"
-        "\nads--CDockContainerWidget { background:%1; }"
-        "\nads--CDockAreaWidget { background:%1; }")
-        .arg(c.uiBg.name(), c.uiBorder.name(), c.uiPanel.name(),
-             c.uiTextDim.name(), c.uiText.name()));
+    const QString chrome = QStringLiteral(R"(
+ads--CDockContainerWidget, ads--CDockAreaWidget { background:%1; }
+ads--CDockWidget { background:%1; border:none; }
+ads--CDockAreaTitleBar { background:%2; border:none; border-bottom:1px solid %3; padding:0; }
+ads--CDockWidgetTab {
+    background:transparent; border:none; border-right:1px solid %3;
+    padding:0 4px; min-height:34px; qproperty-iconSize:14px 14px;
+}
+ads--CDockWidgetTab[activeTab="true"] { background:%1; }
+ads--CDockWidgetTab[focused="true"]   { background:%1; border-color:%3; }
+ads--CDockWidgetTab QLabel { color:%4; background:transparent; font-size:10pt; }
+ads--CDockWidgetTab[activeTab="true"] QLabel,
+ads--CDockWidgetTab[focused="true"] QLabel { color:%5; font-weight:600; }
+#tabCloseButton, ads--CTitleBarButton {
+    background:transparent; border:none; border-radius:5px; padding:3px; margin:0 3px 0 0;
+    qproperty-iconSize:12px 12px;
+}
+#tabCloseButton, ads--CDockWidgetTab[focused="true"] > #tabCloseButton { qproperty-icon:url(:/close.png); }
+ads--CDockWidgetTab[focused="true"] > #tabCloseButton:hover { background:%6; border:none; }
+ads--CDockAreaWidget[focused="true"] ads--CDockAreaTitleBar { background:%2; border-bottom:1px solid %3; }
+#dockAreaCloseButton { qproperty-icon:url(:/close.png); }
+#tabsMenuButton { qproperty-icon:url(:/arrow-down.png); }
+#tabsMenuButton::menu-indicator { image:none; }
+#detachGroupButton { qproperty-icon:url(:/detach.png); }
+#tabCloseButton:hover, ads--CTitleBarButton:hover { background:%6; }
+ads--CDockSplitter::handle { background:%3; }
+)").arg(c.uiBg.name(), c.toolbarBg.name(), c.uiBorder.name(), c.uiTextDim.name(),
+        c.uiText.name(), Theme::blend(c.uiText, c.uiPanel, 0.09).name());
+    m_dockManager->setStyleSheet(base + chrome);
 }
 
 void MainWindow::onScreenChanged(QScreen *scr)

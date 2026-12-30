@@ -78,7 +78,7 @@ BatchEditDlg::BatchEditDlg(const QByteArray &rom, const QByteArray &original, By
            "Functions: min, max, clamp, round, floor, ceil, abs, sqrt, if.   "
            "Example: if(xaxis > 3000, x * 1.05, x)"));
     m_help->setWordWrap(true);
-    m_help->setStyleSheet(QStringLiteral("color:%1;").arg(Theme::textMuted()));
+    m_help->setStyleSheet(Theme::css(QStringLiteral("color:%1;").arg(Theme::textMuted())));
     root->addWidget(m_help);
 
     m_useMin = new QCheckBox(tr("Not below"));
@@ -204,7 +204,7 @@ void BatchEditDlg::refresh()
         for (int c = 0; c < 6; ++c) {
             auto *item = new QTableWidgetItem(columns[c]);
             if (c == 5) {
-                item->setForeground(QColor(QLatin1String(Theme::warning)));
+                item->setForeground(Theme::color(QColor(QLatin1String(Theme::warning))));
                 item->setToolTip(columns[c]);
             }
             m_table->setItem(i, c, item);
@@ -226,8 +226,8 @@ void BatchEditDlg::refresh()
             text += QLatin1Char(' ') + tr("Careful: these maps use different units.");
     }
     m_summary->setText(text);
-    m_summary->setStyleSheet(blocked.isEmpty() ? QString()
-        : QStringLiteral("color:%1;").arg(QLatin1String(Theme::danger)));
+    m_summary->setStyleSheet(Theme::css(blocked.isEmpty() ? QString()
+        : QStringLiteral("color:%1;").arg(QLatin1String(Theme::danger))));
     m_apply->setEnabled(blocked.isEmpty() && changedCells > 0);
 }
 

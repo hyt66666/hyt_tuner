@@ -20,23 +20,23 @@ DtcDialog::DtcDialog(Project *project, QWidget *parent)
     setWindowTitle(tr("DTC Manager"));
     setMinimumSize(750, 500);
     resize(850, 600);
-    setStyleSheet(
+    setStyleSheet(Theme::css(
         "QDialog { background:#0d1117; }"
         "QLabel  { color:#c9d1d9; background:transparent; }"
         "QLineEdit { background:#161b22; color:#c9d1d9; border:1px solid #30363d;"
         "  border-radius:4px; padding:6px 10px; font-size:10pt; }"
         "QLineEdit:focus { border-color:#1f6feb; }"
         "QTableWidget { background:#0d1117; color:#c9d1d9; border:1px solid #21262d;"
-        "  gridline-color:#21262d; font-size:9pt; }"
+        "  gridline-color:#21262d; font-size:10pt; }"
         "QTableWidget::item { padding:4px 8px; }"
         "QTableWidget::item:selected { background:#1f6feb; }"
         "QHeaderView::section { background:#161b22; color:#8b949e; border:none;"
-        "  border-bottom:1px solid #30363d; padding:6px 8px; font-weight:bold; font-size:8pt; }"
+        "  border-bottom:1px solid #30363d; padding:6px 8px; font-weight:bold; font-size:9pt; }"
         "QPushButton { background:#21262d; color:#c9d1d9; border:1px solid #30363d;"
-        "  border-radius:5px; padding:6px 16px; font-size:9pt; }"
+        "  border-radius:5px; padding:6px 16px; font-size:10pt; }"
         "QPushButton:hover { border-color:#58a6ff; color:#58a6ff; }"
         "QPushButton:disabled { color:#484f58; border-color:#21262d; }"
-    );
+    ));
 
     buildUi();
     loadDtcEntries();
@@ -52,7 +52,7 @@ void DtcDialog::buildUi()
     // Header
     auto *hdr = new QLabel(
         QString::fromUtf8("\xe2\x9a\xa0 ") + tr("DTC Manager — Diagnostic Trouble Codes"), this);
-    hdr->setStyleSheet("color:#f0883e; font-size:13pt; font-weight:bold;");
+    hdr->setStyleSheet(Theme::css("color:#f0883e; font-size:13pt; font-weight:bold;"));
     root->addWidget(hdr);
 
     // Bosch notice
@@ -61,9 +61,9 @@ void DtcDialog::buildUi()
         tr("Alpha — currently supports Bosch ECUs only (MED17, ME17, EDC17). "
            "Requires A2L import with all VALUE maps selected."), this);
     notice->setWordWrap(true);
-    notice->setStyleSheet("color:#8b949e; font-size:8pt; padding:2px 4px;"
+    notice->setStyleSheet(Theme::css("color:#8b949e; font-size:9pt; padding:2px 4px;"
                           "background:rgba(255,255,255,0.03); border:1px solid #21262d;"
-                          "border-radius:4px;");
+                          "border-radius:4px;"));
     root->addWidget(notice);
 
     // Search bar
@@ -76,7 +76,7 @@ void DtcDialog::buildUi()
 
     // Stats
     m_stats = new QLabel(this);
-    m_stats->setStyleSheet("color:#8b949e; font-size:8pt;");
+    m_stats->setStyleSheet(Theme::css("color:#8b949e; font-size:9pt;"));
     root->addWidget(m_stats);
 
     // Table
@@ -111,16 +111,16 @@ void DtcDialog::buildUi()
     btnRow->setSpacing(8);
 
     m_btnToggle = new QPushButton(tr("Toggle Selected"), this);
-    m_btnToggle->setStyleSheet(
+    m_btnToggle->setStyleSheet(Theme::css(
         "QPushButton { background:#1f3a5f; color:#58a6ff; border-color:#1f6feb; }"
-        "QPushButton:hover { background:#1f6feb; color:white; }");
+        "QPushButton:hover { background:#1f6feb; color:white; }"));
     connect(m_btnToggle, &QPushButton::clicked, this, &DtcDialog::toggleSelected);
     btnRow->addWidget(m_btnToggle);
 
     m_btnAllOff = new QPushButton(tr("All OFF"), this);
-    m_btnAllOff->setStyleSheet(
+    m_btnAllOff->setStyleSheet(Theme::css(
         "QPushButton { background:#3d1f1f; color:#ff7b72; border-color:#da3633; }"
-        "QPushButton:hover { background:#da3633; color:white; }");
+        "QPushButton:hover { background:#da3633; color:white; }"));
     connect(m_btnAllOff, &QPushButton::clicked, this, [this]() {
         for (auto &e : m_entries) {
             if (e.hasCtlMsk) e.ctlMskCurrent = 0;
@@ -141,9 +141,9 @@ void DtcDialog::buildUi()
     btnRow->addStretch();
 
     m_btnApply = new QPushButton(tr("Apply Changes"), this);
-    m_btnApply->setStyleSheet(
+    m_btnApply->setStyleSheet(Theme::css(
         "QPushButton { background:#238636; color:white; border-color:#2ea043; font-weight:bold; }"
-        "QPushButton:hover { background:#2ea043; }");
+        "QPushButton:hover { background:#2ea043; }"));
     connect(m_btnApply, &QPushButton::clicked, this, &DtcDialog::applyChanges);
     btnRow->addWidget(m_btnApply);
 
@@ -330,22 +330,22 @@ void DtcDialog::populateTable(const QString &filter)
 
         // P-code
         auto *codeItem = new QTableWidgetItem(e.pCode.isEmpty() ? "—" : e.pCode);
-        codeItem->setForeground(e.pCode.isEmpty() ? QColor("#484f58") : QColor("#79c0ff"));
+        codeItem->setForeground(e.pCode.isEmpty() ? Theme::color("#484f58") : Theme::color("#79c0ff"));
         m_table->setItem(row, 1, codeItem);
 
         // DFC name
         auto *nameItem = new QTableWidgetItem(e.dfcName);
-        nameItem->setForeground(QColor("#c9d1d9"));
+        nameItem->setForeground(Theme::color("#c9d1d9"));
         m_table->setItem(row, 2, nameItem);
 
         // Control mask value
         auto *valItem = new QTableWidgetItem(
             QString("0x%1").arg(e.ctlMskCurrent, 2, 16, QChar('0')).toUpper());
         if (e.ctlMskCurrent != e.ctlMskOriginal) {
-            valItem->setForeground(QColor("#f0883e"));
+            valItem->setForeground(Theme::color("#f0883e"));
             valItem->setToolTip(tr("Original: 0x%1").arg(e.ctlMskOriginal, 2, 16, QChar('0')).toUpper());
         } else {
-            valItem->setForeground(e.isEnabled() ? QColor("#3fb950") : QColor("#ff7b72"));
+            valItem->setForeground(e.isEnabled() ? Theme::color("#3fb950") : Theme::color("#ff7b72"));
         }
         valItem->setTextAlignment(Qt::AlignCenter);
         m_table->setItem(row, 3, valItem);
@@ -401,7 +401,7 @@ void DtcDialog::populateTable(const QString &filter)
             desc.replace("_", " ");
         }
         auto *descItem = new QTableWidgetItem(desc);
-        descItem->setForeground(QColor("#8b949e"));
+        descItem->setForeground(Theme::color("#8b949e"));
         m_table->setItem(row, 4, descItem);
     }
 

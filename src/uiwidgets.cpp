@@ -5,7 +5,11 @@
  */
 
 #include "uiwidgets.h"
+#include "theme.h"
 
+#include <QEvent>
+#include <QDialogButtonBox>
+#include <QApplication>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
@@ -132,7 +136,7 @@ QString pillQss(const QString &kind)
         "  border: 1px solid %4;"
         "  border-radius: 9px;"
         "  padding: 1px 10px;"
-        "  font-size: 8pt;"
+        "  font-size: 9pt;"
         "  font-weight: bold;"
         "  letter-spacing: 0.5px;"
         "}")
@@ -177,9 +181,9 @@ QFrame *makeHeaderStrip(const QString &iconGlyph,
 {
     auto *strip = new QFrame(parent);
     strip->setObjectName("headerStrip");
-    strip->setStyleSheet(QStringLiteral(
+    strip->setStyleSheet(Theme::css(QStringLiteral(
         "QFrame#headerStrip { background: %1; border-bottom: 1px solid %2; }")
-        .arg(Theme::bgRoot(), Theme::borderSubtle()));
+        .arg(Theme::bgRoot(), Theme::borderSubtle())));
     strip->setFixedHeight(68);
 
     auto *lay = new QHBoxLayout(strip);
@@ -191,7 +195,7 @@ QFrame *makeHeaderStrip(const QString &iconGlyph,
         auto *tile = new QLabel(iconGlyph, strip);
         tile->setAlignment(Qt::AlignCenter);
         tile->setFixedSize(40, 40);
-        tile->setStyleSheet(QStringLiteral(
+        tile->setStyleSheet(Theme::css(QStringLiteral(
             "QLabel {"
             "  background: rgba(88, 166, 255, 0.12);"
             "  border: 1px solid rgba(88, 166, 255, 0.35);"
@@ -199,7 +203,7 @@ QFrame *makeHeaderStrip(const QString &iconGlyph,
             "  color: %1;"
             "  font-size: 18pt;"
             "  font-weight: bold;"
-            "}").arg(Theme::accent()));
+            "}").arg(Theme::accent())));
         lay->addWidget(tile, 0, Qt::AlignVCenter);
     }
 
@@ -207,13 +211,13 @@ QFrame *makeHeaderStrip(const QString &iconGlyph,
     col->setContentsMargins(0, 0, 0, 0);
     col->setSpacing(2);
     auto *titleLbl = new QLabel(title, strip);
-    titleLbl->setStyleSheet(QStringLiteral(
+    titleLbl->setStyleSheet(Theme::css(QStringLiteral(
         "color: %1; font-size: %2pt; font-weight: 800; letter-spacing: 1px; background: transparent;")
-        .arg(Theme::textPrimary()).arg(15));
+        .arg(Theme::textPrimary()).arg(15)));
     auto *subLbl = new QLabel(subtitle, strip);
-    subLbl->setStyleSheet(QStringLiteral(
+    subLbl->setStyleSheet(Theme::css(QStringLiteral(
         "color: %1; font-size: %2pt; letter-spacing: 0.4px; background: transparent;")
-        .arg(Theme::textMuted()).arg(Theme::captionPt));
+        .arg(Theme::textMuted()).arg(Theme::captionPt)));
     col->addWidget(titleLbl);
     col->addWidget(subLbl);
     lay->addLayout(col, 1);
@@ -261,10 +265,10 @@ QPushButton *makeFlatButton(const QString &text, QWidget *parent)
 QLabel *makeSectionHeader(const QString &text, QWidget *parent)
 {
     auto *l = new QLabel(text, parent);
-    l->setStyleSheet(QStringLiteral(
+    l->setStyleSheet(Theme::css(QStringLiteral(
         "color: %1; font-size: %2pt; font-weight: bold;"
         " letter-spacing: 2px; background: transparent;")
-        .arg(Theme::textMuted()).arg(Theme::captionPt));
+        .arg(Theme::textMuted()).arg(Theme::captionPt)));
     return l;
 }
 
@@ -284,7 +288,7 @@ QWidget *makeFormField(const QString &label,
                        QWidget *parent)
 {
     auto *w = new QWidget(parent);
-    w->setStyleSheet(QStringLiteral("background: transparent;"));
+    w->setStyleSheet(Theme::css(QStringLiteral("background: transparent;")));
     auto *lay = new QVBoxLayout(w);
     lay->setContentsMargins(0, 0, 0, 0);
     lay->setSpacing(4);
@@ -314,9 +318,9 @@ QWidget *makeFormField(const QString &label,
 
     if (!helper.isEmpty()) {
         auto *helpLbl = new QLabel(helper, w);
-        helpLbl->setStyleSheet(QStringLiteral(
+        helpLbl->setStyleSheet(Theme::css(QStringLiteral(
             "color: %1; font-size: %2pt; background: transparent;")
-            .arg(Theme::textMuted()).arg(Theme::captionPt));
+            .arg(Theme::textMuted()).arg(Theme::captionPt)));
         helpLbl->setWordWrap(true);
         lay->addWidget(helpLbl);
     }
@@ -324,17 +328,130 @@ QWidget *makeFormField(const QString &label,
     return w;
 }
 
+namespace {
+class DialogDefaults : public QObject {
+public:
+    using QObject::QObject;
+    bool eventFilter(QObject *o, QEvent *e) override
+    {
+        if (e->type() == QEvent::Polish) {
+            if (auto *box = qobject_cast<QDialogButtonBox *>(o))
+                for (QAbstractButton *b : box->buttons()) {
+                    auto *push = qobject_cast<QPushButton *>(b);
+                    if (push && !push->isDefault()
+                        && box->buttonRole(b) == QDialogButtonBox::RejectRole)
+                        push->setAutoDefault(false);
+                }
+        }
+        // In a dialog with a button box only its own buttons may be the main
+        // one: Qt would otherwise pick the first button it finds.
+        if (e->type() == QEvent::Show && !e->spontaneous())
+            if (auto *dialog = qobject_cast<QDialog *>(o)) pickMainButton(dialog);
+        return false;
+    }
+
+private:
+    static void pickMainButton(QDialog *dialog)
+    {
+        const auto boxes = dialog->findChildren<QDialogButtonBox *>();
+        if (boxes.isEmpty()) return;
+        QPushButton *main = nullptr;
+        QList<QPushButton *> others;
+        for (QPushButton *b : dialog->findChildren<QPushButton *>()) {
+            bool inBox = false;
+            for (QDialogButtonBox *box : boxes) inBox = inBox || box->isAncestorOf(b);
+            if (b->isDefault()) {
+                if (!inBox) return;          // chosen on purpose
+                main = b;
+            }
+            if (!inBox) others.append(b);
+        }
+        for (QPushButton *b : others) b->setAutoDefault(false);
+        if (main) {                          // tells the dialog about it, too
+            main->setDefault(false);
+            main->setDefault(true);
+        }
+    }
+};
+} // namespace
+
+FlowLayout::FlowLayout(QWidget *parent, int spacing, bool centered)
+    : QLayout(parent), m_centered(centered)
+{
+    setSpacing(spacing);
+    setContentsMargins(0, 0, 0, 0);
+}
+
+FlowLayout::~FlowLayout() { qDeleteAll(m_items); }
+
+QSize FlowLayout::sizeHint() const
+{
+    int w = 0, h = 0;
+    for (QLayoutItem *item : m_items) {
+        if (item->isEmpty()) continue;
+        w += item->sizeHint().width() + (w ? spacing() : 0);
+        h = qMax(h, item->sizeHint().height());
+    }
+    const QMargins m = contentsMargins();
+    return { w + m.left() + m.right(), h + m.top() + m.bottom() };
+}
+
+QSize FlowLayout::minimumSize() const
+{
+    QSize size;
+    for (QLayoutItem *item : m_items)
+        if (!item->isEmpty()) size = size.expandedTo(item->minimumSize());
+    const QMargins m = contentsMargins();
+    return size + QSize(m.left() + m.right(), m.top() + m.bottom());
+}
+
+int FlowLayout::arrange(const QRect &rect, bool apply) const
+{
+    const QRect area = rect.marginsRemoved(contentsMargins());
+    int y = area.top();
+    QList<QLayoutItem *> row;
+    int rowWidth = 0, rowHeight = 0;
+    auto finishRow = [&] {
+        if (row.isEmpty()) return;
+        int x = area.left() + (m_centered ? qMax(0, (area.width() - rowWidth) / 2) : 0);
+        for (QLayoutItem *item : row) {
+            const QSize s = item->sizeHint().boundedTo(QSize(qMax(1, area.width()), 16777215));
+            if (apply) item->setGeometry(QRect(QPoint(x, y + (rowHeight - s.height()) / 2), s));
+            x += s.width() + spacing();
+        }
+        y += rowHeight + spacing();
+        row.clear();
+        rowWidth = rowHeight = 0;
+    };
+    for (QLayoutItem *item : m_items) {
+        if (item->isEmpty()) continue;
+        const QSize s = item->sizeHint();
+        if (!row.isEmpty() && rowWidth + spacing() + s.width() > area.width()) finishRow();
+        rowWidth += s.width() + (row.isEmpty() ? 0 : spacing());
+        rowHeight = qMax(rowHeight, s.height());
+        row.append(item);
+    }
+    finishRow();
+    const QMargins m = contentsMargins();
+    return qMax(0, y - spacing() - area.top()) + m.top() + m.bottom();
+}
+
+void installDialogDefaults(QApplication *app)
+{
+    app->installEventFilter(new DialogDefaults(app));
+}
+
 QFont fixedFont(int pt)
 {
     QFont f = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-    f.setPointSize(pt);
+    f.setPointSize(Theme::pt(pt));
     return f;
 }
 
 QFont uiFont(int pt, int weight)
 {
-    QFont f("Segoe UI");
-    f.setPointSize(pt);
+    QFont f(Theme::uiFamily());
+    f.setPointSize(Theme::pt(pt));
     if (weight >= 0) f.setWeight(QFont::Weight(weight));
     return f;
 }
@@ -347,7 +464,7 @@ RiskyChangeConfirmDialog::RiskyChangeConfirmDialog(QWidget *parent)
     setModal(true);
     setMinimumSize(560, 480);
     resize(640, 540);
-    setStyleSheet(QStringLiteral(
+    setStyleSheet(Theme::css(QStringLiteral(
         "QDialog { background: %1; color: %2; }"
         "QLabel  { color: %2; background: transparent; }"
         "%3 %4 %5 %6 %7 %8 %9 %10 %11")
@@ -360,7 +477,7 @@ RiskyChangeConfirmDialog::RiskyChangeConfirmDialog(QWidget *parent)
              Theme::pillQss(QStringLiteral("neutral")),
              Theme::pillQss(QStringLiteral("warning")),
              Theme::pillQss(QStringLiteral("danger")))
-        + Theme::pillQss(QStringLiteral("info")));
+        + Theme::pillQss(QStringLiteral("info"))));
 
     m_actionText = tr("Apply");
 
@@ -386,8 +503,8 @@ RiskyChangeConfirmDialog::RiskyChangeConfirmDialog(QWidget *parent)
     titleFont.setBold(true);
     m_headlineLabel->setFont(titleFont);
     m_headlineLabel->setWordWrap(true);
-    m_headlineLabel->setStyleSheet(QStringLiteral("color: %1; background: transparent;")
-                                   .arg(Theme::textBright()));
+    m_headlineLabel->setStyleSheet(Theme::css(QStringLiteral("color: %1; background: transparent;")
+                                   .arg(Theme::textBright())));
     stripLay->addWidget(m_headlineLabel, 1);
 
     m_riskPill = makePill(QStringLiteral("CAUTION"), QStringLiteral("warning"),
@@ -402,8 +519,8 @@ RiskyChangeConfirmDialog::RiskyChangeConfirmDialog(QWidget *parent)
                                  Theme::spaceM, Theme::spaceM);
     m_descLabel = new QLabel(m_descCard);
     m_descLabel->setWordWrap(true);
-    m_descLabel->setStyleSheet(QStringLiteral(
-        "color: %1; background: transparent;").arg(Theme::textPrimary()));
+    m_descLabel->setStyleSheet(Theme::css(QStringLiteral(
+        "color: %1; background: transparent;").arg(Theme::textPrimary())));
     descLay->addWidget(m_descLabel);
     m_root->addWidget(m_descCard);
 
@@ -429,7 +546,7 @@ RiskyChangeConfirmDialog::RiskyChangeConfirmDialog(QWidget *parent)
     m_changesView->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     m_changesView->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
     m_changesView->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
-    m_changesView->setStyleSheet(QStringLiteral(
+    m_changesView->setStyleSheet(Theme::css(QStringLiteral(
         "QTableView { background: %1; color: %2; border: 1px solid %3;"
         "  gridline-color: %3; font-size: %4pt; }"
         "QTableView::item { padding: 4px 8px; }"
@@ -439,14 +556,14 @@ RiskyChangeConfirmDialog::RiskyChangeConfirmDialog(QWidget *parent)
         .arg(Theme::bgSunken(), Theme::textPrimary(), Theme::border())
         .arg(Theme::bodyPt)
         .arg(Theme::bgCard(), Theme::textMuted())
-        .arg(Theme::captionPt));
+        .arg(Theme::captionPt)));
     changesLay->addWidget(m_changesView);
 
     m_emptyChangesNote = new QLabel(tr("No per-cell breakdown available"), m_changesCard);
-    m_emptyChangesNote->setStyleSheet(QStringLiteral(
+    m_emptyChangesNote->setStyleSheet(Theme::css(QStringLiteral(
         "color: %1; font-size: %2pt; background: transparent;"
         " padding: %3px;")
-        .arg(Theme::textMuted()).arg(Theme::captionPt).arg(Theme::spaceS));
+        .arg(Theme::textMuted()).arg(Theme::captionPt).arg(Theme::spaceS)));
     m_emptyChangesNote->setAlignment(Qt::AlignCenter);
     m_emptyChangesNote->hide();
     changesLay->addWidget(m_emptyChangesNote);
@@ -455,7 +572,7 @@ RiskyChangeConfirmDialog::RiskyChangeConfirmDialog(QWidget *parent)
 
     // ── Snapshot option row (hidden by default) ─────────────────────────
     m_snapshotRow = new QFrame(this);
-    m_snapshotRow->setStyleSheet("background: transparent;");
+    m_snapshotRow->setStyleSheet(Theme::css("background: transparent;"));
     auto *snapLay = new QHBoxLayout(m_snapshotRow);
     snapLay->setContentsMargins(Theme::spaceS, 0, Theme::spaceS, 0);
     snapLay->setSpacing(Theme::spaceS);
@@ -463,16 +580,16 @@ RiskyChangeConfirmDialog::RiskyChangeConfirmDialog(QWidget *parent)
     m_snapshotCheck = new QCheckBox(tr("Save a version snapshot before applying"),
                                     m_snapshotRow);
     m_snapshotCheck->setChecked(true);
-    m_snapshotCheck->setStyleSheet(QStringLiteral(
+    m_snapshotCheck->setStyleSheet(Theme::css(QStringLiteral(
         "QCheckBox { color: %1; background: transparent; }"
         "QCheckBox::indicator { width: 14px; height: 14px; }")
-        .arg(Theme::textPrimary()));
+        .arg(Theme::textPrimary())));
     snapLay->addWidget(m_snapshotCheck);
 
     auto *helper = new QLabel(tr("(recommended — lets you undo)"), m_snapshotRow);
-    helper->setStyleSheet(QStringLiteral(
+    helper->setStyleSheet(Theme::css(QStringLiteral(
         "color: %1; font-size: %2pt; background: transparent;")
-        .arg(Theme::textMuted()).arg(Theme::captionPt));
+        .arg(Theme::textMuted()).arg(Theme::captionPt)));
     snapLay->addWidget(helper);
     snapLay->addStretch();
 
@@ -481,7 +598,7 @@ RiskyChangeConfirmDialog::RiskyChangeConfirmDialog(QWidget *parent)
 
     // ── Type-to-confirm row (hidden by default) ─────────────────────────
     m_typedRow = new QFrame(this);
-    m_typedRow->setStyleSheet("background: transparent;");
+    m_typedRow->setStyleSheet(Theme::css("background: transparent;"));
     auto *typedLay = new QHBoxLayout(m_typedRow);
     typedLay->setContentsMargins(Theme::spaceS, 0, Theme::spaceS, 0);
     typedLay->setSpacing(Theme::spaceS);
@@ -496,7 +613,7 @@ RiskyChangeConfirmDialog::RiskyChangeConfirmDialog(QWidget *parent)
 
     // ── Footer ──────────────────────────────────────────────────────────
     m_footerRow = new QFrame(this);
-    m_footerRow->setStyleSheet("background: transparent;");
+    m_footerRow->setStyleSheet(Theme::css("background: transparent;"));
     auto *footerLay = new QHBoxLayout(m_footerRow);
     footerLay->setContentsMargins(0, 0, 0, 0);
     footerLay->setSpacing(Theme::spaceS);
@@ -618,16 +735,16 @@ void RiskyChangeConfirmDialog::updateRiskVisuals()
         pillText  = tr("DESTRUCTIVE");
         break;
     }
-    m_riskEdge->setStyleSheet(QStringLiteral("background: %1;").arg(edgeColor));
+    m_riskEdge->setStyleSheet(Theme::css(QStringLiteral("background: %1;").arg(edgeColor)));
     m_riskPill->setText(pillText);
     m_riskPill->setProperty("kind", pillKind);
     m_riskPill->style()->unpolish(m_riskPill);
     m_riskPill->style()->polish(m_riskPill);
 
-    m_headerStrip->setStyleSheet(QStringLiteral(
+    m_headerStrip->setStyleSheet(Theme::css(QStringLiteral(
         "QFrame#riskHeaderStrip { background: %1; border: 1px solid %2;"
         " border-radius: %3px; }")
-        .arg(Theme::bgCard(), Theme::border()).arg(Theme::radiusCard));
+        .arg(Theme::bgCard(), Theme::border()).arg(Theme::radiusCard)));
 }
 
 void RiskyChangeConfirmDialog::rebuildPrimaryButton()

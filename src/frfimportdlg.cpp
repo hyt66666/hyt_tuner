@@ -5,6 +5,7 @@
  */
 
 #include "frfimportdlg.h"
+#include "theme.h"
 #include "appconfig.h"
 #include "io/vag/FrfExtractor.h"
 
@@ -34,8 +35,8 @@ FrfImportDlg::FrfImportDlg(const QString &containerPath, QWidget *parent)
     if (f.open(QIODevice::ReadOnly)) m_container = f.readAll();
 
     const AppColors &c = AppConfig::instance().colors;
-    setStyleSheet("QDialog{background:" + c.uiBg.name() + ";}"
-                  "QLabel{color:" + c.uiText.name() + ";}");
+    setStyleSheet(Theme::css("QDialog{background:" + c.uiBg.name() + ";}"
+                  "QLabel{color:" + c.uiText.name() + ";}"));
 
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(14, 14, 14, 12);
@@ -44,7 +45,7 @@ FrfImportDlg::FrfImportDlg(const QString &containerPath, QWidget *parent)
     m_fileLabel = new QLabel(tr("Container: %1  (%2 bytes)")
                                  .arg(QFileInfo(m_path).fileName())
                                  .arg(m_container.size()));
-    m_fileLabel->setStyleSheet("font-weight:bold;");
+    m_fileLabel->setStyleSheet(Theme::css("font-weight:bold;"));
     root->addWidget(m_fileLabel);
 
     auto *note = new QLabel(tr(
@@ -52,7 +53,7 @@ FrfImportDlg::FrfImportDlg(const QString &containerPath, QWidget *parent)
         "frf.key (XOR). Encrypted blocks additionally need a 32-byte AES file "
         "(16-byte key followed by 16-byte IV)."));
     note->setWordWrap(true);
-    note->setStyleSheet("color:#8b949e; font-size:8pt;");
+    note->setStyleSheet(Theme::css("color:#8b949e; font-size:9pt;"));
     root->addWidget(note);
 
     auto *grid = new QGridLayout();
@@ -68,7 +69,7 @@ FrfImportDlg::FrfImportDlg(const QString &containerPath, QWidget *parent)
         auto *lbl = new QLabel(label);
         edit = new QLineEdit();
         edit->setReadOnly(true);
-        edit->setStyleSheet(editStyle);
+        edit->setStyleSheet(Theme::css(editStyle));
         auto *btn = new QPushButton(tr("Browse…"));
         connect(btn, &QPushButton::clicked, this, slot);
         grid->addWidget(lbl,  row, 0);
@@ -85,10 +86,10 @@ FrfImportDlg::FrfImportDlg(const QString &containerPath, QWidget *parent)
     m_aesKeyEdit->setText(s.value("vag/aesKeyPath").toString());
 
     auto *btnExtract = new QPushButton(tr("Extract"));
-    btnExtract->setStyleSheet(
+    btnExtract->setStyleSheet(Theme::css(
         "QPushButton{background:" + c.uiAccent.name() + ";color:#fff;border:none;"
         "border-radius:4px;padding:5px 16px;font-weight:bold;}"
-        "QPushButton:hover{background:" + c.uiAccent.lighter(120).name() + ";}");
+        "QPushButton:hover{background:" + Theme::tone(Theme::Tone::Accent, true).darker(112).name() + ";}"));
     connect(btnExtract, &QPushButton::clicked, this, &FrfImportDlg::runExtract);
     auto *extractRow = new QHBoxLayout();
     extractRow->addStretch();
@@ -97,7 +98,7 @@ FrfImportDlg::FrfImportDlg(const QString &containerPath, QWidget *parent)
 
     m_statusLabel = new QLabel();
     m_statusLabel->setWordWrap(true);
-    m_statusLabel->setStyleSheet("color:#8b949e; font-size:8pt;");
+    m_statusLabel->setStyleSheet(Theme::css("color:#8b949e; font-size:9pt;"));
     root->addWidget(m_statusLabel);
 
     m_table = new QTableWidget(0, 4);
@@ -108,11 +109,11 @@ FrfImportDlg::FrfImportDlg(const QString &containerPath, QWidget *parent)
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
     m_table->verticalHeader()->setVisible(false);
-    m_table->setStyleSheet(
+    m_table->setStyleSheet(Theme::css(
         "QTableWidget{background:" + c.inputBg.name() + ";color:" + c.uiText.name() +
         ";gridline-color:" + c.uiBorder.name() + ";border:1px solid " + c.uiBorder.name() + ";}"
         "QHeaderView::section{background:" + c.uiPanel.name() + ";color:" + c.uiTextDim.name() +
-        ";border:none;padding:4px;}");
+        ";border:none;padding:4px;}"));
     connect(m_table, &QTableWidget::itemSelectionChanged, this, [this] {
         const int r = selectedDecodedRow();
         m_btnOpen->setEnabled(r >= 0);

@@ -107,7 +107,13 @@ public:
         Plan        = 2,   ///< Reject writes; the AI must explain instead
     };
 
+    // ── Appearance ──────────────────────────────────────────────────────────
+    // System, Light and Dark show the built-in Graphite pair; Custom shows
+    // whatever colors the user chose on the Colors page.
+    enum class Appearance { System = 0, Light = 1, Dark = 2, Custom = 3 };
+
     AppColors      colors;
+    Appearance     appearance = Appearance::System;
     WaveStyle      waveStyle;                               ///< 2D waveform draw style
     bool           showLongMapNames = true;                 ///< Map list: append the description to the short name
     PermissionMode aiPermissionMode = PermissionMode::Ask;  ///< AI assistant write-tool gate
@@ -171,6 +177,11 @@ signals:
 
 public:
     static void applyDefaults(AppColors &c);
+
+    static AppColors graphite(bool dark);
+    static bool      systemIsDark();
+    // The colors that belong to an appearance; Custom has none of its own.
+    static AppColors colorsFor(Appearance a);
 
 private:
     AppConfig();

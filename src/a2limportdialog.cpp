@@ -5,6 +5,7 @@
  */
 
 #include "a2limportdialog.h"
+#include "theme.h"
 #include "appconstants.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -264,7 +265,7 @@ void A2LImportDialog::addMapLeaf(QTreeWidgetItem *parent, int idx)
     item->setData(ColName, Qt::UserRole, idx);
     item->setToolTip(ColName, m.description.isEmpty() ? m.name : m.description);
 
-    QFont mono("Consolas", 9);
+    QFont mono(Theme::monoFamily(), Theme::pt(9));
     mono.setStyleHint(QFont::Monospace);
     item->setFont(ColAddress, mono);
     item->setTextAlignment(ColAddress, Qt::AlignRight | Qt::AlignVCenter);

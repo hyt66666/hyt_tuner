@@ -5,6 +5,7 @@
  */
 
 #include "savepoints/SavepointsPanel.h"
+#include "theme.h"
 
 #include "savepoints/SavepointManager.h"
 
@@ -63,21 +64,21 @@ void SavepointsPanel::buildUi()
 
     // ── Summary ──────────────────────────────────────────────────────
     m_summary = new QLabel();
-    m_summary->setStyleSheet("color:#8b949e; font-size:9pt;");
+    m_summary->setStyleSheet(Theme::css("color:#8b949e; font-size:10pt;"));
     root->addWidget(m_summary);
 
     // ── List ─────────────────────────────────────────────────────────
     m_list = new QListWidget();
     m_list->setAlternatingRowColors(true);
     m_list->setSelectionMode(QAbstractItemView::SingleSelection);
-    m_list->setStyleSheet(
+    m_list->setStyleSheet(Theme::css(
         "QListWidget {"
         "  background: #0d1117;"
         "  border: 1px solid #30363d;"
         "  border-radius: 4px;"
         "}"
         "QListWidget::item { padding: 6px 8px; border-bottom: 1px solid #21262d; }"
-        "QListWidget::item:selected { background: #1f6feb; color: white; }");
+        "QListWidget::item:selected { background: #1f6feb; color: white; }"));
     connect(m_list, &QListWidget::itemDoubleClicked,
             this, &SavepointsPanel::onItemDoubleClicked);
     connect(m_list, &QListWidget::itemSelectionChanged,

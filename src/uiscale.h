@@ -27,6 +27,7 @@ namespace UiScale {
 // QSettings keys (canonical store, rx14::appSettings()).
 inline constexpr auto kModeKey       = "ui/scaleMode";       // "auto" | "manual"
 inline constexpr auto kManualKey     = "ui/scale";           // double, 1.0 .. 3.0
+inline constexpr auto kTextKey       = "ui/textSize";        // double, 0.9 .. 1.5
 inline constexpr auto kLastScreenKey = "ui/lastScreenGeom";  // QRect of last screen
 
 // Pure recommendation formula (unit-testable, no Qt display objects).
@@ -53,6 +54,15 @@ double startupScale(const QRect &lastScreenGeom);
 // Mode / manual value with legacy-store fallback.
 QString mode();          // "auto" (default) or "manual"
 double  manualScale();   // clamped to [1.0, 3.0]
+
+// Size of the text alone, relative to the normal 1.0. It is fixed at startup,
+// so a change needs a restart like the scale does. On macOS it is carried by
+// the font resolution; elsewhere that would disturb the scaling of the
+// monitors, so there Theme multiplies the point sizes with pointFactor().
+double textSize();                // as stored in the settings
+double appliedTextSize();         // what this run was started with
+void   applyTextSizeAtStartup();  // call before QApplication exists
+double pointFactor();
 
 // The factor exported through QT_SCALE_FACTOR at startup (1.0 if none).
 double appliedScale();

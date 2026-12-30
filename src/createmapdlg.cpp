@@ -5,6 +5,7 @@
  */
 
 #include "createmapdlg.h"
+#include "theme.h"
 #include "appconstants.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -66,7 +67,7 @@ CreateMapDlg::CreateMapDlg(uint32_t startAddress, int selectionLength,
     grid->addWidget(new QLabel(tr("Start address:")), row, 0);
     m_addrEdit = new QLineEdit(QString("%1").arg(startAddress, 0, 16).toUpper());
     m_addrEdit->setMaximumWidth(120);
-    QFont mono("Consolas", 10);
+    QFont mono(Theme::monoFamily(), Theme::pt(10));
     m_addrEdit->setFont(mono);
     grid->addWidget(m_addrEdit, row, 1);
     row++;
@@ -109,7 +110,7 @@ CreateMapDlg::CreateMapDlg(uint32_t startAddress, int selectionLength,
 
     // ── Preview ─────────────────────────────────────────────────────
     m_previewLabel = new QLabel();
-    m_previewLabel->setStyleSheet("color:#6b7a96; font-size:9pt; padding:8px;");
+    m_previewLabel->setStyleSheet(Theme::css("color:#6b7a96; font-size:10pt; padding:8px;"));
     lay->addWidget(m_previewLabel);
 
     lay->addStretch();
@@ -118,15 +119,15 @@ CreateMapDlg::CreateMapDlg(uint32_t startAddress, int selectionLength,
     auto *btnRow = new QHBoxLayout();
     auto *okBtn = new QPushButton(tr("Create Map"));
     okBtn->setDefault(true);
-    okBtn->setStyleSheet(
+    okBtn->setStyleSheet(Theme::css(
         "QPushButton{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #3a91d0,stop:1 #2563eb);"
         "color:white;border:none;border-radius:8px;padding:10px 32px;font-weight:700}"
-        "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #4da8e8,stop:1 #3b7bf5)}");
+        "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #4da8e8,stop:1 #3b7bf5)}"));
     auto *cancelBtn = new QPushButton(tr("Cancel"));
-    cancelBtn->setStyleSheet(
+    cancelBtn->setStyleSheet(Theme::css(
         "QPushButton{background:rgba(15,22,41,0.6);border:1px solid rgba(231,238,252,0.1);"
         "color:#a9b6d3;border-radius:8px;padding:10px 24px}"
-        "QPushButton:hover{border-color:#3a91d0;color:#e7eefc}");
+        "QPushButton:hover{border-color:#3a91d0;color:#e7eefc}"));
     btnRow->addStretch();
     btnRow->addWidget(cancelBtn);
     btnRow->addWidget(okBtn);

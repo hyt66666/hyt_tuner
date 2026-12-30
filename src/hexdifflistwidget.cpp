@@ -5,6 +5,7 @@
  */
 
 #include "hexdifflistwidget.h"
+#include "theme.h"
 
 #include <QAbstractTableModel>
 #include <QTableView>
@@ -50,7 +51,7 @@ static const QFont &monoFont()
         QFont ff(QStringLiteral("Consolas"));
         ff.setStyleHint(QFont::Monospace);
         ff.setFixedPitch(true);
-        ff.setPointSize(9);
+        ff.setPointSize(Theme::pt(10));
         return ff;
     }();
     return f;
@@ -193,17 +194,17 @@ HexDiffListWidget::HexDiffListWidget(QWidget *parent)
     : QWidget(parent)
 {
     setAttribute(Qt::WA_StyledBackground, true);
-    setStyleSheet(QStringLiteral("HexDiffListWidget { background:#0d1117; }"));
+    setStyleSheet(Theme::css(QStringLiteral("HexDiffListWidget { background:#0d1117; }")));
 
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(0, 0, 0, 0);
     root->setSpacing(0);
 
     m_titleLabel = new QLabel(tr("Differences (0)"), this);
-    m_titleLabel->setStyleSheet(QStringLiteral(
+    m_titleLabel->setStyleSheet(Theme::css(QStringLiteral(
         "QLabel { background:#0d1117; color:#58a6ff; font-weight:bold;"
         " font-size:11pt; padding:4px;"
-        " border-bottom:1px solid #30363d; }"));
+        " border-bottom:1px solid #30363d; }")));
     root->addWidget(m_titleLabel);
 
     // Stacked area: table page + empty-state page.
@@ -240,7 +241,7 @@ HexDiffListWidget::HexDiffListWidget(QWidget *parent)
     hh->setSectionResizeMode(1, QHeaderView::Interactive);
     hh->setSectionResizeMode(2, QHeaderView::Stretch);
 
-    m_view->setStyleSheet(QStringLiteral(
+    m_view->setStyleSheet(Theme::css(QStringLiteral(
         "QTableView { background:#0d1117; color:#c9d1d9;"
         " border:1px solid #30363d;"
         " alternate-background-color:#161b22;"
@@ -248,13 +249,13 @@ HexDiffListWidget::HexDiffListWidget(QWidget *parent)
         "QTableView::item:selected { background:#1f6feb; color:white; }"
         "QHeaderView::section { background:#161b22; color:#8b949e;"
         " padding:4px 6px; border:none;"
-        " border-bottom:1px solid #30363d; font-weight:normal; }"));
+        " border-bottom:1px solid #30363d; font-weight:normal; }")));
 
     m_emptyLabel = new QLabel(tr("No differences to list."), stackHost);
     m_emptyLabel->setAlignment(Qt::AlignCenter);
-    m_emptyLabel->setStyleSheet(QStringLiteral(
+    m_emptyLabel->setStyleSheet(Theme::css(QStringLiteral(
         "QLabel { background:#0d1117; color:#8b949e;"
-        " font-size:10pt; padding:12px; }"));
+        " font-size:10pt; padding:12px; }")));
 
     stack->addWidget(m_view);        // index 0
     stack->addWidget(m_emptyLabel);  // index 1

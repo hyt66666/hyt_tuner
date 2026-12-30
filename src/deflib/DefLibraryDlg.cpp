@@ -90,6 +90,7 @@ DefLibraryDlg::DefLibraryDlg(DefLibrary &library, Project *project, QWidget *par
     m_compareButton = new QPushButton(tr("Compare with current project"));
     m_compareButton->setToolTip(tr("Looks for known maps in the open project"));
     auto *close = new QPushButton(tr("Close"));
+    close->setAutoDefault(false);
     for (auto *b : {current, files, saved, m_remove}) { b->setAutoDefault(false); bottom->addWidget(b); }
     bottom->addStretch(1);
     m_compareButton->setAutoDefault(false);

@@ -5,6 +5,8 @@
  */
 
 #include "hexcomparedlg.h"
+#include "icons.h"
+#include "theme.h"
 #include "hexwidget.h"
 #include "project.h"
 
@@ -97,13 +99,17 @@ void HexCompareDlg::buildUi()
     auto *nav = new QHBoxLayout();
     nav->setSpacing(4);
     m_clusterLbl = new QLabel(tr("no clusters"));
-    m_clusterLbl->setStyleSheet(QStringLiteral("color:#c9d1d9; font-weight:600;"));
-    auto *btnFirst = new QPushButton(QStringLiteral("⏮"));
-    auto *btnPrev  = new QPushButton(QStringLiteral("◀"));
-    auto *btnNext  = new QPushButton(QStringLiteral("▶"));
-    auto *btnLast  = new QPushButton(QStringLiteral("⏭"));
+    m_clusterLbl->setStyleSheet(Theme::css(QStringLiteral("color:#c9d1d9; font-weight:600;")));
+    auto *btnFirst = new QPushButton(Icons::get(QStringLiteral("chevrons-left")), QString());
+    auto *btnPrev  = new QPushButton(Icons::get(QStringLiteral("chevron-left")), QString());
+    auto *btnNext  = new QPushButton(Icons::get(QStringLiteral("chevron-right")), QString());
+    auto *btnLast  = new QPushButton(Icons::get(QStringLiteral("chevrons-right")), QString());
     for (auto *b : {btnFirst, btnPrev, btnNext, btnLast})
-        b->setMaximumWidth(36);
+    {
+        b->setFixedSize(34, 28);
+        b->setStyleSheet(QStringLiteral("padding:0;"));
+        b->setAutoDefault(false);
+    }
     btnFirst->setToolTip(tr("Jump to first difference cluster"));
     btnPrev ->setToolTip(tr("Previous cluster"));
     btnNext ->setToolTip(tr("Next cluster"));
@@ -315,9 +321,9 @@ void HexCompareDlg::updateDiffCount()
     const double diffPct  = n > 0 ? (double(diff) * 100.0 / double(n)) : 0.0;
     const double matchPct = 100.0 - diffPct;
     QString color;
-    if      (matchPct >= 95.0) color = QStringLiteral("#3fb950");   // green
-    else if (matchPct >= 70.0) color = QStringLiteral("#d29922");   // amber
-    else                       color = QStringLiteral("#f85149");   // red
+    if      (matchPct >= 95.0) color = Theme::tone(Theme::Tone::Good).name();   // green
+    else if (matchPct >= 70.0) color = Theme::tone(Theme::Tone::Attention).name();   // amber
+    else                       color = Theme::tone(Theme::Tone::Bad).name();   // red
     m_status->setTextFormat(Qt::RichText);
     m_status->setText(QStringLiteral(
         "<b>Byte-level match:</b> "

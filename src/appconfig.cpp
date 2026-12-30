@@ -9,6 +9,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocale>
@@ -16,9 +17,10 @@
 #include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QStyleHints>
 #include <algorithm>
 
-AppConfig::AppConfig() { applyDefaults(colors); }
+AppConfig::AppConfig() { colors = graphite(false); }
 
 AppConfig &AppConfig::instance()
 {
@@ -84,6 +86,75 @@ void AppConfig::applyDefaults(AppColors &c)
     c.buttonText   = QColor(139, 148, 158);
     c.inputBg      = QColor(22,  27,  34);
     c.inputBorder  = QColor(48,  54,  61);
+}
+
+// ── Graphite: the default pair ───────────────────────────────────────────────
+// Neutral greys carry the interface. Colour is kept for meaning: amber marks
+// what was changed or needs a look, green what is fine, red what is wrong.
+AppColors AppConfig::graphite(bool dark)
+{
+    AppColors c;
+    applyDefaults(c);
+
+    c.uiBg        = dark ? "#18181a" : "#ffffff";
+    c.uiPanel     = dark ? "#202023" : "#f7f7f8";
+    c.buttonBg    = dark ? "#2a2a2e" : "#efeff2";
+    c.uiBorder    = dark ? "#36363b" : "#dfdfe4";
+    c.uiText      = dark ? "#ececef" : "#1a1a1d";
+    c.uiTextDim   = dark ? "#a9a9b2" : "#5a5a64";
+    c.uiAccent    = dark ? "#4474e6" : "#2f6bee";
+    c.topBarBg    = dark ? "#1f1f22" : "#f6f6f7";
+    c.toolbarBg   = dark ? "#212124" : "#f8f8f9";
+    c.statusBarBg = dark ? "#1e1e21" : "#f5f5f6";
+    c.treeBg      = dark ? "#1c1c1f" : "#fbfbfc";
+    c.treeSelected = dark ? "#33425f" : "#dfe8fd";
+    c.buttonText  = dark ? "#d6d6da" : "#2c2c31";
+    c.inputBg     = dark ? "#19191c" : "#fefefe";
+    c.inputBorder = dark ? "#3a3a40" : "#d8d8de";
+
+    c.hexBg         = c.uiBg;
+    c.hexText       = dark ? "#d9d9de" : "#2a2a2f";
+    c.hexModified   = dark ? "#f0a63c" : "#a85f06";
+    c.hexSelected   = dark ? "#3563d6" : "#2f6bee";
+    c.hexOffset     = dark ? "#7f7f8a" : "#8a8a94";
+    c.hexHeaderBg   = c.uiPanel;
+    c.hexHeaderText = dark ? "#8d8d98" : "#6c6c76";
+    c.hexBarDefault = dark ? "#55555d" : "#c6c6ce";
+
+    c.mapCellBg       = c.uiBg;
+    c.mapCellText     = c.uiText;
+    c.mapCellModified = c.hexModified;
+    c.mapGridLine     = dark ? "#2c2c30" : "#ececef";
+    c.mapAxisXBg = c.mapAxisYBg = c.uiPanel;
+    c.mapAxisXText = c.mapAxisYText = c.uiTextDim;
+
+    c.waveBg         = c.uiBg;
+    c.waveGridMajor  = dark ? "#303035" : "#e4e4e8";
+    c.waveGridMinor  = dark ? "#232326" : "#f1f1f3";
+    c.waveLine       = dark ? "#6f9aff" : "#2f6bee";
+    c.waveOverviewBg = c.uiPanel;
+
+    if (!dark) {                              // pale colours vanish on white
+        const char *band[] = { "#d64550", "#2f6bee", "#1a9a68", "#d08a12", "#7a55d6" };
+        for (int i = 0; i < 5; ++i) c.mapBand[i] = band[i];
+        const char *row[] = { "#2f6bee", "#d9771a", "#1a9a68", "#cc3b48",
+                              "#7a55d6", "#128f94", "#a98208", "#96613a" };
+        for (int i = 0; i < 8; ++i) c.waveRow[i] = row[i];
+    }
+    return c;
+}
+
+bool AppConfig::systemIsDark()
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    if (qGuiApp) return qGuiApp->styleHints()->colorScheme() == Qt::ColorScheme::Dark;
+#endif
+    return false;
+}
+
+AppColors AppConfig::colorsFor(Appearance a)
+{
+    return graphite(a == Appearance::Dark || (a == Appearance::System && systemIsDark()));
 }
 
 // ── Theme Presets ────────────────────────────────────────────────────────────
@@ -488,7 +559,9 @@ static AppColors paper()
 const QVector<ColorTheme> &ColorThemes::all()
 {
     static QVector<ColorTheme> themes = {
-        { "midnight",  "Midnight (Default)", midnight() },
+        { "graphite-light", "Graphite Light", AppConfig::graphite(false) },
+        { "graphite-dark",  "Graphite Dark",  AppConfig::graphite(true) },
+        { "midnight",  "Midnight",           midnight() },
         { "ocean",     "Ocean Deep",         ocean() },
         { "forest",    "Dark Forest",        forest() },
         { "volcanic",  "Volcanic",           volcanic() },
@@ -563,6 +636,8 @@ void AppConfig::forEachColor(AppColors &c,
         fn(QString::fromUtf8(f.key), c.*(f.member));
 }
 
+static const QString kAppearanceKey = QStringLiteral("ui/appearance");
+
 void AppConfig::load()
 {
     QSettings s("CT14", "RX14");
@@ -575,6 +650,22 @@ void AppConfig::load()
         const QColor c(v);
         if (c.isValid()) target = c;
     });
+    // Versions before the Graphite themes stored the colors on every "Apply",
+    // chosen or not. Only colors that differ from their default are a choice.
+    const QVariant saved = rx14::appSettings().value(kAppearanceKey);
+    if (saved.isValid()) {
+        appearance = static_cast<Appearance>(qBound(0, saved.toInt(), 3));
+    } else {
+        bool chosen = false;
+        QHash<QString, QColor> plain;
+        forEachColor(def, [&](const QString &key, QColor &c) { plain.insert(key, c); });
+        forEachColor(colors, [&](const QString &key, QColor &c) {
+            if (plain.value(key).rgba() != c.rgba()) chosen = true;
+        });
+        appearance = chosen ? Appearance::Custom : Appearance::System;
+    }
+    if (appearance != Appearance::Custom) colors = colorsFor(appearance);
+
     showLongMapNames = s.value("display/showLongMapNames",
                                languageDefaultsToLongNames()).toBool();
 
@@ -620,9 +711,11 @@ void AppConfig::reapplyLanguageDefaults()
 void AppConfig::save()
 {
     QSettings s("CT14", "RX14");
-    forEachColor(colors, [&](const QString &key, QColor &c) {
-        s.setValue("colors/" + key, c.name(QColor::HexArgb));
-    });
+    rx14::appSettings().setValue(kAppearanceKey, static_cast<int>(appearance));
+    if (appearance == Appearance::Custom)
+        forEachColor(colors, [&](const QString &key, QColor &c) {
+            s.setValue("colors/" + key, c.name(QColor::HexArgb));
+        });
     // Persist only an explicit deviation from the language default — while
     // the key is absent the default keeps tracking the UI language.
     if (s.contains("display/showLongMapNames")
@@ -641,7 +734,8 @@ void AppConfig::save()
 
 void AppConfig::resetToDefaults()
 {
-    applyDefaults(colors);
+    appearance = Appearance::System;
+    colors = colorsFor(appearance);
     waveStyle = WaveStyle();
     emit colorsChanged();
 }

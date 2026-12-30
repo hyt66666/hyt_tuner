@@ -5,6 +5,7 @@
  */
 
 #include "romlinkdialog.h"
+#include "theme.h"
 #include "appconstants.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -76,7 +77,7 @@ void RomLinkDialog::buildPage0()
         "<b>Step 1 — Select a ROM file to link.</b><br>"
         "The linker will locate each A2L map in the target ROM automatically."));
     info->setWordWrap(true);
-    info->setStyleSheet("color:#c9d1d9;");
+    info->setStyleSheet(Theme::css("color:#c9d1d9;"));
     vl->addWidget(info);
 
     // Form
@@ -96,7 +97,7 @@ void RomLinkDialog::buildPage0()
     m_labelEdit->setPlaceholderText(tr("e.g. Panamera ORI"));
 
     m_refCheck = new QCheckBox(tr("Mark as reference / factory ROM"));
-    m_refCheck->setStyleSheet("color:#8b949e;");
+    m_refCheck->setStyleSheet(Theme::css("color:#8b949e;"));
 
     form->addRow(tr("ROM file:"),  pathRow);
     form->addRow(tr("Label:"),     m_labelEdit);
@@ -112,8 +113,8 @@ void RomLinkDialog::buildPage0()
 
     m_log = new QPlainTextEdit();
     m_log->setReadOnly(true);
-    m_log->setFont(QFont("Consolas", 8));
-    m_log->setStyleSheet("background:#0d1117; color:#8b949e; border:1px solid #21262d;");
+    m_log->setFont(QFont(Theme::monoFamily(), Theme::pt(9)));
+    m_log->setStyleSheet(Theme::css("background:#0d1117; color:#8b949e; border:1px solid #21262d;"));
     m_log->hide();
     vl->addWidget(m_log, 1);
 
@@ -136,7 +137,7 @@ void RomLinkDialog::buildPage1(const RomLinkSession &session)
 
     m_summaryL = new QLabel();
     m_summaryL->setWordWrap(true);
-    m_summaryL->setStyleSheet("color:#c9d1d9;");
+    m_summaryL->setStyleSheet(Theme::css("color:#c9d1d9;"));
     vl->addWidget(m_summaryL);
 
     m_table = new QTableWidget();
@@ -150,10 +151,10 @@ void RomLinkDialog::buildPage1(const RomLinkSession &session)
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setAlternatingRowColors(true);
     m_table->setRowCount(session.results.size());
-    m_table->setStyleSheet(
+    m_table->setStyleSheet(Theme::css(
         "QTableWidget { background:#0d1117; color:#c9d1d9; gridline-color:#21262d; }"
         "QTableWidget::item:alternate { background:#161b22; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }");
+        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }"));
 
     for (int i = 0; i < session.results.size(); ++i) {
         const auto &r = session.results[i];

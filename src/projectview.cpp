@@ -5,6 +5,7 @@
  */
 
 #include "projectview.h"
+#include "theme.h"
 #include "deflib/DefLibrary.h"
 #include "createmapdlg.h"
 #include <QVBoxLayout>
@@ -34,26 +35,17 @@ ProjectView::ProjectView(QWidget *parent)
     // ── Top bar: title, version, address ──────────────────────────────
     auto *topBar = new QWidget();
     topBar->setObjectName("pvTopBar");
-    topBar->setStyleSheet(
-        "#pvTopBar { background:#161b22; border-bottom:1px solid #30363d; }");
     auto *topLay = new QHBoxLayout(topBar);
-    topLay->setContentsMargins(8, 4, 8, 4);
+    topLay->setContentsMargins(12, 7, 12, 7);
     topLay->setSpacing(8);
 
     m_titleLabel = new QLabel(tr("No project"));
-    m_titleLabel->setStyleSheet(
-        "color:#58a6ff; font-weight:bold; font-size:10pt; background:transparent;");
+    m_titleLabel->setObjectName(QStringLiteral("pvTitle"));
     topLay->addWidget(m_titleLabel);
     topLay->addStretch();
 
-    auto mkLbl = [](const QString &t) {
-        auto *l = new QLabel(t);
-        l->setStyleSheet("color:#8b949e; background:transparent;");
-        return l;
-    };
-
     m_versionLabel = new QLabel(tr("Version:"));
-    m_versionLabel->setStyleSheet("color:#8b949e; background:transparent;");
+    m_versionLabel->setObjectName(QStringLiteral("dim"));
     topLay->addWidget(m_versionLabel);
     m_versionCombo = new QComboBox();
     m_versionCombo->setMinimumWidth(190);
@@ -64,10 +56,10 @@ ProjectView::ProjectView(QWidget *parent)
     m_btnAddVer->setToolTip(tr("Snapshot the current ROM state as a named version"));
     topLay->addWidget(m_btnAddVer);
 
-    topLay->addWidget(mkLbl("|"));
+    topLay->addSpacing(8);
 
     m_cmpLabel = new QLabel(tr("Compare with:"));
-    m_cmpLabel->setStyleSheet("color:#8b949e; background:transparent;");
+    m_cmpLabel->setObjectName(QStringLiteral("dim"));
     topLay->addWidget(m_cmpLabel);
 
     m_cmpCombo = new QComboBox();
@@ -75,14 +67,14 @@ ProjectView::ProjectView(QWidget *parent)
     m_cmpCombo->setToolTip(tr("Select ROM to compare against current data"));
     topLay->addWidget(m_cmpCombo);
 
-    topLay->addWidget(mkLbl("|"));
+    topLay->addSpacing(8);
     m_gotoLabel = new QLabel(tr("Go to:"));
-    m_gotoLabel->setStyleSheet("color:#8b949e; background:transparent;");
+    m_gotoLabel->setObjectName(QStringLiteral("dim"));
     topLay->addWidget(m_gotoLabel);
     m_addressInput = new QLineEdit();
     m_addressInput->setPlaceholderText("0x00000000");
-    m_addressInput->setFixedWidth(110);
-    m_addressInput->setFont(QFont("Consolas", 9));
+    m_addressInput->setFixedWidth(120);
+    m_addressInput->setFont(QFont(Theme::monoFamily(), Theme::pt(10)));
     topLay->addWidget(m_addressInput);
 
     root->addWidget(topBar);
@@ -100,14 +92,8 @@ ProjectView::ProjectView(QWidget *parent)
     // ── OLS-style bottom tab bar ───────────────────────────────────
     m_tabBar = new QTabBar();
     m_tabBar->setObjectName("viewTabBar");
-    m_tabBar->setStyleSheet(
-        "QTabBar          { background:#161b22; border-top:1px solid #30363d; }"
-        "QTabBar::tab     { background:#161b22; color:#8b949e;"
-        "                   border:none; border-right:1px solid #30363d;"
-        "                   padding:4px 20px; font-size:9pt; }"
-        "QTabBar::tab:selected     { background:#0d1117; color:#58a6ff;"
-        "                           border-top:2px solid #1f6feb; }"
-        "QTabBar::tab:hover:!selected { background:#21262d; color:#c9d1d9; }");
+    m_tabBar->setDrawBase(false);
+    m_tabBar->setExpanding(false);
     m_tabBar->addTab(tr("Text"));
     m_tabBar->addTab(tr("2d"));
     m_tabBar->addTab(tr("3d"));
@@ -135,10 +121,6 @@ ProjectView::ProjectView(QWidget *parent)
             this, [this](const QPoint &pos) {
         if (!m_project) return;
         QMenu menu(m_versionCombo);
-        menu.setStyleSheet(
-            "QMenu { background:#21262d; color:#e6edf3; "
-            "  border:1px solid #30363d; }"
-            "QMenu::item:selected { background:#1f6feb; }");
         // -1 == Current (working).  0..N-1 map onto Project::versions[i].
         const int n = m_project->versions.size();
         if (n > 0) {
@@ -695,9 +677,9 @@ void ProjectView::buildEmptyState()
 
     m_emptyState = new QWidget(m_viewStack);
     m_emptyState->setObjectName("pvEmptyState");
-    m_emptyState->setStyleSheet(
+    m_emptyState->setStyleSheet(Theme::css(
         "#pvEmptyState { background:#161b22; border:1px solid #30363d; border-radius:10px; }"
-        "QLabel { background:transparent; }");
+        "QLabel { background:transparent; }"));
     m_emptyState->setAttribute(Qt::WA_StyledBackground, true);
     m_emptyState->hide();
 
@@ -717,10 +699,10 @@ void ProjectView::buildEmptyState()
         closeBtn->setToolTip(tr("Dismiss — don't show this hint again for this project"));
         closeBtn->setCursor(Qt::PointingHandCursor);
         closeBtn->setFixedSize(24, 24);
-        closeBtn->setStyleSheet(
+        closeBtn->setStyleSheet(Theme::css(
             "QPushButton { background:transparent; color:#7d8590; border:none;"
             "  border-radius:12px; font-size:11pt; font-weight:bold; padding:0; }"
-            "QPushButton:hover { background:#30363d; color:#e6edf3; }");
+            "QPushButton:hover { background:#30363d; color:#e6edf3; }"));
         connect(closeBtn, &QPushButton::clicked, this, [this]() {
             if (!m_project) return;
             m_project->noMapsHintDismissed = true;
@@ -736,21 +718,21 @@ void ProjectView::buildEmptyState()
     icon->setAlignment(Qt::AlignCenter);
     {
         QFont f = icon->font();
-        f.setPointSize(36);
+        f.setPointSize(Theme::pt(36));
         icon->setFont(f);
     }
-    icon->setStyleSheet("color:#8b949e; background:transparent;");
+    icon->setObjectName(QStringLiteral("dim"));
     card->addWidget(icon);
 
     m_emptyTitle = new QLabel(tr("No maps in this project yet"));
     m_emptyTitle->setAlignment(Qt::AlignCenter);
     {
         QFont f = m_emptyTitle->font();
-        f.setPointSize(13);
+        f.setPointSize(Theme::pt(13));
         f.setBold(true);
         m_emptyTitle->setFont(f);
     }
-    m_emptyTitle->setStyleSheet("color:#e6edf3; background:transparent;");
+    m_emptyTitle->setStyleSheet(Theme::css("color:#e6edf3; background:transparent;"));
     card->addWidget(m_emptyTitle);
 
     m_emptyBody = new QLabel(
@@ -759,7 +741,7 @@ void ProjectView::buildEmptyState()
            "results will appear here as they're found."));
     m_emptyBody->setAlignment(Qt::AlignCenter);
     m_emptyBody->setWordWrap(true);
-    m_emptyBody->setStyleSheet("color:#8b949e; background:transparent; font-size:10pt;");
+    m_emptyBody->setStyleSheet(Theme::css("color:#8b949e; background:transparent; font-size:10pt;"));
     card->addWidget(m_emptyBody);
 
     auto *btnRow = new QHBoxLayout();
@@ -770,10 +752,10 @@ void ProjectView::buildEmptyState()
     m_emptyImportBtn->setCursor(Qt::PointingHandCursor);
     m_emptyImportBtn->setMinimumHeight(34);
     m_emptyImportBtn->setMinimumWidth(150);
-    m_emptyImportBtn->setStyleSheet(
+    m_emptyImportBtn->setStyleSheet(Theme::css(
         "QPushButton { background:#1f6feb; color:#fff; border:none;"
         "  border-radius:6px; padding:8px 18px; font-weight:bold; font-size:10pt; }"
-        "QPushButton:hover { background:#388bfd; }");
+        "QPushButton:hover { background:#388bfd; }"));
     connect(m_emptyImportBtn, &QPushButton::clicked, this, [this]() {
         triggerMainWindowAction("actImportA2L",
             QStringList{ tr("Import A2L…"), QStringLiteral("Import A2L…") });

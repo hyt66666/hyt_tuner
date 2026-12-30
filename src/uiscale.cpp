@@ -75,6 +75,8 @@ QVariant settingWithLegacyFallback(const char *key, const QVariant &def)
 
 namespace UiScale {
 
+static constexpr const char *kTextEnv = "RX14_TEXT_SIZE";
+
 double recommendedFromMetrics(double dipWidth, double physWidthMm,
                               double diagInches)
 {
@@ -132,6 +134,44 @@ double manualScale()
 {
     const double v = settingWithLegacyFallback(kManualKey, 1.0).toDouble();
     return std::clamp(v, kMinScale, kMaxScale);
+}
+
+double textSize()
+{
+    return std::clamp(settingWithLegacyFallback(kTextKey, 1.0).toDouble(), 0.8, 2.0);
+}
+
+double appliedTextSize()
+{
+    bool ok = false;
+    const double v = qEnvironmentVariable(kTextEnv).toDouble(&ok);
+    return (ok && v > 0.0) ? v : 1.0;
+}
+
+void applyTextSizeAtStartup()
+{
+    const double text = textSize();
+    qputenv(kTextEnv, QByteArray::number(text, 'g', 4));
+#ifdef Q_OS_MACOS
+    // All sizes in this program are points at 96 dpi, the Windows value. A Mac
+    // counts 72 points to the inch, which made every text a quarter too small
+    // there. The second variable keeps Qt from enlarging the whole interface
+    // along with the text; Retina and QT_SCALE_FACTOR do not depend on it.
+    if (!qEnvironmentVariableIsSet("QT_FONT_DPI")) {
+        qputenv("QT_FONT_DPI", QByteArray::number(qRound(96 * text)));
+        qputenv("QT_ENABLE_HIGHDPI_SCALING", "0");
+    }
+#endif
+}
+
+double pointFactor()
+{
+#ifdef Q_OS_MACOS
+    return 1.0;                     // the font resolution already carries it
+#else
+    static const double factor = appliedTextSize();
+    return factor;
+#endif
 }
 
 double appliedScale()
@@ -215,6 +255,9 @@ bool requestRestart()
     // recomputes its own scale instead of inheriting this process's factor.
     env.insert(QStringLiteral("RX14_RESTART"), QStringLiteral("1"));
     env.remove(QStringLiteral("QT_SCALE_FACTOR"));
+    env.remove(QStringLiteral("QT_FONT_DPI"));
+    env.remove(QStringLiteral("QT_ENABLE_HIGHDPI_SCALING"));
+    env.remove(QLatin1String(kTextEnv));
     proc.setProcessEnvironment(env);
     proc.startDetached();
     QCoreApplication::quit();

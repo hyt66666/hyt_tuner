@@ -180,9 +180,9 @@ private:
     int    m_plotHeight  = 0;
 
     static const int kYAxisW    = 64;
-    static const int kXAxisH    = 22;
+    static const int kXAxisH    = 24;
     static const int kOverviewH = 44;
-    static const int kControlsH = 32;
+    static const int kControlsH = 44;
 
     QVector<float>  m_overviewCache;
     QPixmap m_renderCache;           // cached full scene render (ROM waveform + overview)

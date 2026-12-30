@@ -5,6 +5,7 @@
  */
 
 #include "aitoolexecutor.h"
+#include "theme.h"
 
 #include <QJsonDocument>
 #include <QJsonArray>
@@ -2462,13 +2463,13 @@ QString AIToolExecutor::toolSetMapValues(const QJsonObject &input)
     QDialog dlg(qApp->activeWindow());
     dlg.setWindowTitle(QString("AI wants to modify: %1").arg(mapName));
     dlg.setMinimumSize(600, 400);
-    dlg.setStyleSheet("QDialog { background:#0d1117; color:#c9d1d9; }"
+    dlg.setStyleSheet(Theme::css("QDialog { background:#0d1117; color:#c9d1d9; }"
                       "QLabel  { color:#c9d1d9; }"
                       "QTableWidget { background:#161b22; color:#c9d1d9; gridline-color:#30363d; }"
                       "QHeaderView::section { background:#21262d; color:#c9d1d9; border:1px solid #30363d; }"
                       "QPushButton { background:#1f6feb; color:#fff; border-radius:4px; padding:4px 12px; }"
                       "QPushButton:hover { background:#388bfd; }"
-                      "QPushButton[text='Cancel'] { background:#21262d; }");
+                      "QPushButton[text='Cancel'] { background:#21262d; }"));
 
     QVBoxLayout *vlay = new QVBoxLayout(&dlg);
 
@@ -2504,9 +2505,9 @@ QString AIToolExecutor::toolSetMapValues(const QJsonObject &input)
             curItem->setFlags(Qt::ItemIsEnabled);
             propItem->setFlags(Qt::ItemIsEnabled);
             if (changed) {
-                curItem->setBackground(QColor("#5d2d2d"));
-                propItem->setBackground(QColor("#1a4a1a"));
-                propItem->setForeground(QColor("#56d364"));
+                curItem->setBackground(Theme::color("#5d2d2d"));
+                propItem->setBackground(Theme::color("#1a4a1a"));
+                propItem->setForeground(Theme::color("#56d364"));
             }
             table->setItem(r, c * 2,     curItem);
             table->setItem(r, c * 2 + 1, propItem);
@@ -2516,7 +2517,7 @@ QString AIToolExecutor::toolSetMapValues(const QJsonObject &input)
         QLabel *truncNote = new QLabel(
             QString("(Showing first %1 rows × %2 cols of %3 × %4)")
             .arg(dispRows).arg(dispCols).arg(rows).arg(cols));
-        truncNote->setStyleSheet("color:#8b949e; font-style:italic;");
+        truncNote->setStyleSheet(Theme::css("color:#8b949e; font-style:italic;"));
         vlay->addWidget(truncNote);
     }
 

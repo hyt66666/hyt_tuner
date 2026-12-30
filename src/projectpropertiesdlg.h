@@ -35,7 +35,7 @@ private slots:
     void validateRequiredFields();
 
 private:
-    QWidget *buildSection(const QString &label, const QColor &color, QWidget *content);
+    QWidget *buildSection(const QString &label, QWidget *content);
     QLineEdit *field(const QString &placeholder = {});
     void setupCompleter(QComboBox *combo);
 

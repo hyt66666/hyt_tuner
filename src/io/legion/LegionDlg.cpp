@@ -12,6 +12,7 @@
  */
 
 #include "io/legion/LegionDlg.h"
+#include "theme.h"
 #include "io/legion/Legion.h"
 #include "io/legion/LegionHarvestWorker.h"
 #include "io/legion/LegionPreviewWidget.h"
@@ -394,7 +395,7 @@ void LegionDlg::populateClusters()
         }
         it->setText(4, kws.join(QStringLiteral(", ")));
         it->setData(0, Qt::UserRole, ci);
-        if (c.voiceIndices.size() < 2) it->setForeground(0, QColor("#6e7681"));
+        if (c.voiceIndices.size() < 2) it->setForeground(0, Theme::color("#6e7681"));
     }
     if (m_treeCluster->topLevelItemCount() > 0) {
         m_treeCluster->topLevelItem(0)->setSelected(true);
@@ -479,12 +480,12 @@ void LegionDlg::populateVerdicts()
 
         QColor c;
         switch (v.tag) {
-        case VerdictTag::Unanimous:       c = QColor("#3fb950"); break;
-        case VerdictTag::StrongConsensus: c = QColor("#58a6ff"); break;
-        case VerdictTag::Majority:        c = QColor("#d29922"); break;
-        case VerdictTag::Contested:       c = QColor("#f85149"); break;
-        case VerdictTag::Heretic:         c = QColor("#6e7681"); break;
-        default:                          c = QColor("#c9d1d9"); break;
+        case VerdictTag::Unanimous:       c = Theme::color("#3fb950"); break;
+        case VerdictTag::StrongConsensus: c = Theme::color("#58a6ff"); break;
+        case VerdictTag::Majority:        c = Theme::color("#d29922"); break;
+        case VerdictTag::Contested:       c = Theme::color("#f85149"); break;
+        case VerdictTag::Heretic:         c = Theme::color("#6e7681"); break;
+        default:                          c = Theme::color("#c9d1d9"); break;
         }
         it->setForeground(1, c);
 

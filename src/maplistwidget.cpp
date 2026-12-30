@@ -5,6 +5,7 @@
  */
 
 #include "maplistwidget.h"
+#include "theme.h"
 #include "appconfig.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -27,7 +28,7 @@ public:
     explicit MapItemDelegate(QObject* parent = nullptr)
         : QStyledItemDelegate(parent)
     {
-        m_addrFont = QFont("Consolas", 7);
+        m_addrFont = QFont(Theme::monoFamily(), Theme::pt(9));
         m_addrFont.setStyleHint(QFont::Monospace);
         m_addrW = QFontMetrics(m_addrFont).horizontalAdvance("0x00000000") + 6;
     }
@@ -52,7 +53,7 @@ public:
 
         if (addr.isEmpty()) {
             // No address (group header or empty) — plain text
-            p->setPen(sel ? Qt::white : QColor(201, 209, 217));
+            p->setPen(sel ? AppConfig::instance().colors.uiText : Theme::color(201, 209, 217));
             p->setFont(opt.font);
             p->drawText(r, Qt::AlignVCenter | Qt::AlignLeft,
                         opt.fontMetrics.elidedText(text, Qt::ElideRight, r.width()));
@@ -63,14 +64,14 @@ public:
         QRect addrRect = r;
         addrRect.setWidth(m_addrW);
         p->setFont(m_addrFont);
-        p->setPen(sel ? QColor(160, 190, 230) : QColor(88, 110, 145));
+        p->setPen(Theme::color(88, 110, 145));
         p->drawText(addrRect, Qt::AlignVCenter | Qt::AlignLeft, addr);
 
         // Description: normal font, full brightness
         QRect descRect = r;
         descRect.setLeft(r.left() + m_addrW + 4);
         p->setFont(opt.font);
-        p->setPen(sel ? Qt::white : QColor(201, 209, 217));
+        p->setPen(sel ? AppConfig::instance().colors.uiText : Theme::color(201, 209, 217));
         p->drawText(descRect, Qt::AlignVCenter | Qt::AlignLeft,
                     opt.fontMetrics.elidedText(text, Qt::ElideRight, descRect.width()));
     }
@@ -125,18 +126,18 @@ MapListWidget::MapListWidget(QWidget *parent)
     m_tree->hideColumn(2);   // address is rendered inline in column 0
     m_tree->setItemDelegate(new MapItemDelegate(m_tree));
     // Compact OLS-style row height and font
-    QFont treeFont("Segoe UI", 8);
+    QFont treeFont(Theme::uiFamily(), Theme::pt(9));
     m_tree->setFont(treeFont);
-    m_tree->setStyleSheet(
-        "QTreeWidget { font-size: 8pt; }"
+    m_tree->setStyleSheet(Theme::css(
+        "QTreeWidget { font-size: 9pt; }"
         "QTreeWidget::item { padding-top: 0px; padding-bottom: 0px; min-height: 17px; }"
-        "QTreeWidget::item:selected { background: #1f6feb; color: #ffffff; }");
+        "QTreeWidget::item:selected { background: #1f6feb; color: #ffffff; }"));
     layout->addWidget(m_tree);
 
     // Status bar
     m_statusLabel = new QLabel();
     m_statusLabel->setContentsMargins(6, 2, 6, 2);
-    m_statusLabel->setStyleSheet("font-size: 8pt; color: #555;");
+    m_statusLabel->setStyleSheet(Theme::css("font-size: 9pt; color: #555;"));
     layout->addWidget(m_statusLabel);
 
     // Progress bar (hidden by default)
@@ -259,7 +260,7 @@ void MapListWidget::onSearchChanged()
 void MapListWidget::addMapLeaf(QTreeWidgetItem *parent, int i)
 {
     static const QFont addrFont = []{
-        QFont f("Consolas", 8); f.setStyleHint(QFont::Monospace); return f;
+        QFont f(Theme::monoFamily(), Theme::pt(9)); f.setStyleHint(QFont::Monospace); return f;
     }();
     const auto &m = m_allMaps[i];
     auto *item = parent ? new QTreeWidgetItem(parent)

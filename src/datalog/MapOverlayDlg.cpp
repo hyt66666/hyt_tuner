@@ -354,8 +354,8 @@ void MapOverlayDlg::refresh()
     if (suspicious)
         text += QLatin1Char(' ') + tr("That is more than half — check the channels and factors.");
     m_status->setText(text);
-    m_status->setStyleSheet(suspicious
-        ? QStringLiteral("color:%1;").arg(QLatin1String(Theme::warning)) : QString());
+    m_status->setStyleSheet(Theme::css(suspicious
+        ? QStringLiteral("color:%1;").arg(QLatin1String(Theme::warning)) : QString()));
 }
 
 } // namespace datalog

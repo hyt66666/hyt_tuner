@@ -30,7 +30,7 @@ TwinMapsDlg::TwinMapsDlg(const QByteArray &original, const QByteArray &current, 
     auto *help = new QLabel(tr("ECUs often hold the same map several times. An edit only works if it is made in the "
                                "copy the ECU really uses, so it is usually made in all of them."));
     help->setWordWrap(true);
-    help->setStyleSheet(QStringLiteral("color:%1;").arg(Theme::textMuted()));
+    help->setStyleSheet(Theme::css(QStringLiteral("color:%1;").arg(Theme::textMuted())));
     root->addWidget(help);
 
     m_tolerance = new QDoubleSpinBox();

@@ -22,6 +22,8 @@
 #include <QString>
 #include <QFont>
 #include <QDialog>
+#include <QLayout>
+#include <QList>
 #include <QVector>
 
 class QCheckBox;
@@ -34,7 +36,9 @@ class QTableView;
 class QVBoxLayout;
 class QWidget;
 
-#include "appconfig.h"
+#include "theme.h"
+
+class QApplication;
 
 namespace Theme {
 
@@ -57,10 +61,10 @@ inline QString textDim()      { return _TC(uiTextDim); }
 inline constexpr const char *textOnPrimary  = "#ffffff";
 
 inline QString primary()      { return _TC(uiAccent); }
-inline QString primaryHover() { return AppConfig::instance().colors.uiAccent.lighter(120).name(); }
+inline QString primaryHover() { return AppConfig::instance().colors.uiAccent.darker(112).name(); }
 inline QString primaryPressed(){ return AppConfig::instance().colors.uiAccent.darker(130).name(); }
-inline QString accent()       { return AppConfig::instance().colors.uiAccent.lighter(140).name(); }
-inline QString accentDim()    { return AppConfig::instance().colors.uiAccent.lighter(160).name(); }
+inline QString accent()       { return tone(Tone::Accent).name(); }
+inline QString accentDim()    { return tone(Tone::Accent).name(); }
 
 inline constexpr const char *success        = "#3fb950";
 inline constexpr const char *successButton  = "#238636";
@@ -74,9 +78,9 @@ inline constexpr const char *warning        = "#f0883e";
 inline constexpr const char *info           = "#79c0ff";
 
 // ── Type scale (point sizes) ────────────────────────────────────────────────
-inline constexpr int captionPt = 8;    // muted small labels, status bar
-inline constexpr int bodyPt    = 9;    // default body
-inline constexpr int headerPt  = 11;   // section headers / strong body
+inline constexpr int captionPt = 9;    // muted small labels, status bar
+inline constexpr int bodyPt    = 10;   // default body
+inline constexpr int headerPt  = 12;   // section headers / strong body
 inline constexpr int titlePt   = 14;   // dialog titles, panel headlines
 inline constexpr int displayPt = 18;   // hero numbers / wordmarks
 
@@ -153,6 +157,31 @@ QWidget *makeFormField(const QString &label,
 // ── Fonts ───────────────────────────────────────────────────────────────────
 // Returns a portable fixed-pitch font: uses QFontDatabase::systemFont so
 // macOS gets Menlo, Linux gets DejaVu Sans Mono, Windows gets Consolas.
+// Puts widgets in a row and goes on in the next one when the width is used up.
+class FlowLayout : public QLayout {
+public:
+    explicit FlowLayout(QWidget *parent = nullptr, int spacing = 5, bool centered = false);
+    ~FlowLayout() override;
+    void addItem(QLayoutItem *item) override { m_items.append(item); }
+    int count() const override { return int(m_items.size()); }
+    QLayoutItem *itemAt(int i) const override { return m_items.value(i); }
+    QLayoutItem *takeAt(int i) override { return i >= 0 && i < m_items.size() ? m_items.takeAt(i) : nullptr; }
+    Qt::Orientations expandingDirections() const override { return {}; }
+    bool hasHeightForWidth() const override { return true; }
+    int heightForWidth(int width) const override { return arrange(QRect(0, 0, width, 0), false); }
+    QSize sizeHint() const override;
+    QSize minimumSize() const override;
+    void setGeometry(const QRect &rect) override { QLayout::setGeometry(rect); arrange(rect, true); }
+private:
+    int arrange(const QRect &rect, bool apply) const;
+    QList<QLayoutItem *> m_items;
+    bool m_centered;
+};
+
+// Keeps "Cancel" and "Close" from being drawn as the main button of a dialog
+// only because they are the first ones that can be pressed.
+void installDialogDefaults(QApplication *app);
+
 QFont fixedFont(int pt = Theme::bodyPt);
 
 // Returns a QFont with the app's UI face at the given size / weight.

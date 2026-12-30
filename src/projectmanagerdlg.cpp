@@ -5,6 +5,7 @@
  */
 
 #include "projectmanagerdlg.h"
+#include "theme.h"
 #include "appconstants.h"
 #include "projectregistry.h"
 #include "project.h"
@@ -74,10 +75,10 @@ static QIcon makeA2LBadge()
     px.fill(Qt::transparent);
     QPainter p(&px);
     p.setRenderHint(QPainter::Antialiasing);
-    p.setBrush(QColor("#1b4721"));
-    p.setPen(QPen(QColor("#238636"), 1));
+    p.setBrush(Theme::color("#1b4721"));
+    p.setPen(QPen(Theme::color("#238636"), 1));
     p.drawRoundedRect(px.rect().adjusted(0,0,-1,-1), 3, 3);
-    p.setPen(QColor("#3fb950"));
+    p.setPen(Theme::color("#3fb950"));
     QFont f = p.font(); f.setPixelSize(9); f.setBold(true); p.setFont(f);
     p.drawText(px.rect(), Qt::AlignCenter, "A2L");
     return QIcon(px);
@@ -89,17 +90,17 @@ ProjectManagerDialog::ProjectManagerDialog(QWidget *parent)
 {
     setWindowTitle(tr("Project Manager"));
     setMinimumSize(900, 520);
-    setStyleSheet(kStyle);
+    setStyleSheet(Theme::css(kStyle));
 
     auto *outer = new QVBoxLayout(this);
     outer->setContentsMargins(0, 0, 0, 0);
     outer->setSpacing(0);
     m_tabs = new QTabWidget(this);
-    m_tabs->setStyleSheet(
+    m_tabs->setStyleSheet(Theme::css(
         "QTabWidget::pane { border:1px solid #30363d; background:#1c2128; }"
         "QTabBar::tab { background:#161b22; color:#8b949e; padding:6px 18px; "
         "  border:1px solid #30363d; border-bottom:none; }"
-        "QTabBar::tab:selected { background:#1c2128; color:#e6edf3; }");
+        "QTabBar::tab:selected { background:#1c2128; color:#e6edf3; }"));
     outer->addWidget(m_tabs);
 
     auto *localTab = new QWidget(m_tabs);
@@ -148,9 +149,9 @@ ProjectManagerDialog::ProjectManagerDialog(QWidget *parent)
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setAlternatingRowColors(true);
-    m_table->setStyleSheet(
+    m_table->setStyleSheet(Theme::css(
         m_table->styleSheet() +
-        "QTableWidget { alternate-background-color:#111820; }");
+        "QTableWidget { alternate-background-color:#111820; }"));
     m_table->setContextMenuPolicy(Qt::CustomContextMenu);
     root->addWidget(m_table, 1);
 
@@ -209,9 +210,9 @@ ProjectManagerDialog::ProjectManagerDialog(QWidget *parent)
         if (row < 0) return;
         m_table->selectRow(row);
         QMenu ctx(this);
-        ctx.setStyleSheet(
+        ctx.setStyleSheet(Theme::css(
             "QMenu { background:#21262d; color:#e6edf3; border:1px solid #30363d; }"
-            "QMenu::item:selected { background:#1f6feb; }");
+            "QMenu::item:selected { background:#1f6feb; }"));
         ctx.addAction(tr("Open"),             this, &ProjectManagerDialog::onOpen);
         ctx.addAction(tr("Rename…"),          this, &ProjectManagerDialog::onRename);
         ctx.addSeparator();
@@ -275,7 +276,7 @@ void ProjectManagerDialog::buildTable(const QString &filter)
 
         auto *nameItem = new QTableWidgetItem(e.name.isEmpty() ? QFileInfo(e.path).baseName() : e.name);
         if (!exists) nameItem->setForeground(dimColor);
-        else         nameItem->setForeground(QColor("#e6edf3"));
+        else         nameItem->setForeground(Theme::color("#e6edf3"));
         if (e.hasA2L)
             nameItem->setIcon(makeA2LBadge());
         m_table->setItem(row, ColName, nameItem);
@@ -510,14 +511,14 @@ QWidget *ProjectManagerDialog::buildCatalogTab()
     m_catTree->setSortingEnabled(true);
     m_catTree->setUniformRowHeights(true);
     m_catTree->setSelectionMode(QAbstractItemView::SingleSelection);
-    m_catTree->setStyleSheet(
+    m_catTree->setStyleSheet(Theme::css(
         "QTreeWidget { background:#0d1117; color:#e6edf3; "
         "  alternate-background-color:#111820; border:1px solid #30363d; "
         "  selection-background-color:#1f6feb; selection-color:#ffffff; }"
         "QHeaderView::section { background:#161b22; color:#8b949e; "
         "  border:none; border-right:1px solid #30363d; "
         "  border-bottom:1px solid #30363d; padding:4px 8px; "
-        "  font-weight:bold; }");
+        "  font-weight:bold; }"));
     lay->addWidget(m_catTree, 1);
 
     auto *btnRow = new QHBoxLayout();

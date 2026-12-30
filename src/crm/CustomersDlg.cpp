@@ -4,6 +4,7 @@
  */
 
 #include "CustomersDlg.h"
+#include "theme.h"
 #include "project.h"
 #include "projectregistry.h"
 
@@ -43,7 +44,7 @@ CustomersDlg::CustomersDlg(CustomerStore &store, Project *project, QWidget *pare
     if (!store.loadError().isEmpty()) {
         auto *warn = new QLabel(store.loadError());
         warn->setWordWrap(true);
-        warn->setStyleSheet(QStringLiteral("color:#f0883e;"));
+        warn->setStyleSheet(Theme::css(QStringLiteral("color:#f0883e;")));
         root->addWidget(warn);
     }
 
@@ -122,6 +123,7 @@ CustomersDlg::CustomersDlg(CustomerStore &store, Project *project, QWidget *pare
     auto *import = new QPushButton(tr("Import from saved projects"));
     import->setToolTip(tr("Adds the customers named in all projects of the project manager"));
     auto *close = new QPushButton(tr("Close"));
+    close->setAutoDefault(false);
     for (auto *b : {m_apply, take, import}) { b->setAutoDefault(false); bottom->addWidget(b); }
     bottom->addStretch(1);
     bottom->addWidget(close);

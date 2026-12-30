@@ -5,6 +5,7 @@
  */
 
 #include "ModulePanel.h"
+#include "theme.h"
 #include "ToggleSwitch.h"
 #include "../appconfig.h"
 
@@ -83,8 +84,8 @@ void ModulePanel::rebuild()
         auto *ph = new QLabel(tr("◍\n\nOpen a supported control-module dump\n"
                                  "to reveal its data here."));
         ph->setAlignment(Qt::AlignCenter);
-        ph->setStyleSheet(QString("color:%1; padding:28px; font-size:%2pt;")
-                              .arg(c.uiTextDim.name()).arg(fs));
+        ph->setStyleSheet(Theme::css(QString("color:%1; padding:28px; font-size:%2pt;")
+                              .arg(c.uiTextDim.name()).arg(fs)));
         m_content = ph;
         m_root->addWidget(ph, 1);
         return;
@@ -94,15 +95,15 @@ void ModulePanel::rebuild()
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    scroll->setStyleSheet("QScrollArea{border:none;background:transparent;}"
+    scroll->setStyleSheet(Theme::css("QScrollArea{border:none;background:transparent;}"
                           "QScrollBar:vertical{background:transparent;width:9px;margin:2px;}"
                           "QScrollBar::handle:vertical{background:" + c.uiBorder.name() + ";border-radius:4px;min-height:24px;}"
-                          "QScrollBar::add-line,QScrollBar::sub-line{height:0;}");
+                          "QScrollBar::add-line,QScrollBar::sub-line{height:0;}"));
     auto *body = new QWidget;
     // Panel-wide vertical gradient for depth.
-    body->setStyleSheet(QString(
+    body->setStyleSheet(Theme::css(QString(
         "background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 %1,stop:0.35 %2,stop:1 %2);")
-        .arg(c.uiPanel.name(), c.uiBg.name()));
+        .arg(c.uiPanel.name(), c.uiBg.name())));
     scroll->setWidget(body);
     m_content = scroll;
     m_root->addWidget(scroll, 1);
@@ -116,23 +117,23 @@ void ModulePanel::rebuild()
     {
         auto *hrow = new QHBoxLayout(); hrow->setSpacing(9);
         auto *title = new QLabel(m_info.moduleType);
-        title->setStyleSheet(QString("color:%1;font-size:%2pt;font-weight:800;"
+        title->setStyleSheet(Theme::css(QString("color:%1;font-size:%2pt;font-weight:800;"
                                      "background:transparent;letter-spacing:0.3px;")
-                                 .arg(c.uiText.name()).arg(fs + 4));
+                                 .arg(c.uiText.name()).arg(fs + 4)));
         hrow->addWidget(title);
         hrow->addStretch();
         auto *chip = new QLabel(m_info.role.toUpper());
-        chip->setStyleSheet(QString(
+        chip->setStyleSheet(Theme::css(QString(
             "color:%1;background:%2;border:1px solid %3;border-radius:9px;"
             "padding:2px 10px;font-size:%4pt;font-weight:800;letter-spacing:1px;")
-            .arg(accent, rgba(c.uiAccent, 0.14), rgba(c.uiAccent, 0.5)).arg(fs - 3));
+            .arg(accent, rgba(c.uiAccent, 0.14), rgba(c.uiAccent, 0.5)).arg(fs - 3)));
         hrow->addWidget(chip, 0, Qt::AlignVCenter);
         root->addLayout(hrow);
         space(3);
         auto *sub = new QLabel(QString("%1  ·  %2").arg(m_info.manufacturer, m_info.variant));
-        sub->setStyleSheet(QString("color:%1;font-size:%2pt;font-family:Consolas,monospace;"
+        sub->setStyleSheet(Theme::css(QString("color:%1;font-size:%2pt;font-family:Consolas,monospace;"
                                    "letter-spacing:0.5px;background:transparent;")
-                               .arg(c.uiTextDim.name()).arg(fs - 2));
+                               .arg(c.uiTextDim.name()).arg(fs - 2)));
         root->addWidget(sub);
         space(16);
     }
@@ -146,20 +147,20 @@ void ModulePanel::rebuild()
         const QColor sc = statusF->statusOn ? QColor(0x3f, 0xb9, 0x50)   // active → green
                                             : QColor(0xf0, 0xa0, 0x20);  // disabled → amber
         auto *hero = new QFrame;
-        hero->setStyleSheet(QString(
+        hero->setStyleSheet(Theme::css(QString(
             "QFrame#hero{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,"
             "stop:0 %1, stop:1 %2);border:1px solid %3;border-left:4px solid %4;"
             "border-radius:12px;}")
-            .arg(rgba(sc, 0.16), rgba(sc, 0.03), rgba(sc, 0.35), sc.name()));
+            .arg(rgba(sc, 0.16), rgba(sc, 0.03), rgba(sc, 0.35), sc.name())));
         hero->setObjectName("hero");
         auto *hl = new QVBoxLayout(hero);
         hl->setContentsMargins(16, 13, 16, 15);
         hl->setSpacing(0);
 
         auto *cap = new QLabel(tr("Vehicle tracking system").toUpper());
-        cap->setStyleSheet(QString("color:%1;font-size:%2pt;font-weight:800;letter-spacing:2px;"
+        cap->setStyleSheet(Theme::css(QString("color:%1;font-size:%2pt;font-weight:800;letter-spacing:2px;"
                                    "border:none;background:transparent;")
-                               .arg(c.uiTextDim.name()).arg(fs - 3));
+                               .arg(c.uiTextDim.name()).arg(fs - 3)));
         hl->addWidget(cap);
         hl->addSpacing(10);
 
@@ -170,7 +171,7 @@ void ModulePanel::rebuild()
                                   .arg(sc.name()).arg(fs).arg(fs + 6)
                                   .arg(statusF->value.toUpper()));
         st->setTextFormat(Qt::RichText);
-        st->setStyleSheet("border:none;background:transparent;");
+        st->setStyleSheet(Theme::css("border:none;background:transparent;"));
         midRow->addWidget(st, 0, Qt::AlignVCenter);
         midRow->addStretch();
 
@@ -191,8 +192,8 @@ void ModulePanel::rebuild()
         hl->addSpacing(11);
         auto *lock = new QLabel(tr("🔒  Pro subscription · applied on the secure server"));
         lock->setWordWrap(true);
-        lock->setStyleSheet(QString("color:%1;font-size:%2pt;border:none;background:transparent;")
-                                .arg(c.uiTextDim.name()).arg(fs - 3));
+        lock->setStyleSheet(Theme::css(QString("color:%1;font-size:%2pt;border:none;background:transparent;")
+                                .arg(c.uiTextDim.name()).arg(fs - 3)));
         hl->addWidget(lock);
 
         root->addWidget(hero);
@@ -206,12 +207,12 @@ void ModulePanel::rebuild()
         hb->setContentsMargins(0, 0, 0, 0); hb->setSpacing(9);
         auto *bar = new QFrame;
         bar->setFixedSize(3, fs + 1);
-        bar->setStyleSheet(QString("background:%1;border-radius:1px;").arg(accent));
+        bar->setStyleSheet(Theme::css(QString("background:%1;border-radius:1px;").arg(accent)));
         hb->addWidget(bar);
         auto *lbl = new QLabel(text.toUpper());
-        lbl->setStyleSheet(QString("color:%1;font-size:%2pt;font-weight:800;letter-spacing:2px;"
+        lbl->setStyleSheet(Theme::css(QString("color:%1;font-size:%2pt;font-weight:800;letter-spacing:2px;"
                                    "background:transparent;")
-                               .arg(c.uiText.name()).arg(fs - 2));
+                               .arg(c.uiText.name()).arg(fs - 2)));
         hb->addWidget(lbl);
         hb->addStretch();
         root->addWidget(rowW);
@@ -232,18 +233,18 @@ void ModulePanel::rebuild()
         for (int i : idFields) {
             const ModuleField &f = m_info.fields[i];
             auto *lbl = new QLabel(f.label);
-            lbl->setStyleSheet(QString("color:%1;font-size:%2pt;background:transparent;")
-                                   .arg(c.uiTextDim.name()).arg(fs - 1));
+            lbl->setStyleSheet(Theme::css(QString("color:%1;font-size:%2pt;background:transparent;")
+                                   .arg(c.uiTextDim.name()).arg(fs - 1)));
             if (f.kind == FieldKind::Vin) {
                 // VIN styled like a stamped plate.
                 root->addWidget(lbl); space(4);
                 auto *plate = new QLabel(f.value);
                 plate->setTextInteractionFlags(Qt::TextSelectableByMouse);
-                plate->setStyleSheet(QString(
+                plate->setStyleSheet(Theme::css(QString(
                     "color:%1;background:%2;border:1px solid %3;border-radius:6px;"
                     "padding:7px 10px;font-family:Consolas,monospace;font-size:%4pt;"
                     "font-weight:700;letter-spacing:2px;")
-                    .arg(c.uiText.name(), rgba(c.uiText, 0.04), c.uiBorder.name()).arg(fs));
+                    .arg(c.uiText.name(), rgba(c.uiText, 0.04), c.uiBorder.name()).arg(fs)));
                 root->addWidget(plate);
                 space(13);
             } else {
@@ -251,9 +252,9 @@ void ModulePanel::rebuild()
                 rowW->addWidget(lbl); rowW->addStretch();
                 auto *v = new QLabel(f.value);
                 v->setTextInteractionFlags(Qt::TextSelectableByMouse);
-                v->setStyleSheet(QString("color:%1;font-size:%2pt;font-weight:700;"
+                v->setStyleSheet(Theme::css(QString("color:%1;font-size:%2pt;font-weight:700;"
                                          "font-family:Consolas,monospace;background:transparent;")
-                                     .arg(c.uiText.name()).arg(fs));
+                                     .arg(c.uiText.name()).arg(fs)));
                 rowW->addWidget(v);
                 root->addLayout(rowW);
                 space(12);
@@ -272,21 +273,21 @@ void ModulePanel::rebuild()
 
             // A "vault" card per key.
             auto *card = new QFrame;
-            card->setStyleSheet(QString("QFrame{background:%1;border:1px solid %2;border-radius:8px;}")
-                                    .arg(rgba(c.uiText, 0.03), c.uiBorder.name()));
+            card->setStyleSheet(Theme::css(QString("QFrame{background:%1;border:1px solid %2;border-radius:8px;}")
+                                    .arg(rgba(c.uiText, 0.03), c.uiBorder.name())));
             auto *cl = new QVBoxLayout(card);
             cl->setContentsMargins(12, 9, 12, 11); cl->setSpacing(6);
 
             auto *lr = new QHBoxLayout(); lr->setSpacing(6);
             auto *klbl = new QLabel(f.label);
-            klbl->setStyleSheet(QString("color:%1;font-size:%2pt;font-weight:700;"
+            klbl->setStyleSheet(Theme::css(QString("color:%1;font-size:%2pt;font-weight:700;"
                                         "border:none;background:transparent;")
-                                    .arg(c.uiText.name()).arg(fs - 1));
+                                    .arg(c.uiText.name()).arg(fs - 1)));
             lr->addWidget(klbl);
             if (!f.ok) {
                 auto *warn = new QLabel("⚠ " + tr("mirror mismatch"));
-                warn->setStyleSheet(QString("color:#e0705a;font-size:%1pt;border:none;background:transparent;")
-                                        .arg(fs - 3));
+                warn->setStyleSheet(Theme::css(QString("color:#e0705a;font-size:%1pt;border:none;background:transparent;")
+                                        .arg(fs - 3)));
                 lr->addWidget(warn);
             }
             lr->addStretch();
@@ -294,13 +295,13 @@ void ModulePanel::rebuild()
 
             if (f.editable) {
                 auto *edit = new QLineEdit(groupedHex(f.value));
-                edit->setStyleSheet(QString(
+                edit->setStyleSheet(Theme::css(QString(
                     "QLineEdit{background:%1;border:1px solid %2;border-radius:5px;"
                     "color:%3;font-family:Consolas,monospace;font-size:%4pt;padding:5px 7px;"
                     "letter-spacing:0.4px;selection-background-color:%5;}"
                     "QLineEdit:focus{border:1px solid %6;background:%7;}")
                     .arg(c.uiBg.name(), c.uiBorder.name(), c.uiText.name())
-                    .arg(fs - 1).arg(accent, accent, rgba(c.uiAccent, 0.06)));
+                    .arg(fs - 1).arg(accent, accent, rgba(c.uiAccent, 0.06))));
                 edit->setCursorPosition(0);
                 cl->addWidget(edit);
                 m_editors.push_back({ i, edit });
@@ -308,17 +309,17 @@ void ModulePanel::rebuild()
                 auto *v = new QLabel(groupedHex(f.value));
                 v->setWordWrap(true);
                 v->setTextInteractionFlags(Qt::TextSelectableByMouse);
-                v->setStyleSheet(QString("color:%1;font-family:Consolas,monospace;font-size:%2pt;"
+                v->setStyleSheet(Theme::css(QString("color:%1;font-family:Consolas,monospace;font-size:%2pt;"
                                          "letter-spacing:0.4px;border:none;background:transparent;")
-                                     .arg(c.uiText.name()).arg(fs - 1));
+                                     .arg(c.uiText.name()).arg(fs - 1)));
                 cl->addWidget(v);
             }
             const QString desc = f.note.section(QStringLiteral("· "), 1);
             if (!desc.isEmpty()) {
                 auto *note = new QLabel(desc);
                 note->setWordWrap(true);
-                note->setStyleSheet(QString("color:%1;font-size:%2pt;border:none;background:transparent;")
-                                        .arg(c.uiTextDim.name()).arg(fs - 3));
+                note->setStyleSheet(Theme::css(QString("color:%1;font-size:%2pt;border:none;background:transparent;")
+                                        .arg(c.uiTextDim.name()).arg(fs - 3)));
                 cl->addWidget(note);
             }
             root->addWidget(card);
@@ -330,14 +331,14 @@ void ModulePanel::rebuild()
             applyBtn = new QPushButton("  " + tr("Write keys to ROM") + "  ");
             applyBtn->setEnabled(false);
             applyBtn->setCursor(Qt::PointingHandCursor);
-            applyBtn->setStyleSheet(QString(
+            applyBtn->setStyleSheet(Theme::css(QString(
                 "QPushButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 %1,stop:1 %2);"
                 "color:#fff;border:none;border-radius:7px;padding:8px 16px;font-size:%3pt;font-weight:800;"
                 "letter-spacing:0.5px;}"
                 "QPushButton:hover{background:%4;}"
                 "QPushButton:disabled{background:%5;color:%6;}")
-                .arg(c.uiAccent.lighter(115).name(), c.uiAccent.name()).arg(fs - 1)
-                .arg(c.uiAccent.lighter(125).name(), rgba(c.uiText, 0.05), c.uiTextDim.name()));
+                .arg(Theme::tone(Theme::Tone::Accent).name(), c.uiAccent.name()).arg(fs - 1)
+                .arg(Theme::tone(Theme::Tone::Accent).name(), rgba(c.uiText, 0.05), c.uiTextDim.name())));
             connect(applyBtn, &QPushButton::clicked, this, [this]() { applyEdits(); });
             auto reeval = [this, applyBtn]() {
                 bool dirty = false;

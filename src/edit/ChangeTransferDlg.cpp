@@ -176,9 +176,9 @@ void ChangeTransferDlg::fill()
                 item->setCheckState(usable && it.recommended ? Qt::Checked : Qt::Unchecked);
             }
             if (c == ColMatch)
-                item->setForeground(QColor(QLatin1String(
+                item->setForeground(Theme::color(QColor(QLatin1String(
                     it.score >= ChangeTransfer::kSafeScore ? Theme::success
-                    : it.score >= 50 ? Theme::warning : Theme::danger)));
+                    : it.score >= 50 ? Theme::warning : Theme::danger))));
             m_table->setItem(i, c, item);
         }
     }
@@ -223,7 +223,7 @@ void ChangeTransferDlg::updatePreview()
             auto *item = new QTableWidgetItem(fmt(it.after.at(r, c)));
             item->setTextAlignment(Qt::AlignCenter);
             if (it.after.at(r, c) != it.before.at(r, c)) {
-                item->setBackground(QColor(0x1f, 0x6f, 0xeb, 110));
+                item->setBackground(Theme::fill(0.10));
                 item->setToolTip(tr("Before: %1").arg(fmt(it.before.at(r, c))));
             }
             m_preview->setItem(r, c, item);
@@ -260,8 +260,8 @@ void ChangeTransferDlg::updateSummary()
     }
     if (unsafe) text += QLatin1Char(' ') + tr("%1 selected maps are not confirmed.").arg(unsafe);
     m_summary->setText(text);
-    m_summary->setStyleSheet(unsafe ? QStringLiteral("color:%1;").arg(QLatin1String(Theme::warning))
-                                    : QString());
+    m_summary->setStyleSheet(Theme::css(unsafe ? QStringLiteral("color:%1;").arg(QLatin1String(Theme::warning))
+                                    : QString()));
     m_apply->setEnabled(selected > 0);
 }
 

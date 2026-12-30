@@ -541,8 +541,8 @@ Ask the AI to log a dyno result after a power run.</source>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2835"/>
-        <source>Batch-modify &lt;b&gt;%1&lt;/b&gt; map(s).&lt;br&gt;&lt;span style=&apos;color:#8b949e;font-size:8pt;&apos;&gt;%2&lt;/span&gt;</source>
-        <translation>批量修改 &lt;b&gt;%1&lt;/b&gt; 个图表。&lt;br&gt;&lt;span style=&apos;color:#8b949e;font-size:8pt;&apos;&gt;%2&lt;/span&gt;</translation>
+        <source>Batch-modify &lt;b&gt;%1&lt;/b&gt; map(s).&lt;br&gt;&lt;span style=&apos;color:#8b949e;font-size:9pt;&apos;&gt;%2&lt;/span&gt;</source>
+        <translation>批量修改 &lt;b&gt;%1&lt;/b&gt; 个图表。&lt;br&gt;&lt;span style=&apos;color:#8b949e;font-size:9pt;&apos;&gt;%2&lt;/span&gt;</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2840"/>
@@ -2783,6 +2783,74 @@ Expected path: %1</source>
         <location filename="../src/configdialog.cpp" line="663"/>
         <source>When enabled, the map list shows the full description after the short identifier (e.g. &quot;KFMIOP  Kennfeld Momentenindizierter Motor&quot;). The default follows the interface language: Chinese shows descriptions, other languages show short names.</source>
         <translation>启用后，地图列表会在简短标识符后显示完整描述（例如&quot;KFMIOP  Kennfeld Momentenindizierter Motor&quot;）。默认设置跟随界面语言：中文显示完整描述，其他语言显示短名称。</translation>
+    </message>
+    <message>
+        <source>Text and Appearance</source>
+        <translation>字号与外观</translation>
+    </message>
+    <message>
+        <source>Small (90%)</source>
+        <translation>小（90%）</translation>
+    </message>
+    <message>
+        <source>Normal (100%)</source>
+        <translation>标准（100%）</translation>
+    </message>
+    <message>
+        <source>Large (115%)</source>
+        <translation>大（115%）</translation>
+    </message>
+    <message>
+        <source>Larger (130%)</source>
+        <translation>更大（130%）</translation>
+    </message>
+    <message>
+        <source>Very large (150%)</source>
+        <translation>特大（150%）</translation>
+    </message>
+    <message>
+        <source>Text size:</source>
+        <translation>字号：</translation>
+    </message>
+    <message>
+        <source>Sample: KFMIOP  0x1C7A2E  1450 rpm</source>
+        <translation>示例：KFMIOP  0x1C7A2E  1450 rpm</translation>
+    </message>
+    <message>
+        <source>Follow the system</source>
+        <translation>跟随系统</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>浅色</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>深色</translation>
+    </message>
+    <message>
+        <source>Own colors</source>
+        <translation>自定义颜色</translation>
+    </message>
+    <message>
+        <source>Appearance:</source>
+        <translation>外观：</translation>
+    </message>
+    <message>
+        <source>The text size applies after a restart; Apply offers one. Single colors can be changed on the Colors page.</source>
+        <translation>字号在重启后生效，点“应用”时会询问是否立即重启。单个颜色可以在“颜色”页里改。</translation>
+    </message>
+    <message>
+        <source>Restart for the New Text Size</source>
+        <translation>重启以应用新字号</translation>
+    </message>
+    <message>
+        <source>The text size becomes %1% after a restart. Restart romHEX14 now?</source>
+        <translation>重启后字号将变为 %1%。现在重启 romHEX14 吗？</translation>
+    </message>
+    <message>
+        <source>API Docs</source>
+        <translation>API 文档</translation>
     </message>
 </context>
 <context>
@@ -5646,8 +5714,8 @@ Convert it to A2L (ASAP2) first — e.g. with your OLS/DAMOS toolchain&apos;s &q
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4622"/>
-        <source>&lt;div style=&apos;background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:12px; margin:4px 0;&apos;&gt;&lt;b style=&apos;font-size:11pt;&apos;&gt;%1 %2: %3%&lt;/b&gt;&lt;br&gt;&lt;pre style=&apos;color:%5; font-size:8pt; margin-top:6px;&apos;&gt;%4&lt;/pre&gt;&lt;/div&gt;</source>
-        <translation>&lt;div style=&apos;background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:12px; margin:4px 0;&apos;&gt;&lt;b style=&apos;font-size:11pt;&apos;&gt;%1 %2: %3%&lt;/b&gt;&lt;br&gt;&lt;pre style=&apos;color:%5; font-size:8pt; margin-top:6px;&apos;&gt;%4&lt;/pre&gt;&lt;/div&gt;</translation>
+        <source>&lt;div style=&apos;background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:12px; margin:4px 0;&apos;&gt;&lt;b style=&apos;font-size:11pt;&apos;&gt;%1 %2: %3%&lt;/b&gt;&lt;br&gt;&lt;pre style=&apos;color:%5; font-size:9pt; margin-top:6px;&apos;&gt;%4&lt;/pre&gt;&lt;/div&gt;</source>
+        <translation>&lt;div style=&apos;background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:12px; margin:4px 0;&apos;&gt;&lt;b style=&apos;font-size:11pt;&apos;&gt;%1 %2: %3%&lt;/b&gt;&lt;br&gt;&lt;pre style=&apos;color:%5; font-size:9pt; margin-top:6px;&apos;&gt;%4&lt;/pre&gt;&lt;/div&gt;</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4782"/>
@@ -8494,6 +8562,77 @@ Choose No for a customer: with the tables, anyone can copy your tune.</source>
     <message>
         <source>Copies changed. Ctrl+Z to undo.</source>
         <translation>副本已修改，可按 Ctrl+Z 撤销。</translation>
+    </message>
+    <message>
+        <source>AI Translate</source>
+        <translation>AI 翻译</translation>
+    </message>
+    <message>
+        <source>ROM Files (*.bin *.rom)</source>
+        <translation>ROM 文件 (*.bin *.rom)</translation>
+    </message>
+    <message>
+        <source>All Files (*)</source>
+        <translation>所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <comment>toolbar</comment>
+        <translation>新建</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <comment>toolbar</comment>
+        <translation>版本</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <comment>toolbar</comment>
+        <translation>导出</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <comment>toolbar</comment>
+        <translation>导入</translation>
+    </message>
+    <message>
+        <source>Bring in map definitions: A2L, OLS, KP, XDF or a CSV list</source>
+        <translation>导入映射图定义：A2L、OLS、KP、XDF 或 CSV 列表</translation>
+    </message>
+    <message>
+        <source>Little</source>
+        <comment>toolbar, byte order</comment>
+        <translation>小端</translation>
+    </message>
+    <message>
+        <source>Big</source>
+        <comment>toolbar, byte order</comment>
+        <translation>大端</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <comment>toolbar</comment>
+        <translation>位宽</translation>
+    </message>
+    <message>
+        <source>Byte order</source>
+        <comment>toolbar</comment>
+        <translation>字节序</translation>
+    </message>
+    <message>
+        <source>Sign</source>
+        <comment>toolbar</comment>
+        <translation>符号</translation>
+    </message>
+    <message>
+        <source>Show as</source>
+        <comment>toolbar</comment>
+        <translation>显示</translation>
+    </message>
+    <message>
+        <source>Text size</source>
+        <comment>toolbar</comment>
+        <translation>字号</translation>
     </message>
 </context>
 <context>

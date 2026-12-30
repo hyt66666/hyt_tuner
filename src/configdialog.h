@@ -96,6 +96,14 @@ private:
     QCheckBox   *m_showLongNamesCheck = nullptr;
     QLabel      *m_supportLabel      = nullptr;
 
+    // Appearance and text size (Display page)
+    AppConfig::Appearance m_appearance     = AppConfig::Appearance::System;
+    AppConfig::Appearance m_origAppearance = AppConfig::Appearance::System;
+    QComboBox    *m_appearanceCombo  = nullptr;
+    QComboBox    *m_textSizeCombo    = nullptr;
+    QLabel       *m_textSample       = nullptr;
+    void setAppearance(AppConfig::Appearance a);   // keeps the combo in step
+
     // Interface scale widgets (Display page)
     QRadioButton *m_scaleAutoRadio   = nullptr;
     QRadioButton *m_scaleManualRadio = nullptr;

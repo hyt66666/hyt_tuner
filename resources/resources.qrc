@@ -2,6 +2,21 @@
     <qresource prefix="/">
         <file>style.qss</file>
         <file>icon.png</file>
+        <file>icons.txt</file>
+        <file>arrow-down.png</file>
+        <file>arrow-down@2x.png</file>
+        <file>arrow-up.png</file>
+        <file>arrow-up@2x.png</file>
+        <file>branch-closed.png</file>
+        <file>branch-closed@2x.png</file>
+        <file>branch-open.png</file>
+        <file>branch-open@2x.png</file>
+        <file>tick.png</file>
+        <file>tick@2x.png</file>
+        <file>close.png</file>
+        <file>close@2x.png</file>
+        <file>detach.png</file>
+        <file>detach@2x.png</file>
         <file>author-1.jpg</file>
     </qresource>
 </RCC>

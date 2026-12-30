@@ -5,6 +5,7 @@
  */
 
 #include "map3dsimwidget.h"
+#include "theme.h"
 #include <QPainter>
 #include <QPainterPath>
 #include <QMouseEvent>
@@ -14,6 +15,9 @@
 #include <QLinearGradient>
 #include <cmath>
 #include <algorithm>
+
+// Height of the bar with the sliders.
+static int controlBarHeight() { return Theme::px(94); }
 
 static constexpr double PI = 3.14159265358979323846;
 
@@ -27,9 +31,9 @@ Map3DSimWidget::Map3DSimWidget(QWidget *parent)
     // Bottom control bar
     auto *controlBar = new QWidget(this);
     controlBar->setObjectName("controlBar");
-    controlBar->setFixedHeight(70);
-    controlBar->setStyleSheet("QWidget#controlBar{background:rgba(5,8,16,0.92);"
-                              "border-top:1px solid rgba(58,145,208,0.15)}");
+    controlBar->setFixedHeight(controlBarHeight());
+    controlBar->setStyleSheet(Theme::css("QWidget#controlBar{background:rgba(5,8,16,0.92);"
+                              "border-top:1px solid rgba(58,145,208,0.15)}"));
 
     auto *cLay = new QVBoxLayout(controlBar);
     cLay->setContentsMargins(16, 4, 16, 4);
@@ -37,45 +41,45 @@ Map3DSimWidget::Map3DSimWidget(QWidget *parent)
 
     auto *xRow = new QHBoxLayout();
     m_labelX = new QLabel(tr("RPM:"));
-    m_labelX->setStyleSheet("color:#3a91d0;font-size:8pt;font-weight:bold");
-    m_labelX->setFixedWidth(40);
+    m_labelX->setStyleSheet(Theme::css("color:#3a91d0;font-size:9pt;font-weight:bold"));
+    m_labelX->setFixedWidth(Theme::px(76));
     m_sliderX = new QSlider(Qt::Horizontal);
     m_sliderX->setRange(0, 1000);
     m_sliderX->setValue(500);
-    m_sliderX->setStyleSheet(
+    m_sliderX->setStyleSheet(Theme::css(
         "QSlider::groove:horizontal{height:4px;background:#1c2230;border-radius:2px}"
         "QSlider::handle:horizontal{width:14px;margin:-5px 0;background:#3a91d0;"
         "border-radius:7px;border:2px solid #0c1222}"
         "QSlider::sub-page:horizontal{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,"
-        "stop:0 #3a91d0,stop:1 #58a6ff);border-radius:2px}");
+        "stop:0 #3a91d0,stop:1 #58a6ff);border-radius:2px}"));
     xRow->addWidget(m_labelX);
     xRow->addWidget(m_sliderX, 1);
     cLay->addLayout(xRow);
 
     auto *yRow = new QHBoxLayout();
     m_labelY = new QLabel(tr("Load:"));
-    m_labelY->setStyleSheet("color:#7c3aed;font-size:8pt;font-weight:bold");
-    m_labelY->setFixedWidth(40);
+    m_labelY->setStyleSheet(Theme::css("color:#7c3aed;font-size:9pt;font-weight:bold"));
+    m_labelY->setFixedWidth(Theme::px(76));
     m_sliderY = new QSlider(Qt::Horizontal);
     m_sliderY->setRange(0, 1000);
     m_sliderY->setValue(500);
-    m_sliderY->setStyleSheet(
+    m_sliderY->setStyleSheet(Theme::css(
         "QSlider::groove:horizontal{height:4px;background:#1c2230;border-radius:2px}"
         "QSlider::handle:horizontal{width:14px;margin:-5px 0;background:#7c3aed;"
         "border-radius:7px;border:2px solid #0c1222}"
         "QSlider::sub-page:horizontal{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,"
-        "stop:0 #7c3aed,stop:1 #a78bfa);border-radius:2px}");
+        "stop:0 #7c3aed,stop:1 #a78bfa);border-radius:2px}"));
     yRow->addWidget(m_labelY);
     yRow->addWidget(m_sliderY, 1);
     cLay->addLayout(yRow);
 
     m_labelValue = new QLabel(QString::fromUtf8("\xe2\x80\x94")); // —
     m_labelValue->setAlignment(Qt::AlignCenter);
-    m_labelValue->setStyleSheet(
+    m_labelValue->setStyleSheet(Theme::css(
         "color:#f0f6fc;font-size:11pt;font-weight:bold;"
         "background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 rgba(58,145,208,0.15),"
         "stop:1 rgba(124,58,237,0.15));"
-        "border:1px solid rgba(58,145,208,0.2);border-radius:6px;padding:2px 16px");
+        "border:1px solid rgba(58,145,208,0.2);border-radius:6px;padding:2px 16px"));
     cLay->addWidget(m_labelValue);
 
     connect(m_sliderX, &QSlider::valueChanged, this, [this](int v) {
@@ -393,7 +397,7 @@ Map3DSimWidget::Pt2 Map3DSimWidget::project(double x, double y, double z) const
     double ry = x * sin(radZ) + y * cos(radZ);
     double radX = m_rotX * PI / 180.0;
     double tz = ry * sin(radX) + z * cos(radX);
-    double w = width(), h = height() - 70.0;
+    double w = width(), h = height() - double(controlBarHeight());
     double scale = qMin(w, h) * 0.30 * m_zoom;
     return {w / 2.0 + rx * scale + m_panX, h / 2.0 - tz * scale + m_panY};
 }
@@ -416,7 +420,7 @@ QColor Map3DSimWidget::heatColor(double t) const
                 stops[i].b + (int)(f * (stops[i+1].b - stops[i].b)));
         }
     }
-    return QColor(220, 40, 10);
+    return Theme::color(220, 40, 10);
 }
 
 // ── Paint ──────────────────────────────────────────────────────────────────
@@ -428,15 +432,15 @@ void Map3DSimWidget::paintEvent(QPaintEvent *)
 
     // Background gradient
     QLinearGradient bg(0, 0, 0, height());
-    bg.setColorAt(0, QColor(3, 5, 12));
-    bg.setColorAt(0.5, QColor(8, 14, 28));
-    bg.setColorAt(1, QColor(3, 5, 12));
+    bg.setColorAt(0, Theme::color(3, 5, 12));
+    bg.setColorAt(0.5, Theme::color(8, 14, 28));
+    bg.setColorAt(1, Theme::color(3, 5, 12));
     p.fillRect(rect(), bg);
 
     if (!m_hasData || m_cols < 2 || m_rows < 2) {
-        p.setPen(QColor(80, 100, 140));
-        p.setFont(QFont("Segoe UI", 12));
-        p.drawText(rect().adjusted(0, 0, 0, -70), Qt::AlignCenter,
+        p.setPen(Theme::color(80, 100, 140));
+        p.setFont(QFont(Theme::uiFamily(), Theme::pt(12)));
+        p.drawText(rect().adjusted(0, 0, 0, -controlBarHeight()), Qt::AlignCenter,
                    tr("Open a 2D MAP to view 3D simulation"));
         return;
     }
@@ -458,20 +462,20 @@ void Map3DSimWidget::paintEvent(QPaintEvent *)
         QPolygonF top;
         top << QPointF(corners[0].x, corners[0].y) << QPointF(corners[1].x, corners[1].y)
             << QPointF(corners[2].x, corners[2].y) << QPointF(corners[3].x, corners[3].y);
-        p.setPen(QPen(QColor(30, 50, 80, 100), 0.5));
-        p.setBrush(QColor(12, 20, 35, 200));
+        p.setPen(QPen(Theme::color(30, 50, 80, 100), 0.5));
+        p.setBrush(Theme::color(12, 20, 35, 200));
         p.drawPolygon(top);
 
         QPolygonF front;
         front << QPointF(corners[0].x, corners[0].y) << QPointF(corners[1].x, corners[1].y)
               << QPointF(corners[5].x, corners[5].y) << QPointF(corners[4].x, corners[4].y);
-        p.setBrush(QColor(8, 14, 25, 220));
+        p.setBrush(Theme::color(8, 14, 25, 220));
         p.drawPolygon(front);
 
         QPolygonF right;
         right << QPointF(corners[1].x, corners[1].y) << QPointF(corners[2].x, corners[2].y)
               << QPointF(corners[6].x, corners[6].y) << QPointF(corners[5].x, corners[5].y);
-        p.setBrush(QColor(6, 10, 20, 220));
+        p.setBrush(Theme::color(6, 10, 20, 220));
         p.drawPolygon(right);
     }
 
@@ -518,11 +522,11 @@ void Map3DSimWidget::drawGlassWalls(QPainter &p)
     backWall << QPointF(bl.x, bl.y) << QPointF(br.x, br.y)
              << QPointF(tr_.x, tr_.y) << QPointF(tl.x, tl.y);
     p.setPen(Qt::NoPen);
-    p.setBrush(QColor(15, 25, 50, 50));
+    p.setBrush(Theme::color(15, 25, 50, 50));
     p.drawPolygon(backWall);
 
     // Grid on back wall
-    p.setPen(QPen(QColor(40, 60, 100, 35), 0.5));
+    p.setPen(QPen(Theme::color(40, 60, 100, 35), 0.5));
     for (int i = 0; i <= 8; i++) {
         double x = -1.05 + 2.1 * i / 8.0;
         Pt2 a = project(x, 1.05, 0);
@@ -544,11 +548,11 @@ void Map3DSimWidget::drawGlassWalls(QPainter &p)
     QPolygonF sideWall;
     sideWall << QPointF(sl.x, sl.y) << QPointF(sr.x, sr.y)
              << QPointF(str_.x, str_.y) << QPointF(stl.x, stl.y);
-    p.setBrush(QColor(15, 25, 50, 40));
+    p.setBrush(Theme::color(15, 25, 50, 40));
     p.drawPolygon(sideWall);
 
     // Grid on side wall
-    p.setPen(QPen(QColor(40, 60, 100, 30), 0.5));
+    p.setPen(QPen(Theme::color(40, 60, 100, 30), 0.5));
     for (int i = 0; i <= 8; i++) {
         double y = -1.05 + 2.1 * i / 8.0;
         Pt2 a = project(1.05, y, 0);
@@ -598,7 +602,7 @@ void Map3DSimWidget::drawSurface(QPainter &p)
 
             QColor col = heatColor(avgZ / kZScale);
             // Strong depth shading — back faces darker, front brighter
-            double depthT = avgDepth / (height() - 70.0);
+            double depthT = avgDepth / (height() - double(controlBarHeight()));
             double shade = 0.40 + 0.60 * (1.0 - depthT);
             // Also darken low-Z faces slightly for more height contrast
             double heightShade = 0.85 + 0.15 * (avgZ / kZScale);
@@ -616,7 +620,7 @@ void Map3DSimWidget::drawSurface(QPainter &p)
     });
 
     for (const auto &f : faces) {
-        p.setPen(QPen(QColor(255, 255, 255, 18), 0.5));
+        p.setPen(QPen(Theme::color(255, 255, 255, 18), 0.5));
         p.setBrush(f.color);
         p.drawPolygon(f.poly);
     }
@@ -642,12 +646,12 @@ void Map3DSimWidget::drawSlicePlanes(QPainter &p)
         QPolygonF plane;
         plane << QPointF(bl.x, bl.y) << QPointF(br.x, br.y)
               << QPointF(tr.x, tr.y) << QPointF(tl.x, tl.y);
-        p.setPen(QPen(QColor(58, 145, 208, 60), 1.0));
-        p.setBrush(QColor(58, 145, 208, 22));
+        p.setPen(QPen(Theme::color(58, 145, 208, 60), 1.0));
+        p.setBrush(Theme::color(58, 145, 208, 22));
         p.drawPolygon(plane);
 
         // Subtle grid on X-slice plane
-        p.setPen(QPen(QColor(58, 145, 208, 20), 0.5));
+        p.setPen(QPen(Theme::color(58, 145, 208, 20), 0.5));
         for (int i = 1; i < 8; i++) {
             double x = -1.0 + 2.0 * i / 8.0;
             Pt2 a = project(x, cy, 0);
@@ -672,12 +676,12 @@ void Map3DSimWidget::drawSlicePlanes(QPainter &p)
         QPolygonF plane;
         plane << QPointF(bl.x, bl.y) << QPointF(br.x, br.y)
               << QPointF(tr.x, tr.y) << QPointF(tl.x, tl.y);
-        p.setPen(QPen(QColor(124, 58, 237, 60), 1.0));
-        p.setBrush(QColor(124, 58, 237, 22));
+        p.setPen(QPen(Theme::color(124, 58, 237, 60), 1.0));
+        p.setBrush(Theme::color(124, 58, 237, 22));
         p.drawPolygon(plane);
 
         // Subtle grid on Y-slice plane
-        p.setPen(QPen(QColor(124, 58, 237, 20), 0.5));
+        p.setPen(QPen(Theme::color(124, 58, 237, 20), 0.5));
         for (int i = 1; i < 8; i++) {
             double y = -1.0 + 2.0 * i / 8.0;
             Pt2 a = project(cx, y, 0);
@@ -716,14 +720,14 @@ void Map3DSimWidget::drawSurfaceIntersections(QPainter &p)
             else path.lineTo(pt.x, pt.y);
         }
         // Outer glow
-        p.setPen(QPen(QColor(58, 200, 255, 50), 8.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        p.setPen(QPen(Theme::color(58, 200, 255, 50), 8.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
         p.setBrush(Qt::NoBrush);
         p.drawPath(path);
         // Mid glow
-        p.setPen(QPen(QColor(58, 200, 255, 100), 4.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        p.setPen(QPen(Theme::color(58, 200, 255, 100), 4.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
         p.drawPath(path);
         // Core line
-        p.setPen(QPen(QColor(120, 220, 255, 220), 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        p.setPen(QPen(Theme::color(120, 220, 255, 220), 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
         p.drawPath(path);
     }
 
@@ -741,14 +745,14 @@ void Map3DSimWidget::drawSurfaceIntersections(QPainter &p)
             else path.lineTo(pt.x, pt.y);
         }
         // Outer glow
-        p.setPen(QPen(QColor(180, 100, 255, 50), 8.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        p.setPen(QPen(Theme::color(180, 100, 255, 50), 8.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
         p.setBrush(Qt::NoBrush);
         p.drawPath(path);
         // Mid glow
-        p.setPen(QPen(QColor(180, 100, 255, 100), 4.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        p.setPen(QPen(Theme::color(180, 100, 255, 100), 4.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
         p.drawPath(path);
         // Core line
-        p.setPen(QPen(QColor(200, 160, 255, 220), 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        p.setPen(QPen(Theme::color(200, 160, 255, 220), 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
         p.drawPath(path);
     }
 }
@@ -788,11 +792,11 @@ void Map3DSimWidget::drawSliceCurves(QPainter &p)
 
         // Filled area (connects curve to surface — no longer floating)
         p.setPen(Qt::NoPen);
-        p.setBrush(QColor(58, 180, 255, 35));
+        p.setBrush(Theme::color(58, 180, 255, 35));
         p.drawPath(fillPath);
 
         // Curve line
-        p.setPen(QPen(QColor(80, 200, 255, 220), 2.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        p.setPen(QPen(Theme::color(80, 200, 255, 220), 2.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
         p.setBrush(Qt::NoBrush);
         p.drawPath(curvePath);
     }
@@ -817,10 +821,10 @@ void Map3DSimWidget::drawSliceCurves(QPainter &p)
         fillPath.closeSubpath();
 
         p.setPen(Qt::NoPen);
-        p.setBrush(QColor(160, 80, 255, 35));
+        p.setBrush(Theme::color(160, 80, 255, 35));
         p.drawPath(fillPath);
 
-        p.setPen(QPen(QColor(180, 140, 255, 220), 2.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        p.setPen(QPen(Theme::color(180, 140, 255, 220), 2.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
         p.setBrush(Qt::NoBrush);
         p.drawPath(curvePath);
     }
@@ -839,23 +843,23 @@ void Map3DSimWidget::drawCrosshair(QPainter &p)
     // Vertical dashed line from base to surface
     Pt2 base = project(cx, cy, 0);
     Pt2 top = project(cx, cy, zNorm);
-    p.setPen(QPen(QColor(255, 220, 50, 140), 1.5, Qt::DashLine));
+    p.setPen(QPen(Theme::color(255, 220, 50, 140), 1.5, Qt::DashLine));
     p.drawLine(QPointF(base.x, base.y), QPointF(top.x, top.y));
 
     // Crosshair dot (yellow ring with white center)
     // Outer glow
     p.setPen(Qt::NoPen);
-    p.setBrush(QColor(255, 220, 50, 60));
+    p.setBrush(Theme::color(255, 220, 50, 60));
     p.drawEllipse(QPointF(top.x, top.y), 12, 12);
     // Ring
-    p.setBrush(QColor(255, 220, 50, 200));
+    p.setBrush(Theme::color(255, 220, 50, 200));
     p.drawEllipse(QPointF(top.x, top.y), 7, 7);
     // Center
-    p.setBrush(QColor(255, 255, 255));
+    p.setBrush(Theme::color(255, 255, 255));
     p.drawEllipse(QPointF(top.x, top.y), 3, 3);
 
     // Shadow dot on base
-    p.setBrush(QColor(255, 220, 50, 50));
+    p.setBrush(Theme::color(255, 220, 50, 50));
     p.drawEllipse(QPointF(base.x, base.y), 5, 5);
 
     // Transient hover marker on the surface (white ring, no fill)
@@ -865,7 +869,7 @@ void Map3DSimWidget::drawCrosshair(QPainter &p)
         double hy = -1.0 + 2.0 * m_hoverRow / (m_rows - 1);
         double hz = (m_grid[m_hoverRow][m_hoverCol] - m_minVal) / range * kZScale;
         Pt2 pt = project(hx, hy, hz);
-        p.setPen(QPen(QColor(255, 255, 255, 180), 1.5));
+        p.setPen(QPen(Theme::color(255, 255, 255, 180), 1.5));
         p.setBrush(Qt::NoBrush);
         p.drawEllipse(QPointF(pt.x, pt.y), 6, 6);
     }
@@ -875,11 +879,11 @@ void Map3DSimWidget::drawCrosshair(QPainter &p)
 
 void Map3DSimWidget::drawAxes(QPainter &p)
 {
-    QFont tickFont("Consolas", 7);
+    QFont tickFont(Theme::monoFamily(), Theme::pt(9));
     p.setFont(tickFont);
 
     // X-axis tick labels along front edge
-    p.setPen(QColor(58, 145, 208, 200));
+    p.setPen(Theme::color(58, 145, 208, 200));
     for (int c = 0; c < m_cols; c += qMax(1, m_cols / 8)) {
         double x = -1.0 + 2.0 * c / (m_cols - 1);
         Pt2 pt = project(x, -1.1, -0.08);
@@ -888,7 +892,7 @@ void Map3DSimWidget::drawAxes(QPainter &p)
     }
 
     // Y-axis tick labels along left edge
-    p.setPen(QColor(124, 58, 237, 200));
+    p.setPen(Theme::color(124, 58, 237, 200));
     for (int r = 0; r < m_rows; r += qMax(1, m_rows / 8)) {
         double y = -1.0 + 2.0 * r / (m_rows - 1);
         Pt2 pt = project(-1.12, y, -0.08);
@@ -897,25 +901,25 @@ void Map3DSimWidget::drawAxes(QPainter &p)
     }
 
     // Z-axis tick labels
-    p.setPen(QColor(34, 197, 94, 180));
+    p.setPen(Theme::color(34, 197, 94, 180));
     for (int i = 0; i <= 4; i++) {
         double t = i / 4.0;
         double z = t * kZScale;
         double val = m_minVal + t * (m_maxVal - m_minVal);
         Pt2 pt = project(-1.14, 1.08, z);
         p.drawText(QPointF(pt.x - 35, pt.y + 4), QString::number(val, 'g', 5));
-        p.setPen(QPen(QColor(34, 197, 94, 50), 0.5));
+        p.setPen(QPen(Theme::color(34, 197, 94, 50), 0.5));
         Pt2 t1 = project(-1.08, 1.05, z);
         Pt2 t2 = project(-1.05, 1.05, z);
         p.drawLine(QPointF(t1.x, t1.y), QPointF(t2.x, t2.y));
-        p.setPen(QColor(34, 197, 94, 180));
+        p.setPen(Theme::color(34, 197, 94, 180));
     }
 
     // ── Big axis name badges ────────────────────────────────────────────
     auto drawAxisBadge = [&](Pt2 pos, const QString &icon, const QString &name,
                              const QString &unit, QColor bgColor, QColor textColor) {
         QString label = icon + " " + (unit.isEmpty() ? name : unit);
-        QFont badgeFont("Segoe UI", 11, QFont::Bold);
+        QFont badgeFont(Theme::uiFamily(), Theme::pt(11), QFont::Bold);
         p.setFont(badgeFont);
         QFontMetrics fm(badgeFont);
         int tw = fm.horizontalAdvance(label) + 20;
@@ -940,7 +944,7 @@ void Map3DSimWidget::drawAxes(QPainter &p)
             icon = "\xF0\x9F\x9A\x97";
         else if (xu.contains("deg", Qt::CaseInsensitive) || xu.contains("\xC2\xB0", Qt::CaseInsensitive))
             icon = "\xF0\x9F\x8C\xA1";
-        drawAxisBadge(pos, icon, "X", xu, QColor(20, 50, 90), QColor(100, 180, 255));
+        drawAxisBadge(pos, icon, "X", xu, Theme::color(20, 50, 90), Theme::color(100, 180, 255));
     }
 
     // Y-axis badge
@@ -955,7 +959,7 @@ void Map3DSimWidget::drawAxes(QPainter &p)
             icon = "\xF0\x9F\x92\xA8";
         else if (yu.contains("rpm", Qt::CaseInsensitive) || yu.contains("1/min", Qt::CaseInsensitive))
             icon = "\xF0\x9F\x94\xA7";
-        drawAxisBadge(pos, icon, "Y", yu, QColor(50, 20, 80), QColor(180, 140, 255));
+        drawAxisBadge(pos, icon, "Y", yu, Theme::color(50, 20, 80), Theme::color(180, 140, 255));
     }
 
     // Z-axis badge
@@ -971,7 +975,7 @@ void Map3DSimWidget::drawAxes(QPainter &p)
             icon = "\xE2\x9A\xA1";
         else if (zu.contains("mg", Qt::CaseInsensitive))
             icon = "\xE2\x9B\xBD";
-        drawAxisBadge(pos, icon, "Z", zu, QColor(15, 60, 35), QColor(80, 220, 140));
+        drawAxisBadge(pos, icon, "Z", zu, Theme::color(15, 60, 35), Theme::color(80, 220, 140));
     }
 }
 
@@ -993,16 +997,16 @@ void Map3DSimWidget::drawValueLabel(QPainter &p)
     QString zu = m_map.scaling.unit;
     QString text = QString::number(val, 'f', 1);
     if (!zu.isEmpty()) text += " " + zu;
-    QFont f("Consolas", 9, QFont::Bold);
+    QFont f(Theme::monoFamily(), Theme::pt(9), QFont::Bold);
     p.setFont(f);
     QFontMetrics fm(f);
     int tw = fm.horizontalAdvance(text) + 12;
     int th = fm.height() + 6;
     QRectF bg(top.x - tw / 2, top.y - th - 14, tw, th);
     p.setPen(Qt::NoPen);
-    p.setBrush(QColor(12, 18, 34, 230));
+    p.setBrush(Theme::color(12, 18, 34, 230));
     p.drawRoundedRect(bg, 4, 4);
-    p.setPen(QPen(QColor(255, 220, 50), 1));
+    p.setPen(QPen(Theme::color(255, 220, 50), 1));
     p.drawRoundedRect(bg.adjusted(0.5, 0.5, -0.5, -0.5), 4, 4);
     p.drawText(bg, Qt::AlignCenter, text);
 }
@@ -1029,11 +1033,11 @@ void Map3DSimWidget::drawMiniHeatmap(QPainter &p)
     }
 
     // Layout: unit labels sit outside the heatmap
-    int labelH = 16;  // height for X unit label below
-    int labelW = 14;  // width for Y unit label left
-    int valH   = 48;  // height for value readout below labels
+    int labelH = Theme::px(16);  // height for X unit label below
+    int labelW = Theme::px(14);  // width for Y unit label left
+    int valH   = Theme::px(48);  // height for value readout below labels
 
-    int panelW = labelW + mapW + 10;
+    int panelW = qMax(labelW + mapW + 10, Theme::px(150));
     int panelH = mapH + labelH + valH + 10;
 
     int px = margin;           // panel x
@@ -1042,8 +1046,8 @@ void Map3DSimWidget::drawMiniHeatmap(QPainter &p)
     int hy = py + 4;           // heatmap y
 
     // Panel background
-    p.setPen(QPen(QColor(60, 80, 120, 80), 1));
-    p.setBrush(QColor(6, 10, 20, 210));
+    p.setPen(QPen(Theme::color(60, 80, 120, 80), 1));
+    p.setBrush(Theme::color(6, 10, 20, 210));
     p.drawRoundedRect(px - 2, py - 2, panelW + 4, panelH + 4, 6, 6);
 
     // Draw heatmap cells
@@ -1063,7 +1067,7 @@ void Map3DSimWidget::drawMiniHeatmap(QPainter &p)
     }
 
     // Thin border around heatmap
-    p.setPen(QPen(QColor(80, 100, 140, 80), 0.5));
+    p.setPen(QPen(Theme::color(80, 100, 140, 80), 0.5));
     p.setBrush(Qt::NoBrush);
     p.drawRect(hx, hy, mapW, mapH);
 
@@ -1076,7 +1080,7 @@ void Map3DSimWidget::drawMiniHeatmap(QPainter &p)
         int row = qBound(0, (int)(m_crossY * (m_rows - 1) + 0.5), m_rows - 1);
         QRectF cell(hx + col * cellW, hy + row * cellH,
                     qMax(cellW, 2.0), qMax(cellH, 2.0));
-        p.setPen(QPen(QColor(255, 220, 50, 230), 1.5));
+        p.setPen(QPen(Theme::color(255, 220, 50, 230), 1.5));
         p.setBrush(Qt::NoBrush);
         p.drawRect(cell);
     }
@@ -1087,7 +1091,7 @@ void Map3DSimWidget::drawMiniHeatmap(QPainter &p)
             || m_hoverCol != qBound(0, (int)(m_crossX * (m_cols - 1) + 0.5), m_cols - 1))) {
         QRectF cell(hx + m_hoverCol * cellW, hy + m_hoverRow * cellH,
                     qMax(cellW, 2.0), qMax(cellH, 2.0));
-        p.setPen(QPen(QColor(255, 255, 255, 150), 1.0));
+        p.setPen(QPen(Theme::color(255, 255, 255, 150), 1.0));
         p.setBrush(Qt::NoBrush);
         p.drawRect(cell);
     }
@@ -1096,24 +1100,24 @@ void Map3DSimWidget::drawMiniHeatmap(QPainter &p)
     double dotX = hx + m_crossX * mapW;
     double dotY = hy + m_crossY * mapH;
 
-    p.setPen(QPen(QColor(255, 255, 255, 100), 0.5));
+    p.setPen(QPen(Theme::color(255, 255, 255, 100), 0.5));
     p.drawLine(QPointF(dotX, hy), QPointF(dotX, hy + mapH));
     p.drawLine(QPointF(hx, dotY), QPointF(hx + mapW, dotY));
 
     // Position dot
     p.setPen(Qt::NoPen);
-    p.setBrush(QColor(255, 220, 50, 140));
+    p.setBrush(Theme::color(255, 220, 50, 140));
     p.drawEllipse(QPointF(dotX, dotY), 5, 5);
-    p.setBrush(QColor(255, 255, 255));
+    p.setBrush(Theme::color(255, 255, 255));
     p.drawEllipse(QPointF(dotX, dotY), 2, 2);
 
     // ── X unit label (bottom of heatmap, centered) ─────────────────────
     {
         QString xu = m_map.xAxis.scaling.unit;
         if (xu.isEmpty()) xu = "X";
-        QFont f("Segoe UI", 7);
+        QFont f(Theme::uiFamily(), Theme::pt(9));
         p.setFont(f);
-        p.setPen(QColor(90, 160, 220, 200));
+        p.setPen(Theme::color(90, 160, 220, 200));
         // Arrow hints at ends
         int textY = hy + mapH + 2;
         p.drawText(QRect(hx, textY, mapW, labelH), Qt::AlignCenter, xu);
@@ -1128,9 +1132,9 @@ void Map3DSimWidget::drawMiniHeatmap(QPainter &p)
     {
         QString yu = m_map.yAxis.scaling.unit;
         if (yu.isEmpty()) yu = "Y";
-        QFont f("Segoe UI", 7);
+        QFont f(Theme::uiFamily(), Theme::pt(9));
         p.setFont(f);
-        p.setPen(QColor(160, 120, 230, 200));
+        p.setPen(Theme::color(160, 120, 230, 200));
         p.save();
         p.translate(px + 6, hy + mapH / 2);
         p.rotate(-90);
@@ -1154,26 +1158,27 @@ void Map3DSimWidget::drawMiniHeatmap(QPainter &p)
         QString yVal = row < m_yAxis.size() ? QString::number(m_yAxis[row], 'f', 1) : QString::number(row);
         QString zVal = QString::number(val, 'f', 1);
 
+        const int rowH = Theme::px(14);
         int ry = hy + mapH + labelH + 4; // readout Y
-        QFont fLabel("Segoe UI", 7);
-        QFont fValue("Consolas", 8, QFont::Bold);
+        QFont fLabel(Theme::uiFamily(), Theme::pt(9));
+        QFont fValue(Theme::monoFamily(), Theme::pt(9), QFont::Bold);
 
         // Three rows: X, Y, Z — each with colored label and value
         auto drawRow = [&](int y, const QString &label, const QString &value,
                            const QString &unit, QColor labelCol) {
             p.setFont(fLabel);
             p.setPen(labelCol);
-            p.drawText(hx, y, 20, 13, Qt::AlignLeft | Qt::AlignVCenter, label);
+            p.drawText(hx, y, Theme::px(20), rowH, Qt::AlignLeft | Qt::AlignVCenter, label);
             p.setFont(fValue);
-            p.setPen(QColor(230, 235, 245));
+            p.setPen(Theme::color(230, 235, 245));
             QString txt = value;
             if (!unit.isEmpty()) txt += " " + unit;
-            p.drawText(hx + 18, y, mapW - 18, 13, Qt::AlignLeft | Qt::AlignVCenter, txt);
+            p.drawText(hx + Theme::px(18), y, px + panelW - hx - Theme::px(18), rowH, Qt::AlignLeft | Qt::AlignVCenter, txt);
         };
 
-        drawRow(ry,      "X:", xVal, xu, QColor(80, 170, 240));
-        drawRow(ry + 13, "Y:", yVal, yu, QColor(160, 120, 240));
-        drawRow(ry + 26, "Z:", zVal, zu, QColor(255, 220, 50));
+        drawRow(ry,      "X:", xVal, xu, Theme::color(80, 170, 240));
+        drawRow(ry + rowH, "Y:", yVal, yu, Theme::color(160, 120, 240));
+        drawRow(ry + 2 * rowH, "Z:", zVal, zu, Theme::color(255, 220, 50));
     }
 }
 
@@ -1322,7 +1327,7 @@ void Map3DSimWidget::wheelEvent(QWheelEvent *e)
 void Map3DSimWidget::resizeEvent(QResizeEvent *)
 {
     auto *cb = findChild<QWidget *>("controlBar");
-    if (cb) cb->setGeometry(0, height() - 70, width(), 70);
+    if (cb) cb->setGeometry(0, height() - controlBarHeight(), width(), controlBarHeight());
     m_projDirty = true;
 }
 

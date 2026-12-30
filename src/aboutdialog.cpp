@@ -5,6 +5,7 @@
  */
 
 #include "aboutdialog.h"
+#include "theme.h"
 #include "appconstants.h"
 #include <QCoreApplication>
 #include <QVBoxLayout>
@@ -29,12 +30,12 @@ QFrame *makeCard(const QString &extraStyle = QString())
 {
     auto *card = new QFrame();
     card->setObjectName("aboutCard");
-    card->setStyleSheet(
+    card->setStyleSheet(Theme::css(
         QString("QFrame#aboutCard {"
                 "  background: #161b22;"
                 "  border: 1px solid #30363d;"
                 "  border-radius: 10px;"
-                "} %1").arg(extraStyle));
+                "} %1").arg(extraStyle)));
     return card;
 }
 
@@ -42,17 +43,17 @@ QLabel *makeChip(const QString &text)
 {
     auto *chip = new QLabel(text);
     chip->setAlignment(Qt::AlignCenter);
-    chip->setStyleSheet(
+    chip->setStyleSheet(Theme::css(
         "QLabel {"
         "  color: #8b949e;"
         "  background: rgba(88, 166, 255, 0.08);"
         "  border: 1px solid #30363d;"
         "  border-radius: 9px;"
         "  padding: 2px 10px;"
-        "  font-size: 8pt;"
+        "  font-size: 9pt;"
         "  font-weight: bold;"
         "  letter-spacing: 0.8px;"
-        "}");
+        "}"));
     return chip;
 }
 
@@ -80,21 +81,21 @@ QPixmap makeAvatar(int D)
     } else {
         // Fallback: gradient circle with initials "CT"
         QLinearGradient g(0, 0, D, D);
-        g.setColorAt(0.0, QColor("#1f6feb"));
-        g.setColorAt(1.0, QColor("#0d1117"));
+        g.setColorAt(0.0, Theme::color("#1f6feb"));
+        g.setColorAt(1.0, Theme::color("#0d1117"));
         p.setPen(Qt::NoPen);
         p.setBrush(g);
         p.drawEllipse(2, 2, D - 4, D - 4);
-        p.setPen(QColor("#c9d1d9"));
-        QFont f("Segoe UI", D / 4, QFont::Bold);
+        p.setPen(Theme::color("#c9d1d9"));
+        QFont f(Theme::uiFamily(), D / 4, QFont::Bold);
         p.setFont(f);
         p.drawText(QRect(0, 0, D, D), Qt::AlignCenter, "CT");
     }
 
     // Outer ring (gradient)
     QLinearGradient ringGrad(0, 0, D, D);
-    ringGrad.setColorAt(0.0, QColor("#58a6ff"));
-    ringGrad.setColorAt(1.0, QColor("#1f6feb"));
+    ringGrad.setColorAt(0.0, Theme::color("#58a6ff"));
+    ringGrad.setColorAt(1.0, Theme::color("#1f6feb"));
     QPen ringPen(QBrush(ringGrad), 2.0);
     p.setPen(ringPen);
     p.setBrush(Qt::NoBrush);
@@ -110,9 +111,9 @@ AboutDialog::AboutDialog(QWidget *parent)
     : QDialog(parent, Qt::Window | Qt::WindowTitleHint | Qt::WindowCloseButtonHint)
 {
     setWindowTitle(tr("About romHEX14"));
-    setMinimumSize(700, 600);
-    resize(700, 600);
-    setStyleSheet("QDialog { background: #0d1117; }");
+    setMinimumSize(720, 680);
+    resize(760, 720);
+    setStyleSheet(Theme::css("QDialog { background: #0d1117; }"));
 
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(0, 0, 0, 0);
@@ -122,11 +123,11 @@ AboutDialog::AboutDialog(QWidget *parent)
     auto *header = new QWidget();
     header->setObjectName("aboutHeader");
     header->setFixedHeight(68);
-    header->setStyleSheet(
+    header->setStyleSheet(Theme::css(
         "QWidget#aboutHeader {"
         "  background: #0d1117;"
         "  border-bottom: 1px solid #21262d;"
-        "}");
+        "}"));
     auto *hLay = new QHBoxLayout(header);
     hLay->setContentsMargins(24, 14, 24, 14);
     hLay->setSpacing(12);
@@ -135,7 +136,7 @@ AboutDialog::AboutDialog(QWidget *parent)
     auto *tile = new QLabel(QString::fromUtf8("\xE2\xAC\xA2")); // ⬢
     tile->setFixedSize(40, 40);
     tile->setAlignment(Qt::AlignCenter);
-    tile->setStyleSheet(
+    tile->setStyleSheet(Theme::css(
         "QLabel {"
         "  color: #58a6ff;"
         "  background: rgba(88, 166, 255, 0.12);"
@@ -143,7 +144,7 @@ AboutDialog::AboutDialog(QWidget *parent)
         "  border-radius: 10px;"
         "  font-size: 18pt;"
         "  font-weight: bold;"
-        "}");
+        "}"));
     hLay->addWidget(tile, 0, Qt::AlignVCenter);
 
     // Wordmark + tagline stack
@@ -152,16 +153,16 @@ AboutDialog::AboutDialog(QWidget *parent)
     wm->setContentsMargins(0, 0, 0, 0);
 
     auto *wordmark = new QLabel("romHEX14");
-    wordmark->setStyleSheet(
+    wordmark->setStyleSheet(Theme::css(
         "color: #c9d1d9; font-size: 15pt; font-weight: 800; "
-        "letter-spacing: 1px; background: transparent;");
+        "letter-spacing: 1px; background: transparent;"));
     wm->addWidget(wordmark);
 
     auto *tagline = new QLabel(
         tr("AI Assisted Hex Editor  \u00B7  Powered by CT14 Garage"));
-    tagline->setStyleSheet(
-        "color: #8b949e; font-size: 8pt; background: transparent; "
-        "letter-spacing: 0.4px;");
+    tagline->setStyleSheet(Theme::css(
+        "color: #8b949e; font-size: 9pt; background: transparent; "
+        "letter-spacing: 0.4px;"));
     wm->addWidget(tagline);
 
     hLay->addLayout(wm);
@@ -170,24 +171,24 @@ AboutDialog::AboutDialog(QWidget *parent)
     // Version pill
     auto *verPill = new QLabel("v " + QCoreApplication::applicationVersion());
     verPill->setAlignment(Qt::AlignCenter);
-    verPill->setStyleSheet(
+    verPill->setStyleSheet(Theme::css(
         "QLabel {"
         "  color: #3fb950;"
         "  background: rgba(63, 185, 80, 0.12);"
         "  border: 1px solid rgba(63, 185, 80, 0.35);"
         "  border-radius: 9px;"
         "  padding: 2px 10px;"
-        "  font-size: 9pt;"
+        "  font-size: 10pt;"
         "  font-weight: bold;"
         "  letter-spacing: 0.5px;"
-        "}");
+        "}"));
     hLay->addWidget(verPill, 0, Qt::AlignVCenter);
 
     root->addWidget(header);
 
     // ── Content area ──────────────────────────────────────────────────────────
     auto *content = new QWidget();
-    content->setStyleSheet("background: #0d1117;");
+    content->setStyleSheet(Theme::css("background: #0d1117;"));
     auto *cl = new QVBoxLayout(content);
     cl->setContentsMargins(24, 20, 24, 16);
     cl->setSpacing(14);
@@ -195,8 +196,8 @@ AboutDialog::AboutDialog(QWidget *parent)
     // Description line (below header)
     auto *descL = new QLabel(
         tr("Multi-project ECU ROM editor with A2L support."));
-    descL->setStyleSheet(
-        "color: #c9d1d9; font-size: 10pt; background: transparent;");
+    descL->setStyleSheet(Theme::css(
+        "color: #c9d1d9; font-size: 10pt; background: transparent;"));
     descL->setWordWrap(true);
     cl->addWidget(descL);
 
@@ -207,9 +208,9 @@ AboutDialog::AboutDialog(QWidget *parent)
     featLay->setSpacing(10);
 
     auto *featHdr = new QLabel(tr("HIGHLIGHTS"));
-    featHdr->setStyleSheet(
-        "color: #8b949e; font-size: 8pt; font-weight: bold; "
-        "letter-spacing: 2px; background: transparent;");
+    featHdr->setStyleSheet(Theme::css(
+        "color: #8b949e; font-size: 9pt; font-weight: bold; "
+        "letter-spacing: 2px; background: transparent;"));
     featLay->addWidget(featHdr);
 
     struct Feature { QString text; };
@@ -229,21 +230,21 @@ AboutDialog::AboutDialog(QWidget *parent)
 
     for (int i = 0; i < 6; ++i) {
         auto *row = new QWidget();
-        row->setStyleSheet("background: transparent;");
+        row->setStyleSheet(Theme::css("background: transparent;"));
         auto *rl = new QHBoxLayout(row);
         rl->setContentsMargins(0, 0, 0, 0);
         rl->setSpacing(8);
 
         auto *glyph = new QLabel("\u2B22"); // ⬢ black hexagon
         glyph->setFixedWidth(16);
-        glyph->setStyleSheet(
+        glyph->setStyleSheet(Theme::css(
             "color: #58a6ff; font-size: 11pt; background: transparent; "
-            "font-weight: bold;");
+            "font-weight: bold;"));
         glyph->setAlignment(Qt::AlignCenter);
 
         auto *txt = new QLabel(features[i].text);
-        txt->setStyleSheet(
-            "color: #c9d1d9; font-size: 9pt; background: transparent;");
+        txt->setStyleSheet(Theme::css(
+            "color: #c9d1d9; font-size: 10pt; background: transparent;"));
         txt->setWordWrap(true);
 
         rl->addWidget(glyph, 0, Qt::AlignTop);
@@ -260,13 +261,13 @@ AboutDialog::AboutDialog(QWidget *parent)
     // ── Author card ───────────────────────────────────────────────────────────
     auto *authCard = new QFrame();
     authCard->setObjectName("authorCard");
-    authCard->setStyleSheet(
+    authCard->setStyleSheet(Theme::css(
         "QFrame#authorCard {"
         "  border: 1px solid #30363d;"
         "  border-radius: 12px;"
         "  background: qlineargradient(x1:0, y1:0, x2:1, y2:1, "
         "    stop:0 #161b22, stop:1 #0d1117);"
-        "}");
+        "}"));
     auto *aLay = new QHBoxLayout(authCard);
     aLay->setContentsMargins(20, 18, 20, 18);
     aLay->setSpacing(18);
@@ -275,7 +276,7 @@ AboutDialog::AboutDialog(QWidget *parent)
     const int D = 96;
     auto *avatar = new QLabel();
     avatar->setFixedSize(D, D);
-    avatar->setStyleSheet("background: transparent; border: none;");
+    avatar->setStyleSheet(Theme::css("background: transparent; border: none;"));
     avatar->setPixmap(makeAvatar(D));
     aLay->addWidget(avatar, 0, Qt::AlignTop);
 
@@ -288,23 +289,23 @@ AboutDialog::AboutDialog(QWidget *parent)
     nameRow->setSpacing(10);
 
     auto *enName = new QLabel("CTABUYO");
-    enName->setStyleSheet(
+    enName->setStyleSheet(Theme::css(
         "color: #c9d1d9; font-size: 16pt; font-weight: 800; "
-        "letter-spacing: 2px; background: transparent;");
+        "letter-spacing: 2px; background: transparent;"));
     nameRow->addWidget(enName, 0, Qt::AlignBottom);
 
     auto *cnName = new QLabel(QString::fromUtf8("\xE5\x88\x98\xE5\xBD\xA6\xE9\xB9\x8F")); // 刘彦鹏
-    cnName->setStyleSheet(
+    cnName->setStyleSheet(Theme::css(
         "color: #f0883e; font-size: 13pt; font-weight: 700; "
-        "background: transparent; padding-bottom: 2px;");
+        "background: transparent; padding-bottom: 2px;"));
     nameRow->addWidget(cnName, 0, Qt::AlignBottom);
     nameRow->addStretch();
     aRight->addLayout(nameRow);
 
     auto *role = new QLabel(tr("Creator  \u00B7  Lead Developer"));
-    role->setStyleSheet(
-        "color: #8b949e; font-size: 9pt; background: transparent; "
-        "letter-spacing: 1px; font-weight: 600;");
+    role->setStyleSheet(Theme::css(
+        "color: #8b949e; font-size: 10pt; background: transparent; "
+        "letter-spacing: 1px; font-weight: 600;"));
     aRight->addWidget(role);
 
     aRight->addSpacing(6);
@@ -313,8 +314,8 @@ AboutDialog::AboutDialog(QWidget *parent)
         "Automotive software engineer and founder of CT14 Garage. "
         "Passionate about ECU tuning, reverse engineering, and building "
         "tools that bridge AI with deep automotive expertise."));
-    bio->setStyleSheet(
-        "color: #c9d1d9; font-size: 9pt; background: transparent;");
+    bio->setStyleSheet(Theme::css(
+        "color: #c9d1d9; font-size: 10pt; background: transparent;"));
     bio->setWordWrap(true);
     aRight->addWidget(bio);
 
@@ -338,26 +339,26 @@ AboutDialog::AboutDialog(QWidget *parent)
     if (ee != "%ABOUT_EXTRA%" && !ee.isEmpty()) {
         auto *eeCard = new QFrame();
         eeCard->setObjectName("eeCard");
-        eeCard->setStyleSheet(
+        eeCard->setStyleSheet(Theme::css(
             "QFrame#eeCard {"
             "  background: #161b22;"
             "  border: 1px solid #30363d;"
             "  border-left: 3px solid #f0883e;"
             "  border-radius: 8px;"
-            "}");
+            "}"));
         auto *eeLay = new QHBoxLayout(eeCard);
         eeLay->setContentsMargins(14, 10, 14, 10);
         eeLay->setSpacing(10);
 
         auto *eeIcon = new QLabel("\u2B22"); // hex glyph
-        eeIcon->setStyleSheet(
-            "color: #f0883e; font-size: 14pt; background: transparent;");
+        eeIcon->setStyleSheet(Theme::css(
+            "color: #f0883e; font-size: 14pt; background: transparent;"));
         eeLay->addWidget(eeIcon, 0, Qt::AlignVCenter);
 
         auto *eeL = new QLabel(ee);
-        eeL->setStyleSheet(
+        eeL->setStyleSheet(Theme::css(
             "color: #f0883e; font-size: 11pt; font-weight: bold; "
-            "background: transparent;");
+            "background: transparent;"));
         eeL->setWordWrap(true);
         eeLay->addWidget(eeL, 1);
 
@@ -368,19 +369,19 @@ AboutDialog::AboutDialog(QWidget *parent)
     {
         auto *contribCard = new QFrame();
         contribCard->setObjectName("contribCard");
-        contribCard->setStyleSheet(
+        contribCard->setStyleSheet(Theme::css(
             "QFrame#contribCard {"
             "  background: #161b22;"
             "  border: 1px solid #30363d;"
             "  border-radius: 8px;"
-            "}");
+            "}"));
         auto *contribLay = new QVBoxLayout(contribCard);
         contribLay->setContentsMargins(16, 12, 16, 12);
         contribLay->setSpacing(8);
 
         auto *contribTitle = new QLabel(tr("Contributors"));
-        contribTitle->setStyleSheet(
-            "color: #e6edf3; font-size: 12pt; font-weight: bold; background: transparent;");
+        contribTitle->setStyleSheet(Theme::css(
+            "color: #e6edf3; font-size: 12pt; font-weight: bold; background: transparent;"));
         contribLay->addWidget(contribTitle);
 
         struct Contributor { QString name; QString desc; };
@@ -395,10 +396,10 @@ AboutDialog::AboutDialog(QWidget *parent)
             auto *row = new QHBoxLayout();
             row->setSpacing(8);
             auto *nameLabel = new QLabel(QStringLiteral("\u2022 <b>%1</b>").arg(c.name));
-            nameLabel->setStyleSheet("color: #58a6ff; font-size: 10pt; background: transparent;");
+            nameLabel->setStyleSheet(Theme::css("color: #58a6ff; font-size: 10pt; background: transparent;"));
             nameLabel->setTextFormat(Qt::RichText);
             auto *descLabel = new QLabel(QStringLiteral("\u2014 %1").arg(c.desc));
-            descLabel->setStyleSheet("color: #8b949e; font-size: 10pt; background: transparent;");
+            descLabel->setStyleSheet(Theme::css("color: #8b949e; font-size: 10pt; background: transparent;"));
             descLabel->setWordWrap(true);
             row->addWidget(nameLabel);
             row->addWidget(descLabel, 1);
@@ -415,22 +416,22 @@ AboutDialog::AboutDialog(QWidget *parent)
     footer->setContentsMargins(0, 4, 0, 0);
     auto *copy = new QLabel(
         tr("\u00A9 2025 CT14 GARAGE CO., LTD — Bangkok, Thailand. All rights reserved."));
-    copy->setStyleSheet(
-        "color: #484f58; font-size: 8pt; background: transparent;");
+    copy->setStyleSheet(Theme::css(
+        "color: #484f58; font-size: 9pt; background: transparent;"));
     footer->addWidget(copy);
     footer->addStretch();
 
     auto *closeBtn = new QPushButton(tr("Close"));
     closeBtn->setFixedWidth(100);
     closeBtn->setCursor(Qt::PointingHandCursor);
-    closeBtn->setStyleSheet(
+    closeBtn->setStyleSheet(Theme::css(
         "QPushButton {"
         "  background: #1f6feb; color: #ffffff;"
         "  border: 1px solid #1f6feb; border-radius: 6px;"
-        "  padding: 7px 18px; font-size: 9pt; font-weight: bold;"
+        "  padding: 7px 18px; font-size: 10pt; font-weight: bold;"
         "  letter-spacing: 0.5px; }"
         "QPushButton:hover  { background: #388bfd; border-color: #388bfd; }"
-        "QPushButton:pressed{ background: #1158c7; border-color: #1158c7; }");
+        "QPushButton:pressed{ background: #1158c7; border-color: #1158c7; }"));
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
     footer->addWidget(closeBtn);
     cl->addLayout(footer);

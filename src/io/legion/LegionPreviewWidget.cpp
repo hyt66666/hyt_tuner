@@ -7,6 +7,7 @@
  */
 
 #include "io/legion/LegionPreviewWidget.h"
+#include "theme.h"
 
 #include <QFileInfo>
 #include <QHBoxLayout>
@@ -102,7 +103,7 @@ void LegionPreviewCanvas::paintScalar(QPainter &p)
     const QRect r = rect().adjusted(8, 8, -8, -8);
 
     QFont big = p.font();
-    big.setPointSize(28);
+    big.setPointSize(Theme::pt(28));
     big.setBold(true);
     p.setFont(big);
     p.setPen(QColor(c.meanDelta >= 0 ? "#3fb950" : "#f85149"));
@@ -112,10 +113,10 @@ void LegionPreviewCanvas::paintScalar(QPainter &p)
     p.drawText(r, Qt::AlignHCenter | Qt::AlignTop, delta);
 
     QFont small = p.font();
-    small.setPointSize(9);
+    small.setPointSize(Theme::pt(10));
     small.setBold(false);
     p.setFont(small);
-    p.setPen(QColor("#8b949e"));
+    p.setPen(Theme::color("#8b949e"));
     const QString sub = QStringLiteral("± %1   ·   n=%2")
         .arg(c.stdDevDelta, 0, 'f', 2)
         .arg(c.sampleCount);
@@ -148,7 +149,7 @@ void LegionPreviewCanvas::paintCurve(QPainter &p)
 
     // Zero line.
     if (minV < 0 && maxV > 0) {
-        p.setPen(QPen(QColor("#30363d"), 1, Qt::DashLine));
+        p.setPen(QPen(Theme::color("#30363d"), 1, Qt::DashLine));
         const int y0 = yAt(0.0);
         p.drawLine(r.left(), y0, r.right(), y0);
     }
@@ -168,13 +169,13 @@ void LegionPreviewCanvas::paintCurve(QPainter &p)
     // Mean line.
     QPolygonF line;
     for (int i = 0; i < n; ++i) line << QPointF(xAt(i), yAt(cells[i].meanDelta));
-    p.setPen(QPen(QColor("#58a6ff"), 2));
+    p.setPen(QPen(Theme::color("#58a6ff"), 2));
     p.setBrush(Qt::NoBrush);
     p.drawPolyline(line);
 
     // Axis labels.
-    QFont f = p.font(); f.setPointSize(8); p.setFont(f);
-    p.setPen(QColor("#6e7681"));
+    QFont f = p.font(); f.setPointSize(Theme::pt(9)); p.setFont(f);
+    p.setPen(Theme::color("#6e7681"));
     p.drawText(rect().adjusted(2, 2, -2, -2), Qt::AlignLeft | Qt::AlignTop,
         QStringLiteral("max %1").arg(maxV, 0, 'f', 1));
     p.drawText(rect().adjusted(2, 2, -2, -2), Qt::AlignLeft | Qt::AlignBottom,
@@ -213,7 +214,7 @@ void LegionPreviewCanvas::paintMap(QPainter &p)
         }
     }
     // Outline.
-    p.setPen(QPen(QColor("#30363d"), 1));
+    p.setPen(QPen(Theme::color("#30363d"), 1));
     p.setBrush(Qt::NoBrush);
     p.drawRect(x0, y0, gridW, gridH);
 }

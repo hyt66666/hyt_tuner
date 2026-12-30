@@ -5,6 +5,7 @@
  */
 
 #include "valuesearchdlg.h"
+#include "theme.h"
 #include "appconfig.h"
 
 #include <QVBoxLayout>
@@ -29,9 +30,9 @@ ValueSearchDlg::ValueSearchDlg(const QByteArray &rom, ByteOrder defaultOrder, QW
     resize(560, 480);
 
     const AppColors &c = AppConfig::instance().colors;
-    setStyleSheet("QDialog{background:" + c.uiBg.name() + ";}"
+    setStyleSheet(Theme::css("QDialog{background:" + c.uiBg.name() + ";}"
                   "QLabel{color:" + c.uiText.name() + ";}"
-                  "QCheckBox{color:" + c.uiText.name() + ";}");
+                  "QCheckBox{color:" + c.uiText.name() + ";}"));
 
     const QString fieldStyle =
         "QLineEdit,QComboBox,QDoubleSpinBox{background:" + c.inputBg.name() +
@@ -52,13 +53,13 @@ ValueSearchDlg::ValueSearchDlg(const QByteArray &rom, ByteOrder defaultOrder, QW
     auto label = [&](const QString &t){ auto *l = new QLabel(t); return l; };
 
     m_valueEdit = new QLineEdit();
-    m_valueEdit->setStyleSheet(fieldStyle);
+    m_valueEdit->setStyleSheet(Theme::css(fieldStyle));
     m_valueEdit->setPlaceholderText(tr("e.g. 6500  — physical value to find"));
     grid->addWidget(label(tr("Value:")),   r, 0);
     grid->addWidget(m_valueEdit,           r, 1, 1, 3); ++r;
 
     m_typeCombo = new QComboBox();
-    m_typeCombo->setStyleSheet(fieldStyle);
+    m_typeCombo->setStyleSheet(Theme::css(fieldStyle));
     m_typeCombo->addItem(tr("8-bit"),  1);
     m_typeCombo->addItem(tr("16-bit"), 2);
     m_typeCombo->addItem(tr("32-bit"), 4);
@@ -68,7 +69,7 @@ ValueSearchDlg::ValueSearchDlg(const QByteArray &rom, ByteOrder defaultOrder, QW
     grid->addWidget(m_typeCombo,             r, 1);
 
     m_orderCombo = new QComboBox();
-    m_orderCombo->setStyleSheet(fieldStyle);
+    m_orderCombo->setStyleSheet(Theme::css(fieldStyle));
     m_orderCombo->addItem(tr("Big Endian"),    int(ByteOrder::BigEndian));
     m_orderCombo->addItem(tr("Little Endian"), int(ByteOrder::LittleEndian));
     m_orderCombo->setCurrentIndex(defaultOrder == ByteOrder::LittleEndian ? 1 : 0);
@@ -83,7 +84,7 @@ ValueSearchDlg::ValueSearchDlg(const QByteArray &rom, ByteOrder defaultOrder, QW
     grid->addWidget(m_alignedChk, r, 2, 1, 2); ++r;
 
     m_tolSpin = new QDoubleSpinBox();
-    m_tolSpin->setStyleSheet(fieldStyle);
+    m_tolSpin->setStyleSheet(Theme::css(fieldStyle));
     m_tolSpin->setRange(0.0, 1e9);
     m_tolSpin->setDecimals(3);
     m_tolSpin->setValue(0.0);
@@ -91,12 +92,12 @@ ValueSearchDlg::ValueSearchDlg(const QByteArray &rom, ByteOrder defaultOrder, QW
     grid->addWidget(m_tolSpin,                 r, 1); ++r;
 
     m_factorSpin = new QDoubleSpinBox();
-    m_factorSpin->setStyleSheet(fieldStyle);
+    m_factorSpin->setStyleSheet(Theme::css(fieldStyle));
     m_factorSpin->setRange(-1e9, 1e9);
     m_factorSpin->setDecimals(6);
     m_factorSpin->setValue(1.0);
     m_offsetSpin = new QDoubleSpinBox();
-    m_offsetSpin->setStyleSheet(fieldStyle);
+    m_offsetSpin->setStyleSheet(Theme::css(fieldStyle));
     m_offsetSpin->setRange(-1e9, 1e9);
     m_offsetSpin->setDecimals(6);
     m_offsetSpin->setValue(0.0);
@@ -112,14 +113,14 @@ ValueSearchDlg::ValueSearchDlg(const QByteArray &rom, ByteOrder defaultOrder, QW
         "applied as physical = raw × factor + offset before comparison — leave at "
         "1 / 0 to match the raw number."));
     hint->setWordWrap(true);
-    hint->setStyleSheet("color:#8b949e; font-size:8pt;");
+    hint->setStyleSheet(Theme::css("color:#8b949e; font-size:9pt;"));
     root->addWidget(hint);
 
     auto *btnSearch = new QPushButton(tr("Search"));
-    btnSearch->setStyleSheet(
+    btnSearch->setStyleSheet(Theme::css(
         "QPushButton{background:" + c.uiAccent.name() + ";color:#fff;border:none;"
         "border-radius:4px;padding:5px 16px;font-weight:bold;}"
-        "QPushButton:hover{background:" + c.uiAccent.lighter(120).name() + ";}");
+        "QPushButton:hover{background:" + Theme::tone(Theme::Tone::Accent, true).darker(112).name() + ";}"));
     connect(btnSearch, &QPushButton::clicked, this, &ValueSearchDlg::runSearch);
     connect(m_valueEdit, &QLineEdit::returnPressed, this, &ValueSearchDlg::runSearch);
     auto *searchRow = new QHBoxLayout();
@@ -128,7 +129,7 @@ ValueSearchDlg::ValueSearchDlg(const QByteArray &rom, ByteOrder defaultOrder, QW
     root->addLayout(searchRow);
 
     m_statusLabel = new QLabel();
-    m_statusLabel->setStyleSheet("color:#8b949e; font-size:8pt;");
+    m_statusLabel->setStyleSheet(Theme::css("color:#8b949e; font-size:9pt;"));
     root->addWidget(m_statusLabel);
 
     m_table = new QTableWidget(0, 3);
@@ -138,11 +139,11 @@ ValueSearchDlg::ValueSearchDlg(const QByteArray &rom, ByteOrder defaultOrder, QW
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
     m_table->verticalHeader()->setVisible(false);
-    m_table->setStyleSheet(
+    m_table->setStyleSheet(Theme::css(
         "QTableWidget{background:" + c.inputBg.name() + ";color:" + c.uiText.name() +
         ";gridline-color:" + c.uiBorder.name() + ";border:1px solid " + c.uiBorder.name() + ";}"
         "QHeaderView::section{background:" + c.uiPanel.name() + ";color:" + c.uiTextDim.name() +
-        ";border:none;padding:4px;}");
+        ";border:none;padding:4px;}"));
     connect(m_table, &QTableWidget::cellDoubleClicked, this, [this](int, int) { goToSelected(); });
     root->addWidget(m_table, 1);
 
