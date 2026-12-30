@@ -107,16 +107,39 @@ jobs:
           name: windows-build
           path: romHEX14-Community-*.zip
 
+      # With the DLLs of the package first: Git Bash puts its own libstdc++ and
+      # libwinpthread in front of the compiler's, and users get the package anyway.
       - name: Unit tests
         shell: bash
         env:
           QT_FORCE_STDERR_LOGGING: 1      # otherwise messages go to a debugger
         run: |
           set -o pipefail
+          echo "Runtime DLLs as Git Bash finds them:"
+          ldd build/test_mapdetect.exe | grep -iE 'stdc|pthread|gcc' || true
+          export PATH="$PWD/deploy:$PATH"
+          echo "Runtime DLLs used for the tests:"
+          ldd build/test_mapdetect.exe | grep -iE 'stdc|pthread|gcc' || true
           ctest --test-dir build --output-on-failure --timeout 120 2>&1 | tee ctest.log ||
             { { echo '```'; tail -80 ctest.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+      # Where does a hanging test wait?
+      - name: Show hanging threads
+        if: failure()
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          export PATH="$PWD/deploy:$PATH"
+          grep -oE '[a-z0-9_]+ \(Timeout\)' ctest.log | cut -d' ' -f1 | sort -u | head -2 | while read -r t; do
+            "build/test_$t.exe" < /dev/null & pid=$!
+            sleep 20
+            [ -r "/proc/$pid/winpid" ] || continue
+            echo "== $t"
+            gdb -batch -p "$(cat /proc/$pid/winpid)" -ex 'info sharedlibrary' -ex 'thread apply all bt 25' < /dev/null 2>&1 | tail -150
+            kill -9 "$pid" || true
+          done | tee hang.log
       # Does the packaged program start here at all, and what does it look like?
       - name: Start the program
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           New-Item -Path HKCU:\Software\CT14\romHEX14 -Force | Out-Null
@@ -146,5 +169,6 @@ jobs:
           path: |
             build.log
             ctest.log
+            hang.log
             start.png
             start.log
