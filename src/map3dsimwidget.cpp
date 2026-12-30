@@ -404,23 +404,7 @@ Map3DSimWidget::Pt2 Map3DSimWidget::project(double x, double y, double z) const
 
 QColor Map3DSimWidget::heatColor(double t) const
 {
-    t = qBound(0.0, t, 1.0);
-    struct Stop { double pos; int r, g, b; };
-    static const Stop stops[] = {
-        {0.00, 10, 30, 120}, {0.15, 20, 80, 200}, {0.30, 30, 180, 200},
-        {0.45, 40, 200, 100}, {0.60, 180, 220, 40}, {0.75, 240, 200, 20},
-        {0.90, 250, 120, 10}, {1.00, 220, 40, 10}
-    };
-    for (int i = 0; i < 7; i++) {
-        if (t <= stops[i + 1].pos) {
-            double f = (t - stops[i].pos) / (stops[i + 1].pos - stops[i].pos);
-            return QColor(
-                stops[i].r + (int)(f * (stops[i+1].r - stops[i].r)),
-                stops[i].g + (int)(f * (stops[i+1].g - stops[i].g)),
-                stops[i].b + (int)(f * (stops[i+1].b - stops[i].b)));
-        }
-    }
-    return Theme::color(220, 40, 10);
+    return Theme::heat(t, true);
 }
 
 // ── Paint ──────────────────────────────────────────────────────────────────

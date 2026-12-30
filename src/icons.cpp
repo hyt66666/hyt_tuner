@@ -76,7 +76,9 @@ public:
             p->drawText(rect, Qt::AlignCenter, m_name);
         } else {
             const double size = qMin(rect.width(), rect.height());
-            p->translate(rect.center().x() + 0.5 - size / 2, rect.center().y() + 0.5 - size / 2);
+            // A wide box is an icon followed by a gap, see UI::installDialogDefaults.
+            const double x = rect.width() > rect.height() ? rect.left() : rect.center().x() + 0.5 - size / 2;
+            p->translate(x, rect.center().y() + 0.5 - size / 2);
             p->scale(size / 24.0, size / 24.0);
             // Small icons get a slightly bolder line so they do not fade out.
             p->setPen(QPen(col, size < 17 ? 2.1 : 1.8, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));

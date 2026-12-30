@@ -51,7 +51,7 @@ public:
 
         const bool selected = opt.state & QStyle::State_Selected;
         if (selected) {
-            p->fillRect(opt.rect, Theme::color("#2a3f5f"));
+            p->fillRect(opt.rect, Theme::accentSoft());
         } else if (opt.state & QStyle::State_MouseOver) {
             p->fillRect(opt.rect, Theme::color("#1f2a3a"));
         }
@@ -77,7 +77,7 @@ public:
 
         // Name in primary text color
         p->setFont(opt.font);
-        p->setPen(selected ? Theme::color("#ffffff") : Theme::color("#e6edf3"));
+        p->setPen(Theme::color("#e6edf3"));
         QRect nameRect = r.adjusted(kindW + 8, 0, 0, 0);
         const int nameW = fm.horizontalAdvance(name);
         p->drawText(nameRect, Qt::AlignVCenter | Qt::AlignLeft, name);

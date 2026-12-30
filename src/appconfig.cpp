@@ -96,23 +96,24 @@ AppColors AppConfig::graphite(bool dark)
     AppColors c;
     applyDefaults(c);
 
-    c.uiBg        = dark ? "#18181a" : "#ffffff";
-    c.uiPanel     = dark ? "#202023" : "#f7f7f8";
-    c.buttonBg    = dark ? "#2a2a2e" : "#efeff2";
-    c.uiBorder    = dark ? "#36363b" : "#dfdfe4";
+    // The window is a shade darker than the cards that lie on it.
+    c.uiBg        = dark ? "#161618" : "#f1f2f5";
+    c.uiPanel     = dark ? "#212125" : "#ffffff";
+    c.buttonBg    = dark ? "#2b2b30" : "#e9ebef";
+    c.uiBorder    = dark ? "#34343a" : "#d9dbe2";
     c.uiText      = dark ? "#ececef" : "#1a1a1d";
     c.uiTextDim   = dark ? "#a9a9b2" : "#5a5a64";
     c.uiAccent    = dark ? "#4474e6" : "#2f6bee";
-    c.topBarBg    = dark ? "#1f1f22" : "#f6f6f7";
-    c.toolbarBg   = dark ? "#212124" : "#f8f8f9";
-    c.statusBarBg = dark ? "#1e1e21" : "#f5f5f6";
-    c.treeBg      = dark ? "#1c1c1f" : "#fbfbfc";
+    c.topBarBg    = dark ? "#1b1b1e" : "#e9ebef";
+    c.toolbarBg   = dark ? "#1c1c1f" : "#e8eaee";
+    c.statusBarBg = dark ? "#1b1b1e" : "#e9ebef";
+    c.treeBg      = dark ? "#212126" : "#fefefe";
     c.treeSelected = dark ? "#33425f" : "#dfe8fd";
     c.buttonText  = dark ? "#d6d6da" : "#2c2c31";
     c.inputBg     = dark ? "#19191c" : "#fefefe";
     c.inputBorder = dark ? "#3a3a40" : "#d8d8de";
 
-    c.hexBg         = c.uiBg;
+    c.hexBg         = c.uiPanel;
     c.hexText       = dark ? "#d9d9de" : "#2a2a2f";
     c.hexModified   = dark ? "#f0a63c" : "#a85f06";
     c.hexSelected   = dark ? "#3563d6" : "#2f6bee";
@@ -121,20 +122,23 @@ AppColors AppConfig::graphite(bool dark)
     c.hexHeaderText = dark ? "#8d8d98" : "#6c6c76";
     c.hexBarDefault = dark ? "#55555d" : "#c6c6ce";
 
-    c.mapCellBg       = c.uiBg;
+    c.mapCellBg       = c.uiPanel;
     c.mapCellText     = c.uiText;
     c.mapCellModified = c.hexModified;
     c.mapGridLine     = dark ? "#2c2c30" : "#ececef";
     c.mapAxisXBg = c.mapAxisYBg = c.uiPanel;
     c.mapAxisXText = c.mapAxisYText = c.uiTextDim;
 
-    c.waveBg         = c.uiBg;
+    c.waveBg         = c.uiPanel;
     c.waveGridMajor  = dark ? "#303035" : "#e4e4e8";
     c.waveGridMinor  = dark ? "#232326" : "#f1f1f3";
     c.waveLine       = dark ? "#6f9aff" : "#2f6bee";
     c.waveOverviewBg = c.uiPanel;
 
-    if (!dark) {                              // pale colours vanish on white
+    if (dark) {
+        const char *band[] = { "#d9606b", "#5b8def", "#46a97c", "#d39b3c", "#9d80ea" };
+        for (int i = 0; i < 5; ++i) c.mapBand[i] = band[i];
+    } else {                                  // pale colours vanish on white
         const char *band[] = { "#d64550", "#2f6bee", "#1a9a68", "#d08a12", "#7a55d6" };
         for (int i = 0; i < 5; ++i) c.mapBand[i] = band[i];
         const char *row[] = { "#2f6bee", "#d9771a", "#1a9a68", "#cc3b48",

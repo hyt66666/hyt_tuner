@@ -37,6 +37,8 @@ using EditBatch = QVector<CellEdit>;
 // QDockWidget (or another host) decides whether it is docked, tabified,
 // split, or floating; this avoids the modal/focus behaviour of the former
 // QDialog-based map overlay.
+namespace UI { class HeatLegend; class TableCard; }
+
 class MapEditorView : public QWidget {
     Q_OBJECT
 
@@ -215,6 +217,8 @@ private:
 
     // Axis info bar
     QLabel *m_axisBar = nullptr;
+    UI::HeatLegend *m_legend = nullptr;
+    UI::TableCard  *m_tableCard = nullptr;
 
     // AI explain cache: map name → response text
     QHash<QString, QString> m_aiCache;

@@ -5,6 +5,7 @@
  */
 
 #include "mapeditorview.h"
+#include "bezel.h"
 #include "icons.h"
 #include "uiwidgets.h"
 #include "mapvaluecodec.h"
@@ -37,6 +38,7 @@
 #include <QFrame>
 #include <QHeaderView>
 #include <QPainter>
+#include <QPainterPath>
 #include <QScrollBar>
 #include <QScreen>
 #include <QApplication>
@@ -57,7 +59,7 @@ static QToolButton *mkBtn(const char *icon, Icons::Tint tint,
     auto *b = new QToolButton();
     b->setIcon(Icons::get(QLatin1String(icon), tint));
     b->setIconSize(QSize(17, 17));
-    b->setFixedSize(28, 28);
+    b->setFixedSize(30, 26);
     b->setCheckable(checkable);
     b->setToolTip(tip);
     b->setToolButtonStyle(Qt::ToolButtonIconOnly);
@@ -68,62 +70,101 @@ static QToolButton *mkBtn(const char *icon, Icons::Tint tint,
 // ═══════════════════════════════════════════════════════════════════════════════
 // Cell delegate
 // ═══════════════════════════════════════════════════════════════════════════════
-static QColor heatTint(const QColor &heat, const QColor &under)
-{
-    return Theme::blend(heat, under, Theme::isLight() ? 0.42 : 0.55);
-}
-
 class MapCellDelegate : public QStyledItemDelegate {
 public:
     bool heatEnabled = true;
+    bool ownColors   = false;      // cells bring their colour (difference views)
     QColor cellBg       = QColor(15, 22, 36);
     QColor cellText     = QColor(220, 230, 240);
     QColor cellModified = QColor(255, 200, 60);
-    QColor gridLine     = QColor(30, 40, 60);
 
     explicit MapCellDelegate(QObject *p) : QStyledItemDelegate(p) {}
 
     void paint(QPainter *painter, const QStyleOptionViewItem &opt,
                const QModelIndex &idx) const override
     {
-        const QColor heatBg   = idx.data(Qt::BackgroundRole).value<QBrush>().color();
-        const bool   modified = idx.data(Qt::UserRole + 1).toBool();
-        const bool   pending  = idx.data(Qt::UserRole + 2).toBool();
-        const bool   selected = (opt.state & QStyle::State_Selected) != 0;
-        const QRect  r        = opt.rect;
+        if (!idx.data(Qt::UserRole).isValid()) return;      // no value at this place
+        const bool modified = idx.data(Qt::UserRole + 1).toBool();
+        const bool pending  = idx.data(Qt::UserRole + 2).toBool();
+        const bool selected = (opt.state & QStyle::State_Selected) != 0;
+        const QRectF tile   = QRectF(opt.rect).adjusted(1, 1, -1, -1);
+        const QColor accent = AppConfig::instance().colors.uiAccent;
 
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing, true);
 
-        // ── 1. Background: the heat colour, softened so the number leads ──
-        painter->setRenderHint(QPainter::Antialiasing, false);
-        painter->fillRect(r, heatEnabled ? heatTint(heatBg, cellBg) : cellBg);
-        painter->setPen(heatEnabled ? cellBg : gridLine);
-        painter->drawLine(r.left(), r.bottom(), r.right(), r.bottom());
-        painter->drawLine(r.right(), r.top(), r.right(), r.bottom());
+        // ── 1. Tile in the colour of the value, lit from above ──
+        QColor face = cellBg == Theme::surface()
+            ? Theme::blend(Theme::isLight() ? QColor(Qt::black) : QColor(Qt::white), cellBg, 0.035) : cellBg;
+        bool quiet = false;                     // nothing to see in this cell
+        if (heatEnabled && !ownColors) face = Theme::heat(idx.data(Qt::UserRole).toDouble());
+        else if (heatEnabled) {
+            const QVariant own = idx.data(Qt::BackgroundRole);
+            quiet = !own.isValid();
+            if (!quiet) face = own.value<QBrush>().color();
+        }
+        const bool light = Theme::isLight();
+        QLinearGradient body(tile.topLeft(), tile.bottomLeft());
+        body.setColorAt(0, Theme::blend(Qt::white, face, light ? 0.24 : 0.09));
+        body.setColorAt(1, Theme::blend(Qt::black, face, light ? 0.025 : 0.08));
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(Theme::blend(Qt::black, face, light ? 0.13 : 0.34));
+        painter->drawRoundedRect(tile, 4, 4);
+        painter->setBrush(body);
+        painter->drawRoundedRect(tile.adjusted(0.5, 0.5, -0.5, -1), 3.6, 3.6);
 
-        // ── 2. Value ──
-        QFont f = opt.font;
-        f.setStyleStrategy(QFont::PreferAntialias);
-        f.setWeight(modified ? QFont::Bold : QFont::Normal);
-        painter->setFont(f);
-        const QString text = idx.data(Qt::DisplayRole).toString();
-        painter->setPen(modified ? cellModified : cellText);
-        painter->drawText(r.adjusted(4, 0, -6, 0), Qt::AlignRight | Qt::AlignVCenter, text);
-
-        // ── 3. Changed cells carry a mark that does not depend on colour ──
-        if (modified) painter->fillRect(QRect(r.left(), r.top(), 3, r.height() - 1), cellModified);
-
-        // ── 4. Pending input, selection ──
-        painter->setRenderHint(QPainter::Antialiasing, true);
-        if (pending || selected) {
-            QColor edge = pending ? cellModified : AppConfig::instance().colors.uiAccent;
-            painter->setPen(QPen(edge, 2));
-            edge.setAlpha(pending ? 40 : 46);
-            painter->setBrush(edge);
-            painter->drawRect(QRectF(r).adjusted(1, 1, -2, -2));
+        // ── 2. Selection: tinted cells inside one common outline ──
+        if (selected) {
+            QColor wash = accent;
+            wash.setAlpha(light ? 36 : 70);
+            painter->setBrush(wash);
+            painter->drawRoundedRect(tile, 4, 4);
         }
 
+        // ── 3. Value ──
+        QFont f = opt.font;
+        f.setStyleStrategy(QFont::PreferAntialias);
+        f.setWeight(modified ? QFont::Bold : QFont::Medium);
+        painter->setFont(f);
+        painter->setPen(quiet ? Theme::faint() : modified && !heatEnabled ? cellModified : cellText);
+        painter->drawText(opt.rect.adjusted(4, 0, -8, 0), Qt::AlignRight | Qt::AlignVCenter,
+                          idx.data(Qt::DisplayRole).toString());
+
+        // ── 4. A changed cell has a turned-over corner ──
+        if (modified) {
+            const qreal n = qMin(9.0, tile.height() * 0.36);
+            QPainterPath shape, corner;
+            shape.addRoundedRect(tile, 4, 4);
+            corner.moveTo(tile.topLeft());
+            corner.lineTo(tile.left() + n, tile.top());
+            corner.lineTo(tile.left(), tile.top() + n);
+            corner.closeSubpath();
+            painter->fillPath(shape.intersected(corner), Theme::tone(Theme::Tone::Attention, true));
+        }
+
+        if (selected) {
+            const auto *view = qobject_cast<const QAbstractItemView *>(opt.widget);
+            const QItemSelectionModel *sel = view ? view->selectionModel() : nullptr;
+            auto open = [&](int dr, int dc) {
+                const QModelIndex n = idx.siblingAtRow(idx.row() + dr).siblingAtColumn(idx.column() + dc);
+                return !sel || !n.isValid() || !sel->isSelected(n);
+            };
+            const QRectF o = QRectF(opt.rect).adjusted(1, 1, -1, -1);
+            painter->setPen(QPen(Theme::tone(Theme::Tone::Accent), 2, Qt::SolidLine, Qt::RoundCap));
+            const QRectF full(opt.rect);
+            const bool top = open(-1, 0), bottom = open(1, 0), left = open(0, -1), right = open(0, 1);
+            const qreal x1 = left ? o.left() : full.left(), x2 = right ? o.right() : full.right();
+            const qreal y1 = top ? o.top() : full.top(), y2 = bottom ? o.bottom() : full.bottom();
+            if (top)    painter->drawLine(QPointF(x1, o.top()), QPointF(x2, o.top()));
+            if (bottom) painter->drawLine(QPointF(x1, o.bottom()), QPointF(x2, o.bottom()));
+            if (left)   painter->drawLine(QPointF(o.left(), y1), QPointF(o.left(), y2));
+            if (right)  painter->drawLine(QPointF(o.right(), y1), QPointF(o.right(), y2));
+        }
+        if (pending) {
+            painter->setPen(QPen(Theme::tone(Theme::Tone::Attention), 2));
+            painter->setBrush(Qt::NoBrush);
+            painter->drawRoundedRect(tile.adjusted(0.5, 0.5, -0.5, -0.5), 4, 4);
+        }
         painter->restore();
     }
 };
@@ -141,21 +182,18 @@ public:
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing, true);
 
-        const AppColors &c = AppConfig::instance().colors;
         const QRect r = opt.rect;
-        painter->fillRect(r, c.mapCellBg);
-
         const double pct = qBound(0.0, idx.data(Qt::UserRole).toDouble(), 1.0);
-        QRectF bar = QRectF(r).adjusted(6, 0, -8, 0);
-        bar.setHeight(qMin(10.0, r.height() * 0.4));
-        bar.moveCenter(QPointF(bar.center().x(), r.center().y()));
+        QRectF bar = QRectF(r).adjusted(10, 0, -6, 0);
+        bar.setHeight(5);
+        bar.moveCenter(QPointF(bar.center().x(), QRectF(r).center().y()));
 
         painter->setPen(Qt::NoPen);
-        painter->setBrush(Theme::fill());
-        painter->drawRoundedRect(bar, 3, 3);
-        bar.setWidth(qMax(3.0, pct * bar.width()));
-        painter->setBrush(Theme::blend(heatColor(pct), c.mapCellBg, 0.75));
-        painter->drawRoundedRect(bar, 3, 3);
+        painter->setBrush(Theme::fill(0.07));
+        painter->drawRoundedRect(bar, 2.5, 2.5);
+        bar.setWidth(qMax(5.0, pct * bar.width()));
+        painter->setBrush(Theme::heat(pct, true));
+        painter->drawRoundedRect(bar, 2.5, 2.5);
 
         painter->restore();
     }
@@ -173,23 +211,14 @@ MapEditorView::MapEditorView(QWidget *parent)
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(10, 8, 10, 6);
-    root->setSpacing(6);
+    root->setContentsMargins(12, 10, 12, 6);
+    root->setSpacing(8);
 
     // ── Toolbar ──────────────────────────────────────────────────────────────
-    auto *toolbar = new UI::FlowLayout(nullptr, 5);   // wraps in narrow windows
+    auto *toolbar = new UI::FlowLayout(nullptr, 8);   // wraps in narrow windows
 
     m_statsLabel = new QLabel();
     m_statsLabel->setObjectName(QStringLiteral("dim"));
-
-    auto mkSep = [&]() {
-        auto *f = new QFrame();
-        f->setFrameShape(QFrame::VLine);
-        f->setFixedSize(1, 18);
-        f->setStyleSheet(Theme::css("background:#30363d; border:none;"));
-        toolbar->addWidget(f);
-    };
-
 
     m_cellLabel = new QLabel(tr("Cell:"));
     m_cellLabel->setObjectName(QStringLiteral("dim"));
@@ -222,16 +251,14 @@ MapEditorView::MapEditorView(QWidget *parent)
     m_displayColumnsSpin->setToolTip(tr("Visual columns only — does not change the map dimensions"));
     toolbar->addWidget(m_displayColumnsSpin);
 
-    mkSep();
-
     m_btnUndo = mkBtn("undo-2", Icons::Tint::Dim, tr("Undo  Ctrl+Z"));
     m_btnRedo = mkBtn("redo-2", Icons::Tint::Dim, tr("Redo  Ctrl+Y"));
     m_btnUndo->setEnabled(false);
     m_btnRedo->setEnabled(false);
-    toolbar->addWidget(m_btnUndo);
-    toolbar->addWidget(m_btnRedo);
-
-    mkSep();
+    auto *steps = new UI::ControlGroup;
+    steps->add(m_btnUndo);
+    steps->add(m_btnRedo);
+    toolbar->addWidget(steps);
 
     m_btnOri  = mkBtn("history", Icons::Tint::Dim, tr("Show original values (read-only)"), /*checkable*/true);
     m_btnHeat = new QToolButton();
@@ -258,13 +285,17 @@ MapEditorView::MapEditorView(QWidget *parent)
     m_diffCombo->setMinimumWidth(100);
     m_diffCombo->setToolTip(tr("Show physical values, raw storage values, or differences from the original ROM"));
 
-    toolbar->addWidget(m_btnOri);
+    steps->addDivider();
+    steps->add(m_btnOri);
     toolbar->addWidget(m_diffCombo);
-    toolbar->addWidget(m_btnHeat);
-    toolbar->addWidget(m_btn3D);
-    toolbar->addWidget(m_btn3DSim);
-
-    mkSep();
+    auto *looks = new UI::ControlGroup;
+    m_btnHeat->setMinimumHeight(26);
+    m_btn3DSim->setMinimumHeight(26);
+    looks->add(m_btnHeat);
+    looks->addDivider();
+    looks->add(m_btn3D);
+    looks->add(m_btn3DSim);
+    toolbar->addWidget(looks);
 
     // AI translate button — only visible when logged in with translation feature
     m_btnTranslate = new QPushButton(tr("Translate"));
@@ -513,8 +544,6 @@ MapEditorView::MapEditorView(QWidget *parent)
         });
     });
 
-    mkSep();
-
     m_fontSpin = new QSpinBox();
     m_fontSpin->setRange(7, 18);
     m_fontSpin->setValue(m_fontSize);
@@ -526,18 +555,22 @@ MapEditorView::MapEditorView(QWidget *parent)
 
     // ── Operation bar ─────────────────────────────────────────────────────────
     m_opBarWidget = new QWidget();
-    auto *opRow = new UI::FlowLayout(m_opBarWidget, 5);
+    auto *opRow = new UI::FlowLayout(m_opBarWidget, 8);
+    auto *change = new UI::ControlGroup;
+    auto *fill   = new UI::ControlGroup;
 
     auto *deltaLbl = new QLabel(tr("Δ  "));
     deltaLbl->setObjectName(QStringLiteral("dim"));
-    opRow->addWidget(deltaLbl);
+    deltaLbl->setContentsMargins(6, 0, 0, 0);
+    change->add(deltaLbl);
 
     m_deltaInput = new QLineEdit();
-    m_deltaInput->setFixedWidth(92);
+    m_deltaInput->setFixedWidth(Theme::px(84));
     m_deltaInput->setFont(UI::fixedFont(10));
     m_deltaInput->setPlaceholderText(tr("value"));
     m_deltaInput->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    opRow->addWidget(m_deltaInput);
+    change->add(m_deltaInput);
+    change->addDivider();
 
     m_btnAddPct = mkBtn("percent", Icons::Tint::Dim,
         tr("Add %  —  new = old × (1 + Δ÷100)\n"
@@ -552,7 +585,7 @@ MapEditorView::MapEditorView(QWidget *parent)
 
     // Give the op buttons a text label for discoverability
     for (auto *b : {m_btnAddPct, m_btnAddVal, m_btnSetVal}) {
-        b->setFixedSize(32, 28);
+        b->setFixedSize(32, 26);
     }
 
     // Interpolate — bilinear fill of the selected block from its corners
@@ -560,47 +593,53 @@ MapEditorView::MapEditorView(QWidget *parent)
     m_btnInterp->setText(tr("Interp"));
     m_btnInterp->setIcon(Icons::get(QStringLiteral("chart-spline")));
     m_btnInterp->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    m_btnInterp->setMinimumHeight(28);
+    m_btnInterp->setMinimumHeight(26);
     m_btnInterp->setToolTip(
         tr("Interpolate the selected cells\n"
            "Fills a block bilinearly from its four corners; a single row or\n"
            "column is filled linearly between its ends. Select at least 3 cells."));
 
-    opRow->addWidget(m_btnAddPct);
-    opRow->addWidget(m_btnAddVal);
-    opRow->addWidget(m_btnSetVal);
-    opRow->addWidget(m_btnInterp);
+    change->add(m_btnAddPct);
+    change->add(m_btnAddVal);
+    change->add(m_btnSetVal);
+    fill->add(m_btnInterp);
     m_btnFormula = new QToolButton();
     m_btnFormula->setText(QStringLiteral("ƒ(x)"));
     m_btnFormula->setIcon(Icons::get(QStringLiteral("calculator")));
     m_btnFormula->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    m_btnFormula->setMinimumHeight(28);
+    m_btnFormula->setMinimumHeight(26);
     m_btnFormula->setToolTip(tr("Calculate the selected cells with a formula, e.g. x * 1.05 + 2\n"
                                 "Without a selection the whole map is used"));
-    opRow->addWidget(m_btnFormula);
+    fill->add(m_btnFormula);
     m_btnAxis = new QToolButton();
     m_btnAxis->setText(tr("Axis"));
     m_btnAxis->setIcon(Icons::get(QStringLiteral("sliders-horizontal")));
     m_btnAxis->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    m_btnAxis->setMinimumHeight(28);
+    m_btnAxis->setMinimumHeight(26);
     m_btnAxis->setToolTip(tr("Move the breakpoints of this map"));
-    opRow->addWidget(m_btnAxis);
+    fill->add(m_btnAxis);
+    opRow->addWidget(change);
+    opRow->addWidget(fill);
 
     m_opHint = new QLabel(
         tr("Select cells  ·  Enter to edit directly  ·  Shift+click / Ctrl+click for multi-select"));
     m_opHint->setObjectName(QStringLiteral("dim"));
     m_opHint->hide();              // the bar below the table says the same
-    m_statsLabel->setContentsMargins(12, 0, 0, 0);
-    opRow->addWidget(m_statsLabel);
 
     root->addWidget(m_opBarWidget);
 
     // ── Axis info bar ─────────────────────────────────────────────────────────
     m_axisBar = new QLabel();
-    m_axisBar->setAlignment(Qt::AlignCenter);
+    m_axisBar->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     m_axisBar->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);   // must not widen the window
     m_axisBar->setObjectName(QStringLiteral("axisBar"));
-    root->addWidget(m_axisBar);
+    m_legend = new UI::HeatLegend;
+    auto *captionRow = new QHBoxLayout();
+    captionRow->setContentsMargins(4, 0, 6, 0);
+    captionRow->setSpacing(16);
+    captionRow->addWidget(m_axisBar, 1);
+    captionRow->addWidget(m_legend, 0, Qt::AlignRight);
+    root->addLayout(captionRow);
 
     // ── Table / 3D stack ──────────────────────────────────────────────────────
     m_stack = new QStackedWidget();
@@ -612,14 +651,16 @@ MapEditorView::MapEditorView(QWidget *parent)
     m_table->setAlternatingRowColors(false);
     m_table->setShowGrid(false);
     m_table->setTabKeyNavigation(false);  // we handle Tab ourselves
-    // Apply axis header colors from config
-    {
-        m_table->setObjectName(QStringLiteral("mapTable"));
-    }
+    m_table->setObjectName(QStringLiteral("mapTable"));
+    m_table->setFrameShape(QFrame::NoFrame);
+    m_table->horizontalHeader()->setFixedHeight(Theme::px(38));
+    m_table->horizontalHeader()->setHighlightSections(true);
+    m_table->verticalHeader()->setHighlightSections(true);
+    m_table->verticalHeader()->setDefaultAlignment(Qt::AlignRight | Qt::AlignVCenter);
     m_table->horizontalHeader()->setDefaultSectionSize(72);
     m_table->horizontalHeader()->setMinimumSectionSize(52);
     m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
-    m_table->verticalHeader()->setDefaultSectionSize(32);
+    m_table->verticalHeader()->setDefaultSectionSize(Theme::px(33));
     m_table->verticalHeader()->setMinimumSectionSize(24);
     m_table->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
     m_table->setFont(QFont(Theme::monoFamily(), m_fontSize));
@@ -628,7 +669,6 @@ MapEditorView::MapEditorView(QWidget *parent)
     cellDel->cellBg       = ac.mapCellBg;
     cellDel->cellText     = ac.mapCellText;
     cellDel->cellModified = ac.mapCellModified;
-    cellDel->gridLine     = ac.mapGridLine;
     m_table->setItemDelegate(cellDel);
     m_table->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_table, &QTableWidget::cellDoubleClicked, this,
@@ -735,7 +775,11 @@ MapEditorView::MapEditorView(QWidget *parent)
 
     m_map3dSim = new Map3DSimWidget();
 
-    m_stack->addWidget(m_table);    // 0 = table
+    m_tableCard = new UI::TableCard(m_table);
+    // The outline of a selection depends on the neighbours of a cell.
+    connect(m_table, &QTableWidget::itemSelectionChanged,
+            m_table->viewport(), qOverload<>(&QWidget::update));
+    m_stack->addWidget(m_tableCard); // 0 = table
     m_stack->addWidget(m_map3d);    // 1 = 3D view
     m_stack->addWidget(m_map3dSim); // 2 = 3D simulation
     root->addWidget(m_stack, 1);
@@ -819,10 +863,14 @@ MapEditorView::MapEditorView(QWidget *parent)
 
     // ── Status bar ────────────────────────────────────────────────────────────
     m_statusBar = new QLabel(tr("No map loaded"));
-    m_statusBar->setStyleSheet(Theme::css(
-        "color:#506882; font-size:9pt; padding:3px 8px;"
-        "background:#060a10; border-top:1px solid rgba(88,166,255,0.1);"));
-    root->addWidget(m_statusBar);
+    m_statusBar->setObjectName(QStringLiteral("hintLine"));
+    m_statusBar->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    auto *footRow = new QHBoxLayout();
+    footRow->setContentsMargins(6, 0, 6, 0);
+    footRow->setSpacing(16);
+    footRow->addWidget(m_statusBar, 1);
+    footRow->addWidget(m_statsLabel);
+    root->addLayout(footRow);
 
     // ── Inline editor (created once, hidden until needed) ─────────────────────
     m_inlineEdit = new QLineEdit(m_table->viewport());
@@ -855,7 +903,7 @@ MapEditorView::MapEditorView(QWidget *parent)
     connect(m_fontSpin, &QSpinBox::valueChanged, this, [this](int pt) {
         m_fontSize = pt;
         m_table->setFont(QFont(Theme::monoFamily(), pt));
-        m_table->verticalHeader()->setDefaultSectionSize(Theme::px(pt) + 16);
+        m_table->verticalHeader()->setDefaultSectionSize(Theme::px(pt) + 20);
         m_table->horizontalHeader()->setDefaultSectionSize(Theme::px(qMax(44, pt * 6)));
         if (m_editOpen) repositionInlineEditor();
     });
@@ -1297,6 +1345,13 @@ void MapEditorView::buildTable()
             .arg(rows).arg(cols)
             .arg(fmtN(minP)).arg(fmtN(maxP)).arg(fmtN(maxP - minP))
             .arg(unit.isEmpty() ? QString() : "  " + unit));
+    m_legend->setRange(fmtN(minP), fmtN(maxP) + (unit.isEmpty() ? QString() : " " + unit));
+    m_legend->setVisible(m_heatEnabled && !diffMode);
+    auto axisUnit = [](const AxisInfo &ax) {
+        if (ax.hasScaling && !ax.scaling.unit.isEmpty()) return ax.scaling.unit;
+        return ax.inputName == QLatin1String("NO_INPUT_QUANTITY") ? QString() : ax.inputName;
+    };
+    m_tableCard->setAxes(axisUnit(m_map.xAxis), axisUnit(m_map.yAxis));
 
     // Axis bar
     auto fmtAx = [](const AxisInfo &ax) -> QString {
@@ -1388,13 +1443,10 @@ void MapEditorView::buildTable()
                 fullVal = display;
 
                 const double inten = qBound(0.18, std::fabs(d) / maxAbsDelta, 1.0);
-                if (std::fabs(d) < 1e-9)
-                    bg = QColor(0x16, 0x1a, 0x20);           // unchanged — neutral
-                else if (d > 0)
-                    bg = QColor(int(28 + 34 * inten), int(96 + 120 * inten), int(46 + 44 * inten));
-                else
-                    bg = QColor(int(130 + 110 * inten), int(44 + 28 * inten), int(46 + 26 * inten));
-                fg = QColor(0xf5, 0xf5, 0xf5);
+                if (std::fabs(d) >= 1e-9)                    // no colour: unchanged
+                    bg = Theme::blend(Theme::tone(d > 0 ? Theme::Tone::Good : Theme::Tone::Bad, true),
+                                      Theme::surface(), (Theme::isLight() ? 0.10 : 0.22) + 0.38 * inten);
+                fg = AppConfig::instance().colors.mapCellText;
             } else {
                 bg = heatColor(pct);
                 const int luma = bg.red()*299 + bg.green()*587 + bg.blue()*114;
@@ -1413,7 +1465,7 @@ void MapEditorView::buildTable()
             }
 
             auto *item = new QTableWidgetItem(display);
-            item->setBackground(bg);
+            if (bg.isValid()) item->setBackground(bg);
             item->setForeground(fg);
             item->setTextAlignment(Qt::AlignCenter);
             item->setData(Qt::UserRole,     pct);
@@ -1438,25 +1490,28 @@ void MapEditorView::buildTable()
     // Column widths
     m_table->resizeColumnsToContents();
     const bool hasX = m_map.xAxis.hasValues();
-    const int minW = Theme::px(hasX ? 52 : 40), maxW = Theme::px(hasX ? 88 : 76);
+    const int minW = Theme::px(hasX ? 60 : 52), maxW = Theme::px(hasX ? 92 : 84);
     m_table->horizontalHeader()->ensurePolished();
     const QFontMetrics headFont(m_table->horizontalHeader()->font());
     for (int c = 0; c < cols; ++c) {
         const QTableWidgetItem *head = m_table->horizontalHeaderItem(c);
-        const int need = head ? headFont.horizontalAdvance(head->text()) + 12 : 0;
+        const int need = head ? headFont.horizontalAdvance(head->text()) + 16 : 0;
         m_table->setColumnWidth(c, qBound(minW, qMax(need, m_table->columnWidth(c)), maxW));
     }
     // Bar column: proportional width (~40-60px)
-    m_table->setColumnWidth(cols, 48);
+    m_table->setColumnWidth(cols, 64);
     m_table->horizontalHeader()->setSectionResizeMode(cols, QHeaderView::Fixed);
     m_table->setItemDelegateForColumn(cols, new RowBarDelegate(m_table));
-    m_table->verticalHeader()->setMinimumWidth(Theme::px(m_map.yAxis.hasValues() ? 64 : 36));
+    m_table->verticalHeader()->setMinimumWidth(Theme::px(m_map.yAxis.hasValues() ? 78 : 44));
 
     // In a difference view the per-cell sign tints live in BackgroundRole,
     // which the delegate only paints when heat coloring is on — so force it
     // on and lock the Heat toggle while the diff view is active.
     if (auto *d = static_cast<MapCellDelegate*>(m_table->itemDelegate()))
+    {
         d->heatEnabled = m_heatEnabled || diffMode;
+        d->ownColors = diffMode;
+    }
     if (m_btnHeat) m_btnHeat->setEnabled(!diffMode);
 
     m_table->setUpdatesEnabled(true);
@@ -2079,7 +2134,7 @@ bool MapEditorView::incrementGridSelectionFromMenu(int delta)
     // A 3D map command intentionally remains on MainWindow's whole-map path:
     // its view has no grid selection. Only the visible table can own a
     // selection-scoped menu increment.
-    if (!isVisible() || m_stack->currentWidget() != m_table)
+    if (!isVisible() || m_stack->currentIndex() != 0)
         return false;
 
     bool hasDataCell = false;

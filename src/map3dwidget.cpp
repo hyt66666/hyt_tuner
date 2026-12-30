@@ -96,7 +96,7 @@ QColor Map3DWidget::surfaceColor(double pct, double depth) const
 {
     // Same scale as the table: blue for low, green, amber, red for high.
     const double shade = 0.86 + (depth + 1.0) * 0.07;
-    const QColor c = QColor::fromHslF(qBound(0.0, (1.0 - pct) * 0.62, 0.62), 0.62, 0.60);
+    const QColor c = Theme::heat(pct, true);
     const int r = qBound(0, int(c.red() * shade), 255);
     const int g = qBound(0, int(c.green() * shade), 255);
     const int b = qBound(0, int(c.blue() * shade), 255);
@@ -119,7 +119,7 @@ void Map3DWidget::paintEvent(QPaintEvent *)
     int h = height();
 
     // Background
-    p.fillRect(0, 0, w, h, AppConfig::instance().colors.uiBg);
+    p.fillRect(0, 0, w, h, Theme::surface());
 
     if (!m_hasMap || m_data.isEmpty()) {
         p.setPen(Theme::color(136, 136, 160));

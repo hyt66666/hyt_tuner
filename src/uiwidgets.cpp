@@ -12,6 +12,7 @@
 #include <QApplication>
 #include <QFrame>
 #include <QHBoxLayout>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <QLabel>
 #include <QPushButton>
@@ -146,7 +147,6 @@ QString pillQss(const QString &kind)
 QString objectStyles()
 {
     QString s;
-    s += primaryButtonQss();
     s += destructiveButtonQss();
     s += flatButtonQss();
     s += cardFrameQss();
@@ -347,10 +347,23 @@ public:
         // one: Qt would otherwise pick the first button it finds.
         if (e->type() == QEvent::Show && !e->spontaneous())
             if (auto *dialog = qobject_cast<QDialog *>(o)) pickMainButton(dialog);
+        // Qt puts the text right behind the icon. An icon of the app that is
+        // asked for a wider box stays at its left and leaves a gap.
+        if (e->type() == QEvent::Show && !e->spontaneous())
+            if (auto *b = qobject_cast<QAbstractButton *>(o)) spaceIcon(b);
         return false;
     }
 
 private:
+    static void spaceIcon(QAbstractButton *b)
+    {
+        if (b->icon().isNull() || b->text().isEmpty()) return;
+        if (auto *tool = qobject_cast<QToolButton *>(b))
+            if (tool->toolButtonStyle() != Qt::ToolButtonTextBesideIcon) return;
+        const QSize s = b->iconSize();
+        if (s.width() == s.height()) b->setIconSize(QSize(s.width() + 5, s.height()));
+    }
+
     static void pickMainButton(QDialog *dialog)
     {
         const auto boxes = dialog->findChildren<QDialogButtonBox *>();

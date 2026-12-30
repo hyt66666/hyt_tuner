@@ -120,6 +120,7 @@ set(SOURCES
     src/commandpalette.cpp
     src/uiwidgets.cpp
     src/theme.cpp
+    src/bezel.cpp
     src/icons.cpp
     src/brandlogo.cpp
     src/hexwidget.cpp

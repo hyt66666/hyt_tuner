@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "bezel.h"
 #include "theme.h"
 #include "appconstants.h"
 #include "lua/LuaEngine.h"
@@ -1369,7 +1370,7 @@ void MainWindow::buildLeftPanel()
     connect(m_chipMap,      &QPushButton::clicked, this, [this, onChip]{ onChip(m_chipMap,      PanelFilter::TypeMap); });
 
     // ── Tree — configurable table columns, with the hierarchy in Name ─────
-    m_projectTree = new QTreeWidget();
+    m_projectTree = new UI::SoftTree();
     m_projectTree->setColumnCount(5);
     m_projectTree->setHeaderLabels({tr("Name"), tr("Address"), tr("ID"),
                                     tr("Type"), tr("Size")});
@@ -1402,12 +1403,21 @@ void MainWindow::buildLeftPanel()
                                             .toByteArray();
     if (!savedHeaderState.isEmpty())
         treeHeader->restoreState(savedHeaderState);
+    m_projectTree->setProperty("nameByHand",
+        rx14::appSettings().value(QStringLiteral("projectTree/nameByHand"), false));
 
     auto saveTreeHeaderState = [treeHeader, treeHeaderStateKey]() {
         rx14::appSettings().setValue(treeHeaderStateKey, treeHeader->saveState());
     };
     connect(treeHeader, &QHeaderView::sectionResized, this,
-            [saveTreeHeaderState](int, int, int) { saveTreeHeaderState(); });
+            [this, saveTreeHeaderState](int column, int, int) {
+        if (static_cast<UI::SoftTree *>(m_projectTree)->isFitting()) return;
+        if (column == 0 && QGuiApplication::mouseButtons() != Qt::NoButton) {
+            m_projectTree->setProperty("nameByHand", true);
+            rx14::appSettings().setValue(QStringLiteral("projectTree/nameByHand"), true);
+        }
+        saveTreeHeaderState();
+    });
     connect(treeHeader, &QHeaderView::sectionMoved, this,
             [saveTreeHeaderState](int, int, int) { saveTreeHeaderState(); });
     treeHeader->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -1467,7 +1477,10 @@ void MainWindow::buildLeftPanel()
 
     lay->addWidget(m_recentMapsStrip);
 
-    lay->addWidget(m_projectTree, 1);
+    auto *treeBox = new QHBoxLayout();
+    treeBox->setContentsMargins(8, 0, 6, 8);
+    treeBox->addWidget(m_projectTree);
+    lay->addLayout(treeBox, 1);
 
     // Initial build of the strip (likely empty on startup)
     refreshRecentMapsStrip();
@@ -3597,10 +3610,11 @@ void MainWindow::retranslateUi()
 void MainWindow::retranslateToolBars()
 {
     if (!m_importButton) return;
-    m_actNew->setIconText(tr("New", "toolbar"));
-    m_actAddVersion->setIconText(tr("Version", "toolbar"));
-    m_actExport->setIconText(tr("Export", "toolbar"));
-    m_importButton->setText(tr("Import", "toolbar"));
+    const QString gap(QChar(0x2005));        // tool bars set the text right behind the icon
+    m_actNew->setIconText(gap + tr("New", "toolbar"));
+    m_actAddVersion->setIconText(gap + tr("Version", "toolbar"));
+    m_actExport->setIconText(gap + tr("Export", "toolbar"));
+    m_importButton->setText(gap + tr("Import", "toolbar"));
     m_importButton->setToolTip(tr("Bring in map definitions: A2L, OLS, KP, XDF or a CSV list"));
     m_actLo->setIconText(tr("Little", "toolbar, byte order"));
     m_actHi->setIconText(tr("Big", "toolbar, byte order"));
@@ -3652,7 +3666,8 @@ void MainWindow::buildToolBars()
     };
 
     // ── Toolbar 1: project, exchange, navigation ───────────────────────
-    auto *tb1 = addToolBar(tr("Project"));
+    auto *tb1 = new UI::GroupedToolBar(tr("Project"));
+    addToolBar(tb1);
     m_projectToolbar = tb1;
     tb1->setObjectName("tb1");
     tb1->setMovable(false);
@@ -3695,7 +3710,8 @@ void MainWindow::buildToolBars()
 
     // ── Toolbar 2: how the bytes are read ──────────────────────────────
     addToolBarBreak();
-    auto *tb2 = addToolBar(tr("Format"));
+    auto *tb2 = new UI::GroupedToolBar(tr("Format"));
+    addToolBar(tb2);
     m_formatToolbar = tb2;
     tb2->setObjectName("tb2");
     tb2->setMovable(false);
@@ -3708,16 +3724,12 @@ void MainWindow::buildToolBars()
     };
     auto addSegment = [&](std::initializer_list<QAction *> actions) {
         addCaption();
-        auto *box = new QFrame;
-        box->setObjectName(QStringLiteral("segment"));
-        auto *row = new QHBoxLayout(box);
-        row->setContentsMargins(2, 2, 2, 2);
-        row->setSpacing(1);
+        auto *box = new UI::SegmentBox;
         for (QAction *a : actions) {
             auto *b = new QToolButton;
             b->setDefaultAction(a);
             b->setToolButtonStyle(Qt::ToolButtonTextOnly);
-            row->addWidget(b);
+            box->add(b);
         }
         tb2->addWidget(box);
     };

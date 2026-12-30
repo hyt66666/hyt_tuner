@@ -1655,7 +1655,9 @@ void WaveformWidget::renderOverview(QPainter &p)
             const float pct = m_overviewCache[px];
             const int bh = (int)(pct * (kOverviewH - 4));
             if (bh <= 0) continue;
-            const QColor c = valColor(pct);
+            // A quiet picture: the map marks and the frame have to stand out.
+            const AppColors &colors = AppConfig::instance().colors;
+            const QColor c = Theme::blend(colors.waveLine, colors.waveOverviewBg, 0.16 + 0.24 * pct);
             const uint32_t argb = qPremultiply(qRgba(c.red(), c.green(), c.blue(), c.alpha()));
             const int yStart = kOverviewH - 2 - bh;
             for (int y = yStart; y < yStart + bh && y < kOverviewH; y++)

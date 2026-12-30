@@ -8,6 +8,7 @@
 #include "uiscale.h"
 #include "uiwidgets.h"
 
+#include <cmath>
 #include <QApplication>
 #include <QFile>
 #include <QFontDatabase>
@@ -119,6 +120,71 @@ QColor faint() { return semantic().faint; }
 QColor fill(double alpha)
 {
     return withAlpha(AppConfig::instance().colors.uiText, isLight() ? alpha : alpha * 1.4);
+}
+
+QColor surface()
+{
+    const AppColors &c = AppConfig::instance().colors;
+    return isLight() ? blend(Qt::white, c.uiPanel, 0.6) : c.uiPanel;
+}
+QColor faceTop()    { return isLight() ? QColor(Qt::white) : blend(Qt::white, AppConfig::instance().colors.uiPanel, 0.105); }
+QColor faceBottom()
+{
+    const AppColors &c = AppConfig::instance().colors;
+    return isLight() ? blend(c.uiText, Qt::white, 0.028) : blend(Qt::white, c.uiPanel, 0.055);
+}
+QColor edgeTop()
+{
+    const AppColors &c = AppConfig::instance().colors;
+    return isLight() ? blend(c.uiText, Qt::white, 0.115) : blend(Qt::white, c.uiPanel, 0.20);
+}
+QColor edgeBottom()
+{
+    const AppColors &c = AppConfig::instance().colors;
+    return isLight() ? blend(c.uiText, Qt::white, 0.215) : blend(Qt::black, c.uiPanel, 0.30);
+}
+QColor accentSoft()
+{
+    const AppColors &c = AppConfig::instance().colors;
+    return blend(c.uiAccent, surface(), isLight() ? 0.115 : 0.30);
+}
+
+// Mixing in Oklab keeps the steps even and the colours between two stops clean.
+static QColor mixOklab(const QColor &a, const QColor &b, double t)
+{
+    struct Lab { double l, a, b; };
+    auto lin   = [](double v) { return v <= 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4); };
+    auto gamma = [](double v) { return v <= 0.0031308 ? v * 12.92 : 1.055 * std::pow(v, 1 / 2.4) - 0.055; };
+    auto toLab = [&](const QColor &c) {
+        const double r = lin(c.redF()), g = lin(c.greenF()), bl = lin(c.blueF());
+        const double l = std::cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * bl);
+        const double m = std::cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * bl);
+        const double s = std::cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * bl);
+        return Lab{ 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+                    1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+                    0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s };
+    };
+    const Lab x = toLab(a), y = toLab(b);
+    const double L = x.l + (y.l - x.l) * t, A = x.a + (y.a - x.a) * t, B = x.b + (y.b - x.b) * t;
+    const double l = std::pow(L + 0.3963377774 * A + 0.2158037573 * B, 3);
+    const double m = std::pow(L - 0.1055613458 * A - 0.0638541728 * B, 3);
+    const double s = std::pow(L - 0.0894841775 * A - 1.2914855480 * B, 3);
+    auto out = [&](double v) { return float(qBound(0.0, gamma(qMax(0.0, v)), 1.0)); };
+    return QColor::fromRgbF(out( 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+                            out(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+                            out(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s));
+}
+
+QColor heat(double t, bool strong)
+{
+    // blue - cyan - green - yellow - orange - red
+    static const QColor full[]  = { "#3b6fe0", "#2fa9c9", "#45b983", "#e6c84a", "#ee9140", "#df4f4f" };
+    static const QColor light[] = { "#a3bff8", "#a2dcea", "#b3e4c5", "#fbeaa0", "#fcc894", "#f79f97" };
+    static const QColor dark[]  = { "#2a4691", "#1d6377", "#276a4c", "#77671f", "#91531f", "#963335" };
+    const QColor *stops = strong ? full : isLight() ? light : dark;
+    const double x = qBound(0.0, t, 1.0) * 5;
+    const int i = qMin(4, int(x));
+    return mixOklab(stops[i], stops[i + 1], x - i);
 }
 
 QColor blend(const QColor &over, const QColor &under, double amount)
@@ -259,8 +325,21 @@ QString appStyleSheet()
         { "${selected}",      cssName(fill(0.10)) },
         { "${pressed}",       cssName(fill(0.15)) },
         // Opaque where Qt would otherwise paint a translucent colour twice.
-        { "${selectedSolid}", blend(c.uiText, c.uiBg, isLight() ? 0.095 : 0.14).name() },
-        { "${control}",       (isLight() ? c.uiBg : blend(c.uiText, c.uiPanel, 0.035)).name() },
+        { "${selectedSolid}", accentSoft().name() },
+        { "${control}",       (isLight() ? surface() : blend(Qt::black, c.uiPanel, 0.22)).name() },
+        { "${surface}",       surface().name() },
+        { "${box}",           (isLight() ? edgeBottom() : blend(Qt::white, c.uiPanel, 0.34)).name() },
+        { "${sunken}",        blend(isLight() ? c.uiText : QColor(Qt::white), surface(), 0.04).name() },
+        { "${faceTop}",       faceTop().name() },
+        { "${faceBottom}",    faceBottom().name() },
+        { "${edge}",          blend(edgeTop(), edgeBottom(), 0.6).name() },
+        { "${edgeTop}",       edgeTop().name() },
+        { "${edgeBottom}",    edgeBottom().name() },
+        { "${accentSoft}",    accentSoft().name() },
+        { "${accentTop}",     c.uiAccent.lighter(isLight() ? 114 : 118).name() },
+        { "${accentBottom}",  c.uiAccent.darker(105).name() },
+        { "${accentEdge}",    c.uiAccent.darker(122).name() },
+        { "${accentDeep}",    c.uiAccent.darker(145).name() },
         { "${segmentOn}",     (isLight() ? c.uiBg : blend(c.uiText, c.uiPanel, 0.27)).name() },
         { "${scroll}",        blend(c.uiText, c.uiBg, 0.20).name() },
         { "${monoFont}",      monoFamily() },

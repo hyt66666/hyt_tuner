@@ -32,6 +32,18 @@ QColor faint();                       // least important text, idle icons
 QColor fill(double alpha = 0.055);    // hover / selected background, translucent
 QColor blend(const QColor &over, const QColor &under, double amount);
 
+// Surfaces with depth, see bezel.h
+QColor surface();                     // cards, tables, fields
+QColor faceTop();                     // buttons, lit from above
+QColor faceBottom();
+QColor edgeTop();
+QColor edgeBottom();
+QColor accentSoft();                  // behind something that is switched on
+
+// Colour of a map value, 0 = lowest and 1 = highest. `strong` is for surfaces
+// without numbers on them.
+QColor heat(double t, bool strong = false);
+
 // The colour of the active theme that stands for a colour of the old palette.
 QColor color(const QColor &literal);
 inline QColor color(const char *literal) { return color(QColor(QLatin1String(literal))); }
