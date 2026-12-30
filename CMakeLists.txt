@@ -138,6 +138,8 @@ set(SOURCES
     src/communityupdatechecker.cpp
     src/communityupdatechecker.h
     src/ecudetector.cpp
+    src/ecu/Simk4x.cpp
+    src/ecu/Simk4xMover.cpp
     src/obdunlock/obdunlock.cpp
     src/obdunlock/obdunlock.h
     src/romparser.cpp
@@ -326,6 +328,8 @@ set(HEADERS
     src/aboutdialog.h
     src/aifunctionsdlg.h
     src/ecudetector.h
+    src/ecu/Simk4x.h
+    src/ecu/Simk4xMover.h
     src/romparser.h
     src/appconfig.h
     src/configdialog.h
@@ -687,6 +691,7 @@ target_link_libraries(test_ols_mapjson PRIVATE Qt6::Core Qt6::Gui)
 add_executable(test_checksum_correct tests/test_checksum_correct.cpp
     src/checksummanager.cpp
     src/checksummanager.h
+    src/ecu/Simk4x.cpp
 )
 target_include_directories(test_checksum_correct PRIVATE src)
 target_link_libraries(test_checksum_correct PRIVATE Qt6::Core)
@@ -723,6 +728,18 @@ foreach(core batchedit axisedit changetransfer mapoverlay safetycheck tunereport
     target_link_libraries(test_${core} PRIVATE rx14_editcore)
     add_test(NAME ${core} COMMAND test_${core})
 endforeach()
+
+# ── Siemens SIMK4x: recognition, checksums, linked XDF axes ───────────────
+add_executable(test_simk4x tests/test_simk4x.cpp tests/testutil.h
+    src/ecu/Simk4x.cpp
+    src/ecu/Simk4xMover.cpp
+    src/ecudetector.cpp
+    src/checksummanager.cpp
+    src/checksummanager.h
+    src/io/XdfIo.cpp
+)
+target_link_libraries(test_simk4x PRIVATE rx14_editcore)
+add_test(NAME simk4x COMMAND test_simk4x)
 
 add_test(NAME mapdetect_corpus COMMAND test_mapdetect_corpus)
 add_test(NAME checksum_plugins COMMAND test_checksum_plugins)

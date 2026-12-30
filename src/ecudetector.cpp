@@ -5,6 +5,7 @@
  */
 
 #include "ecudetector.h"
+#include "ecu/Simk4x.h"
 #include <cstring>
 #include <cctype>
 
@@ -93,6 +94,16 @@ ECUDetection detectECU(const QByteArray &romData)
     int bestScore = -1;
 
     if (romData.isEmpty()) return best;
+
+    // No family name in the ROM, but an unmistakable header.  Definitions for
+    // these ECUs use file offsets, so the base address stays 0.
+    if (const auto simk = Simk4x::identify(romData); simk.ok) {
+        best.family     = QStringLiteral("SIMK4x");
+        best.identifier = QStringLiteral("SIMK4x %1").arg(simk.software);
+        best.byteOrder  = ByteOrder::LittleEndian;
+        best.confident  = true;
+        return best;
+    }
 
     const char *data = romData.constData();
     const int   size = romData.size();

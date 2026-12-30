@@ -235,6 +235,11 @@ void WaveformWidget::showROM(const QByteArray &romData, const QByteArray &origin
     update();
 }
 
+void WaveformWidget::setByteOrder(ByteOrder order)
+{
+    m_byteOrderCombo->setCurrentIndex(m_byteOrderCombo->findData(int(order)));
+}
+
 void WaveformWidget::refreshRomData(const QByteArray &romData)
 {
     if (m_data == romData) return;

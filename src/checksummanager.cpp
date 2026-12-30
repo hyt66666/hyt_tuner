@@ -1,6 +1,7 @@
 #include "checksummanager.h"
 #include "checksums/BoschMED17.h"
 #include "checksums/IChecksumPlugin.h"
+#include "ecu/Simk4x.h"
 #include <QCoreApplication>
 #include <QDir>
 #include <QDirIterator>
@@ -19,6 +20,9 @@
 #include <numeric>
 
 ChecksumManager* ChecksumManager::s_instance = nullptr;
+
+// Built in on every platform; there is no vendor DLL with this number.
+static constexpr int kDevSimk4x = 900;
 
 ChecksumManager* ChecksumManager::instance() {
     if (!s_instance)
@@ -225,6 +229,7 @@ void ChecksumManager::buildRegistry() {
         {219, "DENSO 89661-xxxxx GEN3 - TOYOTA HILUX / LAND CRUISER",                       true},
         {220, "BOSCH MG1CS080 / MG1CS163 - PORSCHE / AUDI",                                 true},
         {221, "BOSCH EDC17C84 - NISSAN / RENAULT 1.6 DCI",                                  true},
+        {kDevSimk4x, "SIEMENS VDO SIMK4x - HYUNDAI / KIA",                                 true},
     };
 
     for (const auto& d : kDlls) {
@@ -439,6 +444,10 @@ static bool structureMatchesAlgorithm(const QByteArray& rom, int devNum)
 
 ChecksumDllInfo ChecksumManager::autoDetect(const QByteArray& rom, const QString& ecuType) const
 {
+    if (Simk4x::identify(rom).ok)
+        for (const auto& dll : m_dlls)
+            if (dll.devNum == kDevSimk4x) return dll;
+
     // 1. Scan ROM for an embedded ASCII ECU identifier.
     if (!rom.isEmpty()) {
         const QString romId = scanRomForEcuType(rom);
@@ -736,6 +745,14 @@ ChecksumResult ChecksumManager::verify(const QByteArray& rom, const ChecksumDllI
         errorMsg = tr("Unknown ECU \u2014 no checksum DLL matched");
         return ChecksumResult::Unsupported;
     }
+    if (dll.devNum == kDevSimk4x) {
+        switch (Simk4x::verify(rom, &errorMsg)) {
+        case Simk4x::Status::OK:       return ChecksumResult::OK;
+        case Simk4x::Status::Mismatch: return ChecksumResult::Mismatch;
+        case Simk4x::Status::Unknown:  break;
+        }
+        return ChecksumResult::Unsupported;
+    }
 #ifdef Q_OS_WIN
     // Windows: strictly use the battle-tested vendor DLL bridge
     if (isHelperAvailable() && isDllAvailable(dll))
@@ -799,6 +816,8 @@ ChecksumResult ChecksumManager::correctUnverified(QByteArray& rom, const Checksu
         errorMsg = tr("Unknown ECU \u2014 no checksum DLL matched");
         return ChecksumResult::Unsupported;
     }
+    if (dll.devNum == kDevSimk4x)
+        return Simk4x::correct(rom, &errorMsg) ? ChecksumResult::OK : ChecksumResult::Error;
 #ifdef Q_OS_WIN
     // Windows: strictly use the battle-tested vendor DLL bridge
     if (isHelperAvailable() && isDllAvailable(dll))

@@ -24,6 +24,7 @@ struct ImportResult {
     QVector<MapInfo> maps;
     uint32_t         baseOffset = 0;   // XDFHEADER BASEOFFSET (added to mmedaddress)
     uint32_t         romSize    = 0;   // from REGION size, if present
+    QString          title;            // XDFHEADER deftitle
     QString          error;
     QStringList      warnings;
 };

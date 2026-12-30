@@ -246,6 +246,13 @@ ImportResult importFromXml(const QByteArray &xml)
     };
     auto sizeBitsToBytes = [](int bits) { return bytesFromBits(bits); };
 
+    // An axis can point to another table that holds its values, data type and
+    // unit (embedinfo type 3).  That table may follow later in the file, so
+    // links are resolved at the end.
+    struct Link { int map; bool x; QString table; int count; };
+    QVector<Link> links;
+    QHash<QString, int> tables;            // uniqueid -> index in res.maps
+
     // Two passes are awkward with a streaming reader, so parse structurally:
     // dispatch on start elements, accumulating the current object.
     while (!r.atEnd()) {
@@ -253,7 +260,9 @@ ImportResult importFromXml(const QByteArray &xml)
         if (tok != QXmlStreamReader::StartElement) continue;
         const QStringView name = r.name();
 
-        if (name == QLatin1String("BASEOFFSET")) {
+        if (name == QLatin1String("deftitle")) {
+            res.title = r.readElementText(QXmlStreamReader::SkipChildElements).trimmed();
+        } else if (name == QLatin1String("BASEOFFSET")) {
             const auto at = r.attributes();
             res.baseOffset = uint32_t(parseNum(at.value(QStringLiteral("offset")).toString()));
             baseSubtract = at.value(QStringLiteral("subtract")).toString() == QLatin1String("1");
@@ -276,6 +285,8 @@ ImportResult importFromXml(const QByteArray &xml)
             MapInfo m;
             m.linkConfidence = 100;
             m.columnMajor    = false;
+            const QString uniqueId = r.attributes().value(QStringLiteral("uniqueid")).toString().toLower();
+            QString linkedTable, xLink, yLink;
             int categoryIdx  = -1;
 
             Embedded zData;                // constant body or table z-axis
@@ -312,6 +323,7 @@ ImportResult importFromXml(const QByteArray &xml)
                     const bool isX = curAxis == QLatin1String("x");
                     AxisInfo &ax = isX ? m.xAxis : m.yAxis;
                     (isX ? xIndexCount : yIndexCount) = axisIndexCount;
+                    (isX ? xLink : yLink) = linkedTable;
                     if (axisHasEmbedded && axisData.hasAddress) {
                         bool sg = false, be = true, fl = false;
                         resolveType(axisData, &sg, &be, &fl);
@@ -341,6 +353,7 @@ ImportResult importFromXml(const QByteArray &xml)
                     if (!pendingUnits.isEmpty() && pendingUnits != QLatin1String("-"))
                         ax.inputName = pendingUnits;
                 }
+                linkedTable.clear();
                 curAxis.clear(); axisHasEmbedded = false; pendingUnits.clear();
                 axisIndexCount = 0; axisLabels.clear();
                 eqLinear = false; eqA = 1.0; eqB = 0.0;
@@ -372,6 +385,9 @@ ImportResult importFromXml(const QByteArray &xml)
                     const Embedded e = readEmbedded(r.attributes());
                     if (isTable && !curAxis.isEmpty()) { axisData = e; axisHasEmbedded = true; }
                     else { zData = e; haveZ = true; }        // constant body
+                } else if (n2 == QLatin1String("embedinfo")) {
+                    if (r.attributes().value(QStringLiteral("type")).toString() == QLatin1String("3"))
+                        linkedTable = r.attributes().value(QStringLiteral("linkobjid")).toString().toLower();
                 } else if (n2 == QLatin1String("indexcount")) {
                     axisIndexCount = r.readElementText().trimmed().toInt();
                 } else if (n2 == QLatin1String("LABEL")) {
@@ -434,8 +450,38 @@ ImportResult importFromXml(const QByteArray &xml)
             if (categoryIdx >= 0 && categories.contains(categoryIdx))
                 m.folderPath = categories.value(categoryIdx);
 
+            if (isTable && !uniqueId.isEmpty()) tables.insert(uniqueId, int(res.maps.size()));
+            if (!xLink.isEmpty()) links.append({int(res.maps.size()), true, xLink, cols});
+            if (!yLink.isEmpty()) links.append({int(res.maps.size()), false, yLink, rows});
             res.maps.append(m);
         }
+    }
+
+    for (const Link &l : std::as_const(links)) {
+        const int target = tables.value(l.table, -1);
+        AxisInfo &ax = l.x ? res.maps[l.map].xAxis : res.maps[l.map].yAxis;
+        if (target < 0 || target == l.map) {
+            res.warnings.append(QStringLiteral("'%1': linked axis not found").arg(res.maps[l.map].name));
+            continue;
+        }
+        const MapInfo &t = res.maps[target];
+        if (t.dimensions.x * t.dimensions.y < l.count) {
+            res.warnings.append(QStringLiteral("'%1': linked axis '%2' is too short").arg(res.maps[l.map].name, t.name));
+            continue;
+        }
+        ax.fixedValues.clear();
+        ax.hasPtsAddress = true;
+        ax.ptsAddress    = t.address;
+        ax.ptsCount      = l.count;
+        ax.ptsDataSize   = t.dataSize;
+        ax.ptsSigned     = t.dataSigned;
+        ax.ptsBigEndian  = t.cellBigEndian;
+        ax.ptsDataType   = t.cellDataType;
+        const QString unit = t.scaling.unit.isEmpty() ? ax.scaling.unit : t.scaling.unit;
+        ax.hasScaling    = t.hasScaling;
+        ax.scaling       = t.scaling;
+        ax.scaling.unit  = unit;
+        if (ax.inputName.isEmpty()) ax.inputName = unit;
     }
 
     if (r.hasError()) {

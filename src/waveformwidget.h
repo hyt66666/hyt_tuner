@@ -35,6 +35,7 @@ public:
     /// waveform, 3D — funnel through one editor with one undo stack
     /// per ProjectView.
     class WaveformEditor *editor() const { return m_editor; }
+    void setByteOrder(ByteOrder order);
     void setMaps(const QVector<MapInfo> &maps);
     // Set the auto-detected map candidates (rendered as semi-transparent
     // "AUTO" overlays). These are drawn ONLY when the real A2L-derived map

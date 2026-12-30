@@ -8357,6 +8357,54 @@ Choose No for a customer: with the tables, anyone can copy your tune.</source>
         <source>Purpose (guess)</source>
         <translation>用途（推测）</translation>
     </message>
+    <message>
+        <source>This ECU stores its axes apart from the maps, so maps cannot be detected automatically. Use an XDF file or the definition library.</source>
+        <translation>这款 ECU 的坐标轴和映射图是分开存放的，无法自动检测映射图。请使用 XDF 文件或定义库。</translation>
+    </message>
+    <message>
+        <source>This XDF was made for %1, but this ROM is %2. Its addresses do not fit here.</source>
+        <translation>这个 XDF 是为 %1 制作的，而当前 ROM 是 %2，里面的地址对不上。</translation>
+    </message>
+    <message>
+        <source>romHEX14 can move the definitions by comparing this ROM with the original ROM of %1.</source>
+        <translation>romHEX14 可以拿 %1 的原始 ROM 和当前 ROM 做比对，把定义搬到正确的位置。</translation>
+    </message>
+    <message>
+        <source>Move Definitions</source>
+        <translation>搬移定义</translation>
+    </message>
+    <message>
+        <source>Import Unchanged</source>
+        <translation>原样导入</translation>
+    </message>
+    <message>
+        <source>Open the Original ROM of %1</source>
+        <translation>打开 %1 的原始 ROM</translation>
+    </message>
+    <message>
+        <source>ROM files (*.bin *.ori);;All files (*)</source>
+        <translation>ROM 文件 (*.bin *.ori);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>%1 is not a ROM of %2.</source>
+        <translation>%1 不是 %2 的 ROM。</translation>
+    </message>
+    <message>
+        <source>None of the definitions were found in this ROM.</source>
+        <translation>在这个 ROM 里没有找到任何一条定义。</translation>
+    </message>
+    <message>
+        <source>%1 definitions were moved from %2 to %3.</source>
+        <translation>已把 %1 条定义从 %2 搬到 %3。</translation>
+    </message>
+    <message>
+        <source>Please check, the address is uncertain:</source>
+        <translation>地址不确定，请核对：</translation>
+    </message>
+    <message>
+        <source>Not found and left out:</source>
+        <translation>没有找到，未导入：</translation>
+    </message>
 </context>
 <context>
     <name>Map3DSimWidget</name>
@@ -15328,6 +15376,48 @@ Maximum %4 at %5 s</source>
     <message>
         <source>Guessed from the numbers, confirmed by the user</source>
         <translation>由数值推测，已确认</translation>
+    </message>
+</context>
+<context>
+    <name>Simk4x</name>
+    <message>
+        <source>The checksum tables of this ECU were not found.</source>
+        <translation>没有找到这款 ECU 的校验和表。</translation>
+    </message>
+    <message>
+        <source>%1: valid (%2)</source>
+        <translation>%1：正确（%2）</translation>
+    </message>
+    <message>
+        <source>%1: stored %2, should be %3</source>
+        <translation>%1：当前为 %2，应为 %3</translation>
+    </message>
+    <message>
+        <source>Calibration</source>
+        <translation>标定区</translation>
+    </message>
+    <message>
+        <source>Program code</source>
+        <translation>程序区</translation>
+    </message>
+    <message>
+        <source>Neither the calibration nor the program checksum is valid, so it is not certain that this file uses the known algorithm. Nothing was changed.</source>
+        <translation>标定区和程序区的校验和都不正确，无法确定这个文件用的是已知算法，因此没有做任何修改。</translation>
+    </message>
+</context>
+<context>
+    <name>Simk4xMover</name>
+    <message>
+        <source>One of the two files is not from a SIMK4x ECU.</source>
+        <translation>两个文件中有一个不是 SIMK4x ECU 的。</translation>
+    </message>
+    <message>
+        <source>The two ECUs are too different: %1 and %2.</source>
+        <translation>两个 ECU 差别太大：%1 和 %2。</translation>
+    </message>
+    <message>
+        <source>Moved from %1, 0x%2</source>
+        <translation>搬自 %1，0x%2</translation>
     </message>
 </context>
 </TS>

@@ -285,6 +285,7 @@ void ProjectView::loadProject(Project *project)
     m_titleLabel->setText(project->fullTitle());
     m_hexWidget->setProject(project);
     m_waveWidget->setProject(project);
+    m_waveWidget->setByteOrder(project->byteOrder);
     m_hexWidget->loadData(project->currentData, project->originalData,
                           project->baseAddress);
     m_hexWidget->setAnnotationStore(project->annotations());
@@ -419,6 +420,7 @@ void ProjectView::goToMap(const MapInfo &map)
 void ProjectView::setDisplayParams(int cellSize, ByteOrder bo, int displayFmt, bool isSigned)
 {
     m_hexWidget->setDisplayParams(cellSize, bo, displayFmt, isSigned);
+    m_waveWidget->setByteOrder(bo);
 }
 
 void ProjectView::setFontSize(int pt)

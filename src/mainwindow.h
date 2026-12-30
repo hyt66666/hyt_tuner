@@ -272,6 +272,7 @@ private:
     void guessPurposes(Project *project);
     void confirmPurpose(Project *project, const MapInfo &map);
     void adoptByteOrder(Project *project, ByteOrder order);
+    void showByteOrder(ByteOrder order);       // toolbar only
     // Refresh the "Saved · Ns ago / Modified" status-bar indicator.
     void updateAutoSaveStatus();
     void refreshProjectTree();     // thin wrapper — arms debounce timer
@@ -640,6 +641,9 @@ private:
     void exportMapListJson();
     void exportTuningReport();
     void actImportXdf(const QString &droppedPath = {});
+    // Moves the maps of an XDF made for another software version of the same
+    // ECU.  Returns false if the user cancels.
+    bool moveXdfMaps(const Project &project, const QString &xdfPath, const QString &title, QVector<MapInfo> &maps);
     // OLS map-pack JSON (definition-only, same shape as the OLS-Files exporter).
     void actImportOlsJson(const QString &droppedPath = {});
     void actExportOlsJson();

@@ -67,6 +67,8 @@
 #include "apiclient.h"
 #include "accountwidget.h"
 #include "ecudetector.h"
+#include "ecu/Simk4x.h"
+#include "ecu/Simk4xMover.h"
 #include "romparser.h"
 #include "mappackdlg.h"
 #include "patcheditordlg.h"
@@ -4252,11 +4254,7 @@ void MainWindow::loadROMIntoProject(Project *project, const QString &romPath)
         8000);
 
     // Sync toolbar byte-order toggles
-    m_byteOrder = det.byteOrder;
-    m_actLo->blockSignals(true); m_actHi->blockSignals(true);
-    m_actLo->setChecked(det.byteOrder == ByteOrder::LittleEndian);
-    m_actHi->setChecked(det.byteOrder == ByteOrder::BigEndian);
-    m_actLo->blockSignals(false); m_actHi->blockSignals(false);
+    showByteOrder(det.byteOrder);
 
     // ── Automatic map auto-detection on raw ROM import ──────────────────
     // Runs the WinOLS-style MapAutoDetect scanner on a background thread,
@@ -4295,6 +4293,13 @@ void MainWindow::cancelMapScan(Project *project)
 void MainWindow::runMapAutoDetectOnImport(Project *project)
 {
     if (!project || project->currentData.isEmpty()) return;
+    // Nothing but false hits there, see Simk4x.h.
+    if (Simk4x::identify(project->currentData).ok) {
+        statusBar()->showMessage(
+            tr("This ECU stores its axes apart from the maps, so maps cannot be detected automatically. "
+               "Use an XDF file or the definition library."), 15000);
+        return;
+    }
 
     QSettings s("CT14", "RX14");
     const bool wizardShown = s.value("autoDetectWizardShown", false).toBool();
@@ -4476,12 +4481,16 @@ void MainWindow::adoptByteOrder(Project *project, ByteOrder order)
     if (project->byteOrder == order) return;
     project->byteOrder = order;
     if (activeProject() != project) return;
-    m_byteOrder = order;
-    m_actLo->blockSignals(true); m_actHi->blockSignals(true);
-    m_actLo->setChecked(order == ByteOrder::LittleEndian);
-    m_actHi->setChecked(order == ByteOrder::BigEndian);
-    m_actLo->blockSignals(false); m_actHi->blockSignals(false);
+    showByteOrder(order);
     applyDisplayFormat();
+}
+
+void MainWindow::showByteOrder(ByteOrder order)
+{
+    m_byteOrder = order;
+    // Signals must not be blocked: the button group needs them to know which
+    // button is down.  Only a click triggers onByteOrderChanged().
+    (order == ByteOrder::LittleEndian ? m_actLo : m_actHi)->setChecked(true);
 }
 
 void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
@@ -4880,9 +4889,7 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
         emit project->dataChanged();
 
         // Sync byte-order toolbar to imported setting
-        m_byteOrder = project->byteOrder;
-        m_actLo->setChecked(m_byteOrder == ByteOrder::LittleEndian);
-        m_actHi->setChecked(m_byteOrder == ByteOrder::BigEndian);
+        showByteOrder(project->byteOrder);
 
         qDebug() << "Loading maps into project view...";
         for (auto *pv : projectViews()) {
@@ -5151,17 +5158,7 @@ void MainWindow::actImportOlsProject()
 
     // Sync toolbar byte-order from the imported project.
     Project *primary = projects.first();
-    m_byteOrder = primary->byteOrder;
-    if (m_actLo) {
-        m_actLo->blockSignals(true);
-        m_actLo->setChecked(m_byteOrder == ByteOrder::LittleEndian);
-        m_actLo->blockSignals(false);
-    }
-    if (m_actHi) {
-        m_actHi->blockSignals(true);
-        m_actHi->setChecked(m_byteOrder == ByteOrder::BigEndian);
-        m_actHi->blockSignals(false);
-    }
+    showByteOrder(primary->byteOrder);
 
     // ── ECU auto-detect (opportunistic blank-fill, per project) ──────────
     // The .ols project block frequently has empty HwNumber/SwNumber for
@@ -7869,13 +7866,7 @@ void MainWindow::onWorkspaceDockActivated()
     refreshModulePanel();
 
     // Sync byte-order toolbar to this project
-    {
-        m_byteOrder = project->byteOrder;
-        m_actLo->blockSignals(true); m_actHi->blockSignals(true);
-        m_actLo->setChecked(m_byteOrder == ByteOrder::LittleEndian);
-        m_actHi->setChecked(m_byteOrder == ByteOrder::BigEndian);
-        m_actLo->blockSignals(false); m_actHi->blockSignals(false);
-    }
+    showByteOrder(project->byteOrder);
 
     setWindowTitle(project->fullTitle() + QStringLiteral("  —  romHEX 14 v")
                    + qApp->applicationVersion());
@@ -8156,25 +8147,13 @@ void MainWindow::onMapActivated(const MapInfo &map, Project *project)
         const int ds = map.dataSize;
         m_dataSize = ds;  // sync global state so applyDisplayFormat() uses the right size
         m_dataFloat = false;
-        m_act8bit->blockSignals(true);  m_act8bit->setChecked(ds == 1);  m_act8bit->blockSignals(false);
-        m_act16bit->blockSignals(true); m_act16bit->setChecked(ds == 2); m_act16bit->blockSignals(false);
-        m_act32bit->blockSignals(true); m_act32bit->setChecked(ds >= 4); m_act32bit->blockSignals(false);
-        m_actFloat->blockSignals(true); m_actFloat->setChecked(false);   m_actFloat->blockSignals(false);
+        m_act8bit->setChecked(ds == 1);
+        m_act16bit->setChecked(ds == 2);
+        m_act32bit->setChecked(ds >= 4);
+        m_actFloat->setChecked(false);
     }
     // Sync byte order from project
-    if (project) {
-        m_byteOrder = project->byteOrder;
-        if (m_actLo) {
-            m_actLo->blockSignals(true);
-            m_actLo->setChecked(m_byteOrder == ByteOrder::LittleEndian);
-            m_actLo->blockSignals(false);
-        }
-        if (m_actHi) {
-            m_actHi->blockSignals(true);
-            m_actHi->setChecked(m_byteOrder == ByteOrder::BigEndian);
-            m_actHi->blockSignals(false);
-        }
-    }
+    if (project) showByteOrder(project->byteOrder);
 
     // Show WinOLS-compatible address: file offset of data start (after inline axes)
     statusBar()->showMessage(
@@ -10926,6 +10905,60 @@ void MainWindow::openExtractedRom(const QByteArray &romBytes, const QString &sug
         tr("Opened extracted ROM: %1 (%2 bytes)").arg(suggestedName).arg(romBytes.size()), 5000);
 }
 
+bool MainWindow::moveXdfMaps(const Project &project, const QString &xdfPath, const QString &title, QVector<MapInfo> &maps)
+{
+    const QByteArray &rom = project.originalData.isEmpty() ? project.currentData : project.originalData;
+    const auto here = Simk4x::identify(rom);
+    if (!here.ok) return true;
+    const QFileInfo xdf(xdfPath);
+    QString version = Simk4xMover::versionIn(xdf.completeBaseName());
+    if (version.isEmpty()) version = Simk4xMover::versionIn(title);
+    if (version.isEmpty() || here.software.endsWith(version)) return true;
+    version.prepend(QLatin1String("ca"));
+
+    QMessageBox box(QMessageBox::Question, tr("Import XDF"),
+                    tr("This XDF was made for %1, but this ROM is %2. Its addresses do not fit here.").arg(version, here.software),
+                    QMessageBox::Cancel, this);
+    box.setInformativeText(tr("romHEX14 can move the definitions by comparing this ROM with the original ROM of %1.").arg(version));
+    auto *moveButton = box.addButton(tr("Move Definitions"), QMessageBox::AcceptRole);
+    auto *plainButton = box.addButton(tr("Import Unchanged"), QMessageBox::DestructiveRole);
+    box.setDefaultButton(moveButton);
+    box.exec();
+    if (box.clickedButton() == plainButton) return true;
+    if (box.clickedButton() != moveButton) return false;
+
+    const auto read = [&](const QString &file) {
+        QFile f(file);
+        const QByteArray data = f.size() <= 0x200000 && f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+        return Simk4x::identify(data).software == version ? data : QByteArray();
+    };
+    // The ROM usually lies next to its XDF.
+    QByteArray source;
+    for (const QFileInfo &f : xdf.dir().entryInfoList({QStringLiteral("*.bin"), QStringLiteral("*.ori")}, QDir::Files))
+        if (source = read(f.filePath()); !source.isEmpty()) break;
+    while (source.isEmpty()) {
+        const QString file = QFileDialog::getOpenFileName(this, tr("Open the Original ROM of %1").arg(version), xdf.path(),
+                                                          tr("ROM files (*.bin *.ori);;All files (*)"));
+        if (file.isEmpty()) return false;
+        source = read(file);
+        if (source.isEmpty())
+            QMessageBox::warning(this, tr("Import XDF"), tr("%1 is not a ROM of %2.").arg(QFileInfo(file).fileName(), version));
+    }
+    const auto moved = Simk4xMover::move(source, maps, rom);
+    if (!moved.error.isEmpty() || moved.maps.isEmpty()) {
+        QMessageBox::warning(this, tr("Import XDF"), moved.error.isEmpty() ? tr("None of the definitions were found in this ROM.") : moved.error);
+        return false;
+    }
+    maps = moved.maps;
+    QString text = tr("%1 definitions were moved from %2 to %3.").arg(moved.maps.size()).arg(version, here.software);
+    if (!moved.uncertain.isEmpty())
+        text += QStringLiteral("\n\n") + tr("Please check, the address is uncertain:") + QLatin1Char('\n') + moved.uncertain.join(QLatin1Char('\n'));
+    if (!moved.missing.isEmpty())
+        text += QStringLiteral("\n\n") + tr("Not found and left out:") + QLatin1Char('\n') + moved.missing.join(QLatin1Char('\n'));
+    QMessageBox::information(this, tr("Import XDF"), text);
+    return true;
+}
+
 void MainWindow::actImportXdf(const QString &droppedPath)
 {
     auto *proj = activeProject();
@@ -10958,6 +10991,7 @@ void MainWindow::actImportXdf(const QString &droppedPath)
             tr("No maps with addresses were found in this XDF."));
         return;
     }
+    if (!moveXdfMaps(*proj, path, res.title, res.maps)) return;
 
     // De-dupe against existing maps by (name + address), then apply. XDF carries
     // its own folder (CATEGORY) per map, so the tree groups itself.
@@ -11005,6 +11039,7 @@ void MainWindow::actExportXdf()
     xdf::ExportOptions opt;
     opt.romSize = static_cast<uint32_t>(qMax(0, p->currentData.size()));
     opt.description = p->displayName();
+    opt.bigEndian = p->byteOrder == ByteOrder::BigEndian;
     const QByteArray xml = xdf::exportToXml(p->maps, opt);
 
     QFile out(path);

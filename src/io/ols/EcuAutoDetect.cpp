@@ -5,6 +5,7 @@
  */
 
 #include "EcuAutoDetect.h"
+#include "../../ecu/Simk4x.h"
 
 #include <QHash>
 #include <QSet>
@@ -244,6 +245,7 @@ static QString producerForFamily(const QString &family)
         {QStringLiteral("INV"),     QStringLiteral("Bosch")},
         {QStringLiteral("BPCM"),    QStringLiteral("Bosch")},
         {QStringLiteral("SIMOS"),   QStringLiteral("Continental")},
+        {QStringLiteral("SIMK4x"),  QStringLiteral("Siemens")},
         {QStringLiteral("SIM266"),  QStringLiteral("Continental")},
         {QStringLiteral("SIM271"),  QStringLiteral("Continental")},
         {QStringLiteral("PCR"),     QStringLiteral("Continental")},
@@ -420,6 +422,20 @@ EcuDetectionResult EcuAutoDetect::detect(const QByteArray &data)
 {
     EcuDetectionResult r;
     if (data.isEmpty()) return r;
+
+    if (const auto simk = Simk4x::identify(data); simk.ok) {
+        r.ok            = true;
+        r.family        = QStringLiteral("SIMK4x");
+        r.ecuName       = r.family;
+        r.detector      = QStringLiteral("signature");
+        r.detectorName  = QStringLiteral("Calibration header");
+        r.swNumber      = simk.software;
+        r.swVersion     = QStringLiteral("%1 %2").arg(simk.vehicle, simk.program).trimmed();
+        r.confidence    = 100;
+        r.idBlockOffset = simk.calibration;
+        r.rawIdBlock    = data.mid(simk.calibration, 0x60);
+        return r;
+    }
 
     const qsizetype searchEnd = std::min<qsizetype>(data.size(), 0x300000);
 
