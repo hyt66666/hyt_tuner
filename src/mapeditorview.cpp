@@ -965,7 +965,7 @@ void MapEditorView::showMap(const QByteArray &romData, const MapInfo &map,
 
     // Window title
     QString display = map.description.isEmpty() ? map.name
-                    : QString("%1  —  %2").arg(map.name, map.description);
+                    : QString("%1  —  %2").arg(map.name, map.description.simplified());
     auto unitStr = [](const AxisInfo &ax) -> QString {
         if (ax.inputName.isEmpty() || ax.inputName == "NO_INPUT_QUANTITY") return {};
         QString s = ax.inputName;
@@ -1153,7 +1153,7 @@ void MapEditorView::previewScalingFormat(const QString &format)
 void MapEditorView::previewMapUpdate(const MapInfo &preview)
 {
     m_map = preview;
-    setWindowTitle(tr("%1 — %2").arg(m_map.name).arg(m_map.description.isEmpty() ? m_map.type : m_map.description));
+    setWindowTitle(tr("%1 — %2").arg(m_map.name).arg(m_map.description.isEmpty() ? m_map.type : m_map.description.simplified()));
     buildTable();
 }
 

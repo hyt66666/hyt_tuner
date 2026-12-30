@@ -5595,7 +5595,8 @@ void MainWindow::refreshProjectTreeNow()
     const auto addressDigits = [](const Project *p) {
         return quint64(p->baseAddress) + quint64(p->currentData.size()) > 0x100000 ? 8 : 5;
     };
-    qsizetype addressWidth = 0;                      // characters
+    const QTreeWidgetItem *widestAddress = nullptr;
+    qsizetype addressLength = 0;
 
     const QIcon iconMap   = Icons::get(QStringLiteral("grid-3x3"),     Icons::Tint::Accent);
     const QIcon iconCurve = Icons::get(QStringLiteral("chart-spline"), Icons::Tint::Special);
@@ -5655,7 +5656,7 @@ void MainWindow::refreshProjectTreeNow()
                                                                              : m.name + QStringLiteral("  ") + text;
             if (AppConfig::instance().showLongMapNames
                 && !m.description.isEmpty() && m.description != m.name)
-                displayName += "  " + m.description;
+                displayName += "  " + m.description.simplified();      // one line per map
             if (changed)                displayName.prepend("\u25cf ");
             if (!m.userNotes.isEmpty()) displayName.prepend("\u270e ");
             if (starred)                displayName.prepend("\u2605 ");
@@ -5666,7 +5667,7 @@ void MainWindow::refreshProjectTreeNow()
             mi->setData(0, Qt::UserRole + 15, displayName);
             const QString address = QStringLiteral("0x") + QStringLiteral("%1")
                 .arg(m.address, addressDigits(p), 16, QChar('0')).toUpper();
-            addressWidth = qMax(addressWidth, address.size());
+            if (address.size() > addressLength) { addressLength = address.size(); widestAddress = mi; }
             mi->setText(1, address);
             mi->setText(2, mapIdentifier);
             mi->setText(3, m.type);
@@ -6018,9 +6019,7 @@ void MainWindow::refreshProjectTreeNow()
 
     m_projectTree->setUpdatesEnabled(true);
     m_projectTree->doItemsLayout();                // recalc scroll range after bulk add
-    if (addressWidth)
-        static_cast<UI::SoftTree *>(m_projectTree)->fit(
-            QFontMetrics(monoFont).horizontalAdvance(QString(addressWidth, QLatin1Char('0'))) + Theme::px(14));
+    if (widestAddress) static_cast<UI::SoftTree *>(m_projectTree)->fit(widestAddress);
     updateMapTreeEditorAccents();
     applyTreeFilter();
 
@@ -7212,7 +7211,7 @@ void MainWindow::openMapEditor(const QByteArray &romData, const MapInfo &map,
                "%1\n\n"
                "Description: %2")
                 .arg(origVal.isEmpty() ? tr("(Reference ROM not available)") : origVal)
-                .arg(map.description.isEmpty() ? map.name : map.description));
+                .arg(map.description.isEmpty() ? map.name : map.description.simplified()));
         info.setStandardButtons(QMessageBox::Ok);
         info.exec();
         return;

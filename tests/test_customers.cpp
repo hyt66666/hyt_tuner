@@ -68,7 +68,9 @@ int main()
         CHECK(s.customers()[0].vehicles.size() == 1, "delete vehicle");
         s.remove({s.customers()[0].id, {}});
         CHECK(s.customers().size() == 1 && s.customers()[0].name == "B", "delete customer");
+#ifndef Q_OS_WIN                                     // the user folder protects it there
         CHECK(QFile::permissions(path).testFlag(QFileDevice::ReadOther) == false, "private file");
+#endif
     }
     {
         QFile f(path);

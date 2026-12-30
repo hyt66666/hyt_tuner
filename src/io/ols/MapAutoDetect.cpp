@@ -11,6 +11,7 @@
 
 #include <QSet>
 #include <QRegularExpression>
+#include <QVarLengthArray>
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -82,7 +83,7 @@ double axisBits(int n)
 
 struct Smoothness { double bits = 0, perCell = 0, colMajorBits = 0; bool sgn = false, flat = false; };
 
-double roughness(const QVector<double> &v, int inner, int outer)
+double roughness(const double *v, int inner, int outer)
 {
     double din = 0, dout = 0;
     for (int o = 0; o < outer; ++o)
@@ -102,9 +103,10 @@ bool smoothness(const Reader &r, int off, int nx, int ny, int bytes, Smoothness 
     const int n = nx * ny;
     if (off < 0 || qint64(off) + qint64(n) * bytes > r.size) return false;
 
-    thread_local QVector<double> v, s;    // called very often
-    v.resize(n);
-    s.resize(n);
+    // Called very often.  Not thread_local: MinGW frees those too late when a
+    // thread ends, and the scan hangs.
+    QVarLengthArray<double, 512> asUnsigned(n), asSigned(n);
+    double *v = asUnsigned.data(), *s = asSigned.data();
     double minU = 1e300, maxU = -1e300, minS = 1e300, maxS = -1e300;
     for (int i = 0; i < n; ++i) {
         v[i] = r.cell(off + i * bytes, bytes, false);
@@ -113,14 +115,14 @@ bool smoothness(const Reader &r, int off, int nx, int ny, int bytes, Smoothness 
         minS = qMin(minS, s[i]); maxS = qMax(maxS, s[i]);
     }
     out->sgn = maxS - minS < maxU - minU;     // values around zero
-    if (out->sgn) v.swap(s);
+    if (out->sgn) std::swap(v, s);
     out->bits = out->perCell = out->colMajorBits = 0;
     out->flat = maxU == minU;
     if (out->flat) return true;
 
     double mean = 0, spread = 0;
-    for (double x : std::as_const(v)) mean += x / n;
-    for (double x : std::as_const(v)) spread += std::fabs(x - mean) / n;
+    for (int i = 0; i < n; ++i) mean += v[i] / n;
+    for (int i = 0; i < n; ++i) spread += std::fabs(v[i] - mean) / n;
     const double random = spread * 4.0 / 3.0;
     auto perCell = [&](double rough) { return -std::log2(qBound(0.12, rough / random, 4.0)); };
     const double byRow = perCell(roughness(v, nx, ny));

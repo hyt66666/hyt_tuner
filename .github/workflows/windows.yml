@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-latest
@@ -105,9 +109,11 @@ jobs:
 
       - name: Unit tests
         shell: bash
+        env:
+          QT_FORCE_STDERR_LOGGING: 1      # otherwise messages go to a debugger
         run: |
           set -o pipefail
-          ctest --test-dir build --output-on-failure 2>&1 | tee ctest.log ||
+          ctest --test-dir build --output-on-failure --timeout 120 2>&1 | tee ctest.log ||
             { { echo '```'; tail -80 ctest.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; exit 1; }
       # Does the packaged program start here at all, and what does it look like?
       - name: Start the program

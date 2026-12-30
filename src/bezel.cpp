@@ -300,7 +300,7 @@ public:
             p->setFont(small);
             p->setPen(Theme::faint());
             p->drawText(r.adjusted(used, 0, 0, 0), Qt::AlignLeft | Qt::AlignVCenter,
-                        QFontMetrics(small).elidedText(rest, Qt::ElideRight, r.width() - used));
+                        QFontMetrics(small).elidedText(rest.simplified(), Qt::ElideRight, r.width() - used));
         }
         p->restore();
     }
@@ -318,13 +318,14 @@ void SoftTree::resizeEvent(QResizeEvent *e)
     fit();
 }
 
-void SoftTree::fit(int addressWidth)
+void SoftTree::fit(const QTreeWidgetItem *widestAddress)
 {
     QHeaderView *h = header();
     if (property("nameByHand").toBool() || h->count() < 2 || h->isSectionHidden(1)
         || h->visualIndex(0) != 0 || h->visualIndex(1) != 1) return;
     m_fitting = true;
-    if (addressWidth) h->resizeSection(1, addressWidth);
+    if (widestAddress)
+        h->resizeSection(1, qMax(sizeHintForIndex(indexFromItem(widestAddress, 1)).width() + Theme::px(6), h->sectionSizeHint(1)));
     h->resizeSection(0, qMax(Theme::px(120), viewport()->width() - h->sectionSize(1)));
     m_fitting = false;
 }
