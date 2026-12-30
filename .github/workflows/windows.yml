@@ -50,7 +50,11 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          { echo '```'; grep -E -A6 'error:|undefined reference|\*\*\*' build.log | head -150; echo '```'; } 2>/dev/null >> "$GITHUB_STEP_SUMMARY"
+          # First every error once, on one line, then the first ones in full.
+          {
+            echo '```'; grep -E 'error:|undefined reference' build.log | cut -c1-300 | sort -u | head -200; echo '```'
+            echo '```'; grep -E -A6 'error:|undefined reference|\*\*\*' build.log | head -150; echo '```'
+          } 2>/dev/null >> "$GITHUB_STEP_SUMMARY"
       - name: Deploy
         shell: cmd
         run: |

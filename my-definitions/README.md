@@ -6,11 +6,23 @@
 | `library/*.rxdef` | 定义库条目，识别没有定义的 ROM 时用来比对 | 复制到本机定义库文件夹 |
 | `xdf/ca655018.xdf` | `ca655018` 的 XDF 定义 | 导入 XDF |
 | `xdf/ca655022.xdf` | OpenGK 的 `ca655022` 定义，参考用 | 导入 XDF |
+| `xdf/ca652048.xdf` | OpenGK 的 `ca652048` 定义，几百个映射图的原厂名和换算 | 在 `ca655018` 的项目里导入 XDF，选「搬移名称」 |
+| `xdf/ca654019 extended.xdf` | 从 `ca652048` 对照出来的 `ca654019` 定义，核对用 | 同上 |
+| `rom/ca654019.bin` | `ca654019` 的标定区，程序区是空的，核对用 | 不能刷写 |
 
 本机定义库文件夹：
 
 - macOS：`~/Library/Application Support/CT14/romHEX14/definitions/`
 - 其他系统：应用数据目录下的 `definitions` 文件夹
+
+下载的文件来自：
+
+- `ca652048.xdf`：[OpenGK-org/opengk-simk](https://github.com/OpenGK-org/opengk-simk) 的 `XDF/Delta-27/ca652048 2700.xdf`
+- `ca654019 extended.xdf`、`ca654019.bin`：[megawillbot/hyundai-tuning](https://github.com/megawillbot/hyundai-tuning) 的 `defs/` 和 `backups/`
+
+这几份的许可证没有查到，只放在私有仓库里自己用，不要转发。
+
+`ca655018.rx14proj` 里由名称对照得来的映射图，说明里写着依据和版本。把握不到 60% 的打开时有黄色提示。
 
 这里是副本，软件不会自动同步。文件里记录的本机路径已去掉。
 项目文件包含完整固件，仓库改为公开之前要先把它从提交历史里清掉。
