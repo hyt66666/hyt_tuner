@@ -48,7 +48,8 @@ public:
                  ByteOrder        byteOrder,
                  const QByteArray &originalData = {});
 
-    void setDisplayParams(int cellSize, ByteOrder byteOrder, bool heightColors);
+    void setCellSize(int bytes);               // as if picked in its own list
+    void setByteOrder(ByteOrder byteOrder);
     void retranslateUi();
     bool displaysMap(const MapInfo &map) const;
     const MapInfo &map() const { return m_map; }

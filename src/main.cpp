@@ -6,6 +6,8 @@
 
 #include <QApplication>
 #include <QFile>
+#include <QFileInfo>
+#include <QFileOpenEvent>
 #include <QIcon>
 #include <QStandardPaths>
 #include <QMessageBox>
@@ -13,6 +15,7 @@
 #include <QSharedMemory>
 #include <QElapsedTimer>
 #include <QThread>
+#include <QTimer>
 #include <QRegularExpression>
 #include <atomic>
 #include <csignal>
@@ -255,6 +258,48 @@ static bool isDebuggerAttached() {
 #endif // RX14_PRO_BUILD
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Project files the system hands over: macOS sends an event (double click, drop
+// on the Dock icon), which can arrive before the main window exists; Windows and
+// Linux pass the path on the command line.
+class FileOpener : public QObject
+{
+public:
+    explicit FileOpener(QApplication &app) : QObject(&app)
+    {
+        const QStringList args = app.arguments().mid(1);
+        for (const QString &arg : args) add(arg);
+        app.installEventFilter(this);
+    }
+    void setWindow(MainWindow *window)
+    {
+        m_window = window;
+        if (window) QTimer::singleShot(0, this, [this] { flush(); });
+    }
+
+protected:
+    bool eventFilter(QObject *object, QEvent *event) override
+    {
+        if (event->type() != QEvent::FileOpen) return QObject::eventFilter(object, event);
+        add(static_cast<QFileOpenEvent *>(event)->file());
+        if (m_window) QTimer::singleShot(0, this, [this] { flush(); });
+        return true;
+    }
+
+private:
+    void add(const QString &path)
+    {
+        const QFileInfo file(path);
+        if (file.isFile() && file.suffix().compare(QLatin1String("rx14proj"), Qt::CaseInsensitive) == 0)
+            m_files << file.absoluteFilePath();
+    }
+    void flush()
+    {
+        while (m_window && !m_files.isEmpty()) m_window->openProjectFile(m_files.takeFirst());
+    }
+    QStringList m_files;
+    MainWindow *m_window = nullptr;
+};
+
 int main(int argc, char *argv[])
 {
     // ── Logger ─────────────────────────────────────────────────────────────
@@ -327,6 +372,7 @@ int main(int argc, char *argv[])
     app.setOrganizationName(QString::fromUtf8(rx14::kOrgName));
     app.setApplicationVersion(RX14_VERSION_STRING);
     LOG_INFO(QStringLiteral("main(): QApplication constructed"));
+    FileOpener opener(app);
 
     // ── Settings migration ─────────────────────────────────────────────────
     // Pre-2026 builds wrote to CT14/RX14; everything since uses
@@ -504,9 +550,11 @@ int main(int argc, char *argv[])
 #endif
         w.resize(1400, 850);
         w.show();
+        opener.setWindow(&w);
 
         LOG_INFO("Main window shown — entering event loop");
         exitCode = app.exec();
+        opener.setWindow(nullptr);
         LOG_INFO(QString("Event loop exited with code %1").arg(exitCode));
 
     } catch (const std::exception &ex) {

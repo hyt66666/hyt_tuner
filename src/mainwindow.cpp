@@ -4492,6 +4492,16 @@ void MainWindow::showByteOrder(ByteOrder order)
     (order == ByteOrder::LittleEndian ? m_actLo : m_actHi)->setChecked(true);
 }
 
+void MainWindow::showDataSize(int bytes)
+{
+    m_dataSize = bytes;
+    m_dataFloat = false;
+    m_act8bit->setChecked(bytes == 1);
+    m_act16bit->setChecked(bytes == 2);
+    m_act32bit->setChecked(bytes >= 4);
+    m_actFloat->setChecked(false);
+}
+
 void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
 {
     QFile f(a2lPath);
@@ -7066,8 +7076,19 @@ void MainWindow::actOpenProject()
 {
     QString path = QFileDialog::getOpenFileName(this, tr("Open RX14 Project"), {},
         tr("RX14 Projects (*.rx14proj);;All Files (*)"));
-    if (path.isEmpty()) return;
+    if (!path.isEmpty()) openProjectFile(path);
+}
 
+void MainWindow::openProjectFile(const QString &path)
+{
+    // Opened twice, two copies would overwrite each other's edits on save.
+    const QFileInfo file(path);
+    for (Project *open : std::as_const(m_projects)) {
+        if (!open->filePath.isEmpty() && QFileInfo(open->filePath) == file) {
+            openProject(open);
+            return;
+        }
+    }
     auto *project = Project::open(path, this);
     if (!project) {
         QMessageBox::critical(this, tr("Error"), tr("Failed to open project:\n%1").arg(path));
@@ -7796,6 +7817,8 @@ void MainWindow::onDataSizeChanged()
     else if (m_act16bit->isChecked()) { m_dataSize = 2; m_dataFloat = false; }
     else if (m_act32bit->isChecked()) { m_dataSize = 4; m_dataFloat = false; }
     else if (m_actFloat->isChecked()) { m_dataSize = 4; m_dataFloat = true;  }
+    // A map knows its own cell size, so a click only re-reads the map in front.
+    if (auto *editor = activeMapEditor()) editor->setCellSize(m_dataSize);
     applyDisplayFormat();
 }
 
@@ -7828,9 +7851,12 @@ void MainWindow::applyDisplayFormat()
     for (auto *pv : projectViews())
         pv->setDisplayParams(m_dataSize, m_byteOrder, 0 /* hex */, false);
 
-    // Push full format params to open overlays
+    // Never the cell size: this runs on every tab change, and an 8-bit map
+    // read as 16-bit (or the reverse) shows wrong values and writes over its
+    // neighbours. Nor the byte order of one project to the maps of another.
+    const Project *project = activeProject();
     for (auto *editor : mapEditorViews())
-        editor->setDisplayParams(m_dataSize, m_byteOrder, m_heightColors);
+        if (editor->targetProject() == project) editor->setByteOrder(m_byteOrder);
 
     if (m_diffPanel)
         m_diffPanel->setDisplayParams(m_dataSize, m_byteOrder,
@@ -7864,8 +7890,9 @@ void MainWindow::onWorkspaceDockActivated()
     // auto-reveals when the active project holds a recognized module dump.
     refreshModulePanel();
 
-    // Sync byte-order toolbar to this project
+    // Sync byte-order toolbar to this project, cell size to the map in front
     showByteOrder(project->byteOrder);
+    if (const auto *editor = activeMapEditor()) showDataSize(editor->map().dataSize);
 
     setWindowTitle(project->fullTitle() + QStringLiteral("  —  romHEX 14 v")
                    + qApp->applicationVersion());
@@ -8143,13 +8170,7 @@ void MainWindow::onMapActivated(const MapInfo &map, Project *project)
     if (project) {
         m_currentMapIdx = project->maps.indexOf(map);
         // Update data-size toolbar AND m_dataSize to match this map's cell size
-        const int ds = map.dataSize;
-        m_dataSize = ds;  // sync global state so applyDisplayFormat() uses the right size
-        m_dataFloat = false;
-        m_act8bit->setChecked(ds == 1);
-        m_act16bit->setChecked(ds == 2);
-        m_act32bit->setChecked(ds >= 4);
-        m_actFloat->setChecked(false);
+        showDataSize(map.dataSize);
     }
     // Sync byte order from project
     if (project) showByteOrder(project->byteOrder);

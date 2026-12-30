@@ -68,6 +68,8 @@ class MainWindow : public QMainWindow {
     Q_OBJECT
 
 public:
+    // Opens a project file, or brings it to the front if it is open already.
+    void openProjectFile(const QString &path);
     explicit MainWindow(QWidget *parent = nullptr);
 
     enum class PanelFilter { All, Modified, Starred, Recent, TypeValue, TypeCurve, TypeMap };
@@ -273,6 +275,7 @@ private:
     void confirmPurpose(Project *project, const MapInfo &map);
     void adoptByteOrder(Project *project, ByteOrder order);
     void showByteOrder(ByteOrder order);       // toolbar only
+    void showDataSize(int bytes);              // toolbar only
     // Refresh the "Saved · Ns ago / Modified" status-bar indicator.
     void updateAutoSaveStatus();
     void refreshProjectTree();     // thin wrapper — arms debounce timer

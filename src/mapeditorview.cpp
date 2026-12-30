@@ -1294,26 +1294,16 @@ void MapEditorView::focusEditor()
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// setDisplayParams
+// setCellSize / setByteOrder
 // ═══════════════════════════════════════════════════════════════════════════════
-void MapEditorView::setDisplayParams(int cellSize, ByteOrder byteOrder, bool /*heightColors*/)
+void MapEditorView::setCellSize(int bytes)
 {
-    bool changed = false;
-    if (cellSize != m_cellSize) {
-        m_cellSize = cellSize; m_map.dataSize = cellSize;
-        m_cellSizeCombo->blockSignals(true);
-        m_cellSizeCombo->setCurrentIndex(cellSize==1?0:cellSize==4?2:1);
-        m_cellSizeCombo->blockSignals(false);
-        changed = true;
-    }
-    if (byteOrder != m_byteOrder) {
-        m_byteOrder = byteOrder;
-        m_byteOrderCombo->blockSignals(true);
-        m_byteOrderCombo->setCurrentIndex(byteOrder==ByteOrder::LittleEndian?1:0);
-        m_byteOrderCombo->blockSignals(false);
-        changed = true;
-    }
-    if (changed && isVisible()) { cancelInlineEditor(); buildTable(); }
+    m_cellSizeCombo->setCurrentIndex(m_cellSizeCombo->findData(bytes));   // does the rest
+}
+
+void MapEditorView::setByteOrder(ByteOrder byteOrder)
+{
+    m_byteOrderCombo->setCurrentIndex(m_byteOrderCombo->findData(int(byteOrder)));
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════

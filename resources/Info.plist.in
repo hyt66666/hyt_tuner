@@ -9,9 +9,9 @@
     <key>CFBundleIdentifier</key>
     <string>com.ct14garage.romhex14</string>
     <key>CFBundleVersion</key>
-    <string>@VERSION@</string>
+    <string>${MACOSX_BUNDLE_BUNDLE_VERSION}</string>
     <key>CFBundleShortVersionString</key>
-    <string>@VERSION@</string>
+    <string>${MACOSX_BUNDLE_SHORT_VERSION_STRING}</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleExecutable</key>
@@ -19,7 +19,15 @@
     <key>CFBundleIconFile</key>
     <string>icon.icns</string>
     <key>LSMinimumSystemVersion</key>
-    <string>12.0</string>
+    <string>${CMAKE_OSX_DEPLOYMENT_TARGET}</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleAllowMixedLocalizations</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSSupportsAutomaticGraphicsSwitching</key>
@@ -31,6 +39,8 @@
             <string>RX14 Project</string>
             <key>CFBundleTypeRole</key>
             <string>Editor</string>
+            <key>LSHandlerRank</key>
+            <string>Owner</string>
             <key>LSItemContentTypes</key>
             <array>
                 <string>com.ct14garage.rx14proj</string>
@@ -41,6 +51,26 @@
             </array>
             <key>CFBundleTypeIconFile</key>
             <string>icon.icns</string>
+        </dict>
+    </array>
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>com.ct14garage.rx14proj</string>
+            <key>UTTypeDescription</key>
+            <string>RX14 Project</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.data</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>rx14proj</string>
+                </array>
+            </dict>
         </dict>
     </array>
 </dict>

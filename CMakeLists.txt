@@ -590,6 +590,7 @@ elseif(APPLE)
         MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
         MACOSX_BUNDLE_ICON_FILE "icon.icns"
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/resources/Info.plist.in"
     )
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/resources/icon.icns")
         target_sources(rx14 PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/resources/icon.icns")
