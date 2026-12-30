@@ -80,24 +80,24 @@ struct CompuMethod {
         }
     }
 
-    QString formatValue(double phys) const {
-        int prec = 2;
-        bool isFloat = true;
+    int decimals() const {
         if (!format.isEmpty()) {
-            int dot = format.indexOf('.');
-            if (dot >= 0) {
-                int end = dot + 1;
-                while (end < format.size() && format[end].isDigit()) ++end;
-                prec = format.mid(dot+1, end-dot-1).toInt();
-            }
-            isFloat = format.contains('f') || format.contains('e');
-        } else if (type == Type::Linear && linA != 0.0 && linA != 1.0) {
-            // WinOLS automatic decimal precision heuristic:
-            // Derives precision using floor(-log10(|factor|)) capped at 3 decimal places.
-            double a = std::abs(linA);
-            int p = int(std::floor(-std::log10(a)));
-            prec = qBound(0, p, 3);
+            const int dot = format.indexOf('.');
+            if (dot < 0) return 2;
+            int end = dot + 1;
+            while (end < format.size() && format[end].isDigit()) ++end;
+            return format.mid(dot + 1, end - dot - 1).toInt();
         }
+        if (type == Type::Linear && linA != 0.0 && linA != 1.0)
+            // As many as one raw step needs to show, at most 3: with a factor
+            // of 0.375 whole numbers would hide most edits.
+            return qBound(0, int(std::ceil(-std::log10(std::abs(linA)) - 1e-9)), 3);
+        return 2;
+    }
+
+    QString formatValue(double phys) const {
+        const bool isFloat = format.isEmpty() || format.contains('f') || format.contains('e');
+        const int prec = decimals();
         if (!isFloat && prec == 0)
             return QString::number((long long)phys);
         return QString::number(phys, 'f', qBound(0, prec, 100));

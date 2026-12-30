@@ -49,6 +49,8 @@ private:
     QWidget *buildToolsTab();
 
     static QWidget *makeSeparator();
+    // Fills two of the spin boxes below, which may not exist yet.
+    QWidget *makeCalcButton(QDoubleSpinBox **factor, QDoubleSpinBox **offset, QSpinBox **decimals);
 
     void populateMap();
     void populateAxis(bool isX);

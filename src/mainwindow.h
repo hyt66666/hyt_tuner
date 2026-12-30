@@ -657,6 +657,11 @@ private:
     void actFindValue();
     void actExportXdf();
     void transferChanges();
+    void combineVersions();
+    void findBytes();
+    void jumpToChange(bool forward);
+    void showOffset(Project *project, uint32_t offset);   // file offset, in the hex and 2D view
+    void editCopies(Project *project, const MapInfo &map);
     void showCustomers();
     void showDefinitionLibrary();
     QHash<Project *, QObject *> m_purposeRuns;      // latest guessPurposes() per project

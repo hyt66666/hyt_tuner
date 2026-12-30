@@ -236,6 +236,14 @@ set(SOURCES
     src/edit/ChangeTransfer.cpp
     src/edit/MapLocator.cpp
     src/edit/ChangeTransferDlg.cpp
+    src/edit/BytePattern.cpp
+    src/edit/ByteSearchDlg.cpp
+    src/edit/VersionCombine.cpp
+    src/edit/CombineVersionsDlg.cpp
+    src/edit/TwinMaps.cpp
+    src/edit/TwinMapsDlg.cpp
+    src/edit/FactorCalc.cpp
+    src/edit/FactorDlg.cpp
     src/edit/SafetyCheck.cpp
     src/edit/SafetyCheckDlg.cpp
     src/annotations/AnnotationStore.cpp
@@ -400,6 +408,14 @@ set(HEADERS
     src/edit/ChangeTransfer.h
     src/edit/MapLocator.h
     src/edit/ChangeTransferDlg.h
+    src/edit/BytePattern.h
+    src/edit/ByteSearchDlg.h
+    src/edit/VersionCombine.h
+    src/edit/CombineVersionsDlg.h
+    src/edit/TwinMaps.h
+    src/edit/TwinMapsDlg.h
+    src/edit/FactorCalc.h
+    src/edit/FactorDlg.h
     src/edit/SafetyCheck.h
     src/edit/SafetyCheckDlg.h
     src/annotations/AnnotationStore.h
@@ -714,6 +730,11 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
     src/edit/ChangeTransfer.cpp
     src/edit/MapLocator.cpp
     src/edit/SafetyCheck.cpp
+    src/edit/BytePattern.cpp
+    src/edit/VersionCombine.cpp
+    src/edit/TwinMaps.cpp
+    src/edit/FactorCalc.cpp
+    src/romparser.cpp
     src/io/TuneReport.cpp
     src/io/TuneReportPdf.cpp
     src/crm/CustomerStore.cpp
@@ -734,7 +755,7 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
 )
 target_include_directories(rx14_editcore PUBLIC src)
 target_link_libraries(rx14_editcore PUBLIC Qt6::Core Qt6::Gui)
-foreach(core batchedit axisedit changetransfer mapoverlay safetycheck tunereport customers mapdetect deflibrary mappurpose)
+foreach(core batchedit axisedit changetransfer mapoverlay safetycheck tunereport customers mapdetect deflibrary mappurpose edittools)
     add_executable(test_${core} tests/test_${core}.cpp tests/testutil.h)
     target_link_libraries(test_${core} PRIVATE rx14_editcore)
     add_test(NAME ${core} COMMAND test_${core})

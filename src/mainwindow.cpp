@@ -93,6 +93,10 @@
 #include "purpose/MapPurposeDlg.h"
 #include "datalog/MapOverlayDlg.h"
 #include "edit/BatchEditDlg.h"
+#include "edit/ByteSearchDlg.h"
+#include "edit/CombineVersionsDlg.h"
+#include "edit/TwinMapsDlg.h"
+#include "romparser.h"
 #include "edit/ChangeTransferDlg.h"
 #include "edit/SafetyCheckDlg.h"
 #include <QAbstractButton>
@@ -1830,6 +1834,7 @@ void MainWindow::buildLeftPanel()
 
         // Sprint F — Find similar maps when exactly one map row is selected
         QAction *actFindSimilar = nullptr;
+        QAction *actCopies = nullptr;
         MapInfo  findSimilarRef;
         if (bulkSelection.size() == 1
             || (item && item->data(0, Qt::UserRole + 2).isValid()
@@ -1840,6 +1845,7 @@ void MainWindow::buildLeftPanel()
                     findSimilarRef = v.value<MapInfo>();
                     menu.addSeparator();
                     actFindSimilar = menu.addAction(tr("Find similar maps…"));
+                    actCopies = menu.addAction(tr("Carry edits to copies of this map…"));
                 }
             }
         }
@@ -1918,6 +1924,10 @@ void MainWindow::buildLeftPanel()
         }
         if (actFindSimilar && chosen == actFindSimilar) {
             runFindSimilar(findSimilarRef);
+            return;
+        }
+        if (actCopies && chosen == actCopies) {
+            editCopies(menuMapProject, findSimilarRef);
             return;
         }
 
@@ -3210,6 +3220,7 @@ void MainWindow::retranslateUi()
     m_menuProject->addAction(m_actExportOLS);
     m_menuProject->addSeparator();
     m_menuProject->addAction(m_actAddVersion);
+    m_menuProject->addAction(tr("Com&bine Versions…"), this, [this]() { combineVersions(); });
     {
         // Sprint H — Open Version in new window submenu (dynamic).
         // Populated lazily from the active project's versions[] every
@@ -3317,6 +3328,16 @@ void MainWindow::retranslateUi()
         }
         runBulkEdit(p, maps);
     });
+    m_menuEdit->addAction(tr("Carry Edits to C&opies of This Map…"), this, [this]() {
+        Project *p = activeProject();
+        const auto *editor = activeMapEditor();
+        const QVector<MapInfo> maps = editor ? QVector<MapInfo>{editor->map()} : selectedTreeMaps(p);
+        if (maps.size() != 1) {
+            statusBar()->showMessage(tr("Open a map or select one in the project tree first."), 5000);
+            return;
+        }
+        editCopies(p, maps.first());
+    });
 
     // ── View menu ─────────────────────────────────────────────────────
     m_menuView->clear();
@@ -3380,6 +3401,15 @@ void MainWindow::retranslateUi()
     m_menuSel->addSeparator();
     m_menuSel->addAction(m_actPrevMap);
     m_menuSel->addAction(m_actNextMap);
+    m_menuSel->addSeparator();
+    m_menuSel->addAction(tr("Select &Changed Cells"), this, [this]() {
+        if (auto *editor = activeMapEditor()) editor->selectChangedCells();
+        else statusBar()->showMessage(tr("Open a map first."), 5000);
+    });
+    m_menuSel->addAction(tr("&Invert Selection"), this, [this]() {
+        if (auto *editor = activeMapEditor()) editor->invertSelection();
+        else statusBar()->showMessage(tr("Open a map first."), 5000);
+    });
 
     // ── Find menu ─────────────────────────────────────────────────────
     m_menuFind->clear();
@@ -3396,6 +3426,12 @@ void MainWindow::retranslateUi()
         v->goToAddress(addr);
     });
     m_menuFind->addAction(tr("Find &Value…"), this, &MainWindow::actFindValue);
+    m_menuFind->addAction(tr("Find &Bytes or Text…"), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_F),
+                          this, [this]() { findBytes(); });
+    m_menuFind->addAction(tr("&Next Change"), QKeySequence(Qt::Key_F7),
+                          this, [this]() { jumpToChange(true); });
+    m_menuFind->addAction(tr("&Previous Change"), QKeySequence(Qt::SHIFT | Qt::Key_F7),
+                          this, [this]() { jumpToChange(false); });
     m_menuFind->addAction(tr("Find &Map…"), QKeySequence::Find, this, [this]() {
         if (m_filterEdit) { m_filterEdit->setFocus(); m_filterEdit->selectAll(); }
     });
@@ -7331,13 +7367,29 @@ void MainWindow::actExportROM()
     QString defaultName = baseName + QStringLiteral(".bin");
 
     // --- File-save dialog -----------------------------------------------------
+    const QString intel = tr("Intel HEX (*.hex)"), motorola = tr("Motorola S-Record (*.s19)");
+    QString filter;
     QString path = QFileDialog::getSaveFileName(this, tr("Export ROM"), defaultName,
-        tr("ROM Files (*.bin *.rom);;All Files (*)"));
+        tr("ROM Files (*.bin *.rom)") + QStringLiteral(";;") + intel + QStringLiteral(";;") + motorola
+            + QStringLiteral(";;") + tr("All Files (*)"), &filter);
     if (path.isEmpty()) return;
 
+    // The name decides; the list only when the name was left as suggested.
+    QString suffix = QFileInfo(path).suffix().toLower();
+    if (suffix == QLatin1String("bin") && (filter == intel || filter == motorola)) {
+        suffix = filter == intel ? QStringLiteral("hex") : QStringLiteral("s19");
+        path.chop(3);
+        path += suffix;
+        if (QFileInfo::exists(path)
+            && QMessageBox::question(this, tr("Export ROM"), tr("%1 already exists. Replace it?")
+                   .arg(QFileInfo(path).fileName())) != QMessageBox::Yes) return;
+    }
+    if (suffix == QLatin1String("hex")) data = writeIntelHex(data, proj->baseAddress);
+    else if (QStringList{"s19", "s28", "s37", "srec", "mot"}.contains(suffix))
+        data = writeSRecord(data, proj->baseAddress);
+
     QFile f(path);
-    if (f.open(QIODevice::WriteOnly)) {
-        f.write(data);
+    if (f.open(QIODevice::WriteOnly) && f.write(data) == data.size() && f.flush()) {
         statusBar()->showMessage(tr("Exported ROM to: ") + path);
     } else {
         QMessageBox::critical(this, tr("Error"), tr("Could not write file."));
@@ -11463,6 +11515,93 @@ void MainWindow::offerDefinitions(QPointer<Project> project, const DefLibrary::M
     emit project->dataChanged();
     refreshProjectTree();
     statusBar()->showMessage(tr("%n map(s) added from the definition library", nullptr, added), 8000);
+}
+
+void MainWindow::showOffset(Project *project, uint32_t offset)
+{
+    if (!project) return;
+    openProject(project);                       // its hex view to the front
+    if (auto *view = activeView()) {
+        view->goToAddress(offset + project->baseAddress);
+        if (auto *wave = view->waveformWidget()) wave->goToAddress(offset);
+    }
+}
+
+void MainWindow::findBytes()
+{
+    Project *project = activeProject();
+    if (!project || project->currentData.isEmpty()) {
+        statusBar()->showMessage(tr("Open a project with ROM data first."), 5000);
+        return;
+    }
+    const QPointer<Project> target(project);
+    auto *dlg = new ByteSearchDlg(project, [this] {
+        const auto *view = activeProjectView();
+        return view && view->hexWidget() ? view->hexWidget()->currentOffset() : -1;
+    }, this);
+    dlg->setAttribute(Qt::WA_DeleteOnClose);
+    connect(dlg, &ByteSearchDlg::goToRequested, this, [this, target](uint32_t offset) { showOffset(target, offset); });
+    dlg->show();
+}
+
+void MainWindow::jumpToChange(bool forward)
+{
+    Project *project = activeProject();
+    if (!project || project->originalData.isEmpty() || project->originalData == project->currentData) {
+        statusBar()->showMessage(tr("Nothing has been changed compared with the original."), 5000);
+        return;
+    }
+    const auto *view = activeProjectView();
+    const int from = view && view->hexWidget() ? view->hexWidget()->currentOffset() : -1;
+    const QByteArray &original = project->originalData, &current = project->currentData;
+    int at = forward ? versions::nextChange(original, current, from)
+                     : versions::previousChange(original, current, from < 0 ? int(current.size()) : from);
+    if (at < 0) at = forward ? versions::nextChange(original, current, -1)          // start over
+                             : versions::previousChange(original, current, int(current.size()));
+    if (at < 0) return;
+    showOffset(project, uint32_t(at));
+    QString where;
+    for (const MapInfo &m : project->maps + project->autoDetectedMaps)
+        if (at >= int(m.cellDataStart()) && at < int(m.cellDataStart()) + m.cellDataLength()) {
+            where = QStringLiteral("  —  ") + m.name;
+            break;
+        }
+    statusBar()->showMessage(tr("Changed at 0x%1").arg(at, 6, 16, QLatin1Char('0')) + where, 8000);
+}
+
+void MainWindow::combineVersions()
+{
+    Project *project = activeProject();
+    if (!project || project->versions.isEmpty() || project->originalData.isEmpty()) {
+        QMessageBox::information(this, tr("Combine Versions"),
+            tr("This needs a project with at least one saved version. "
+               "Save one with Project → Save Version Snapshot first."));
+        return;
+    }
+    CombineVersionsDlg dlg(project, this);
+    if (dlg.exec() != QDialog::Accepted) return;
+    project->addVersion(dlg.versionName(), dlg.data());
+    if (dlg.useNow() && dlg.data() != project->currentData)
+        project->applyRomPatches({{0, dlg.data()}}, tr("Use %1").arg(dlg.versionName()));
+    statusBar()->showMessage(tr("Version “%1” saved.").arg(dlg.versionName()), 6000);
+}
+
+void MainWindow::editCopies(Project *project, const MapInfo &map)
+{
+    if (!project) return;
+    TwinMapsDlg dlg(project->originalData, project->currentData, map,
+                    project->maps + project->autoDetectedMaps, project->byteOrder, this);
+    connect(&dlg, &TwinMapsDlg::goToRequested, this, [this, project](uint32_t offset) { showOffset(project, offset); });
+    if (dlg.exec() != QDialog::Accepted) return;
+    const QVector<MapInfo> added = dlg.newMaps();
+    if (!added.isEmpty()) {
+        project->maps += added;
+        project->modified = true;
+        emit project->dataChanged();
+        refreshProjectTree();
+    }
+    if (project->applyRomPatches(dlg.patches(), tr("Copies of %1").arg(map.name)))
+        statusBar()->showMessage(tr("Copies changed. Ctrl+Z to undo."), 6000);
 }
 
 void MainWindow::transferChanges()

@@ -248,6 +248,7 @@ public:
 
     // Versioning
     void snapshotVersion(const QString &versionName);
+    void addVersion(const QString &versionName, const QByteArray &data);
     bool restoreVersion(int index);
 
     // Forward-compat: unknown TLV blocks preserved on round-trip

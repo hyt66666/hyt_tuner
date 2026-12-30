@@ -8415,6 +8415,86 @@ Choose No for a customer: with the tables, anyone can copy your tune.</source>
             <numerusform>其中 %n 条定义的坐标轴或尺寸与这款 ECU 程序实际使用的不一致，已按程序更正：</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Com&amp;bine Versions…</source>
+        <translation>合并版本(&amp;B)…</translation>
+    </message>
+    <message>
+        <source>Carry Edits to C&amp;opies of This Map…</source>
+        <translation>把改动同步到这张映射图的副本(&amp;O)…</translation>
+    </message>
+    <message>
+        <source>Carry edits to copies of this map…</source>
+        <translation>把改动同步到副本…</translation>
+    </message>
+    <message>
+        <source>Open a map or select one in the project tree first.</source>
+        <translation>请先打开一张映射图，或在项目树里选中一张。</translation>
+    </message>
+    <message>
+        <source>Open a map first.</source>
+        <translation>请先打开一张映射图。</translation>
+    </message>
+    <message>
+        <source>Select &amp;Changed Cells</source>
+        <translation>选中改动过的格子(&amp;C)</translation>
+    </message>
+    <message>
+        <source>&amp;Invert Selection</source>
+        <translation>反选(&amp;I)</translation>
+    </message>
+    <message>
+        <source>Find &amp;Bytes or Text…</source>
+        <translation>查找字节或文字(&amp;B)…</translation>
+    </message>
+    <message>
+        <source>&amp;Next Change</source>
+        <translation>下一处改动(&amp;N)</translation>
+    </message>
+    <message>
+        <source>&amp;Previous Change</source>
+        <translation>上一处改动(&amp;P)</translation>
+    </message>
+    <message>
+        <source>Intel HEX (*.hex)</source>
+        <translation>Intel HEX (*.hex)</translation>
+    </message>
+    <message>
+        <source>Motorola S-Record (*.s19)</source>
+        <translation>Motorola S-Record (*.s19)</translation>
+    </message>
+    <message>
+        <source>Nothing has been changed compared with the original.</source>
+        <translation>与原始数据相比还没有任何改动。</translation>
+    </message>
+    <message>
+        <source>Changed at 0x%1</source>
+        <translation>改动位置 0x%1</translation>
+    </message>
+    <message>
+        <source>Combine Versions</source>
+        <translation>合并版本</translation>
+    </message>
+    <message>
+        <source>This needs a project with at least one saved version. Save one with Project → Save Version Snapshot first.</source>
+        <translation>需要项目里至少有一个已保存的版本。请先用“项目”菜单里的保存版本快照功能存一个。</translation>
+    </message>
+    <message>
+        <source>Use %1</source>
+        <translation>使用 %1</translation>
+    </message>
+    <message>
+        <source>Version “%1” saved.</source>
+        <translation>版本“%1”已保存。</translation>
+    </message>
+    <message>
+        <source>Copies of %1</source>
+        <translation>%1 的副本</translation>
+    </message>
+    <message>
+        <source>Copies changed. Ctrl+Z to undo.</source>
+        <translation>副本已修改，可按 Ctrl+Z 撤销。</translation>
+    </message>
 </context>
 <context>
     <name>Map3DSimWidget</name>
@@ -8992,6 +9072,18 @@ Without a selection the whole map is used</source>
         <source>The purpose of this map is unknown.</source>
         <translation>这个映射图的用途未知。</translation>
     </message>
+    <message>
+        <source>Select changed cells</source>
+        <translation>选中改动过的格子</translation>
+    </message>
+    <message>
+        <source>Invert selection</source>
+        <translation>反选</translation>
+    </message>
+    <message>
+        <source>No cell of this map has been changed</source>
+        <translation>这张映射图还没有改动过的格子</translation>
+    </message>
 </context>
 <context>
     <name>MapListWidget</name>
@@ -9500,6 +9592,14 @@ Warnings:
         <location filename="../src/mappropertiesdlg.cpp" line="571"/>
         <source>Search axis in ROM…</source>
         <translation>在 ROM 中搜索轴…</translation>
+    </message>
+    <message>
+        <source>Calculate…</source>
+        <translation>计算…</translation>
+    </message>
+    <message>
+        <source>From two known values or a formula</source>
+        <translation>用两个已知的对应值或公式来算</translation>
     </message>
 </context>
 <context>
@@ -15444,6 +15544,364 @@ Maximum %4 at %5 s</source>
     <message>
         <source>Moved from %1, 0x%2</source>
         <translation>搬自 %1，0x%2</translation>
+    </message>
+</context>
+<context>
+    <name>BytePattern</name>
+    <message>
+        <source>Enter what to look for</source>
+        <translation>请输入要查找的内容</translation>
+    </message>
+    <message>
+        <source>“%1” is not a byte</source>
+        <translation>“%1”不是一个字节</translation>
+    </message>
+    <message>
+        <source>No byte can be “%1”</source>
+        <translation>没有字节能满足“%1”</translation>
+    </message>
+</context>
+<context>
+    <name>FactorCalc</name>
+    <message>
+        <source>The two raw numbers must differ</source>
+        <translation>两个原始数字不能相同</translation>
+    </message>
+    <message>
+        <source>The two values must differ</source>
+        <translation>两个实际值不能相同</translation>
+    </message>
+    <message>
+        <source>Only x, the raw number, can be used here</source>
+        <translation>这里只能用 x，也就是原始数字</translation>
+    </message>
+    <message>
+        <source>This formula is not a factor and an offset</source>
+        <translation>这个公式不能写成“系数 + 偏移”</translation>
+    </message>
+    <message>
+        <source>The result does not depend on x</source>
+        <translation>结果与 x 无关</translation>
+    </message>
+</context>
+<context>
+    <name>ByteSearchDlg</name>
+    <message>
+        <source>Find Bytes or Text</source>
+        <translation>查找字节或文字</translation>
+    </message>
+    <message>
+        <source>Hexadecimal</source>
+        <translation>十六进制</translation>
+    </message>
+    <message>
+        <source>Decimal</source>
+        <translation>十进制</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>文字</translation>
+    </message>
+    <message>
+        <source>Match case</source>
+        <translation>区分大小写</translation>
+    </message>
+    <message>
+        <source>Search the original data</source>
+        <translation>在原始数据里查找</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>上一个</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>下一个</translation>
+    </message>
+    <message>
+        <source>Find all</source>
+        <translation>全部查找</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>地址</translation>
+    </message>
+    <message>
+        <source>Bytes</source>
+        <translation>字节</translation>
+    </message>
+    <message>
+        <source>As text</source>
+        <translation>文字形式</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>映射图</translation>
+    </message>
+    <message>
+        <source>? stands for any character.</source>
+        <translation>? 代表任意一个字符。</translation>
+    </message>
+    <message>
+        <source>?? = any byte, 11/22 = one of these, &gt;10 or &lt;20 or &gt;10&lt;20 = a range.</source>
+        <translation>?? = 任意字节，11/22 = 其中之一，&gt;10、&lt;20 或 &gt;10&lt;20 = 范围（不含两端）。</translation>
+    </message>
+    <message>
+        <source>Not found</source>
+        <translation>没有找到</translation>
+    </message>
+    <message>
+        <source>Found at %1, started over</source>
+        <translation>在 %1 找到（已从头继续）</translation>
+    </message>
+    <message>
+        <source>Found at %1</source>
+        <translation>在 %1 找到</translation>
+    </message>
+    <message>
+        <source>%1 places, the first %2 are listed</source>
+        <translation>共 %1 处，只列出前 %2 处</translation>
+    </message>
+    <message>
+        <source>%1 places</source>
+        <translation>共 %1 处</translation>
+    </message>
+</context>
+<context>
+    <name>CombineVersionsDlg</name>
+    <message>
+        <source>Combine Versions</source>
+        <translation>合并版本</translation>
+    </message>
+    <message>
+        <source>Current (working)</source>
+        <translation>当前（正在编辑）</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>版本 %1</translation>
+    </message>
+    <message>
+        <source>First version:</source>
+        <translation>第一个版本：</translation>
+    </message>
+    <message>
+        <source>Second version:</source>
+        <translation>第二个版本：</translation>
+    </message>
+    <message>
+        <source>The changes of both together</source>
+        <translation>两个版本的改动都要</translation>
+    </message>
+    <message>
+        <source>The first, without the changes of the second</source>
+        <translation>第一个版本，去掉第二个版本改过的地方</translation>
+    </message>
+    <message>
+        <source>Only what both have changed</source>
+        <translation>只要两个版本都改过的地方</translation>
+    </message>
+    <message>
+        <source>Result:</source>
+        <translation>结果：</translation>
+    </message>
+    <message>
+        <source>Only count values that are the same in both</source>
+        <translation>只看两边数值相同的地方</translation>
+    </message>
+    <message>
+        <source>Take the first version</source>
+        <translation>用第一个版本的值</translation>
+    </message>
+    <message>
+        <source>Take the second version</source>
+        <translation>用第二个版本的值</translation>
+    </message>
+    <message>
+        <source>Changed differently:</source>
+        <translation>改得不一样时：</translation>
+    </message>
+    <message>
+        <source>Changes are counted from the original data of this project.</source>
+        <translation>改动都是相对于本项目的原始数据计算的。</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>映射图</translation>
+    </message>
+    <message>
+        <source>Changed bytes</source>
+        <translation>改动字节</translation>
+    </message>
+    <message>
+        <source>Changed differently</source>
+        <translation>改得不一样</translation>
+    </message>
+    <message>
+        <source>Combined</source>
+        <translation>合并</translation>
+    </message>
+    <message>
+        <source>Save as version:</source>
+        <translation>另存为版本：</translation>
+    </message>
+    <message>
+        <source>Continue working with the result</source>
+        <translation>接着在合并结果上编辑</translation>
+    </message>
+    <message>
+        <source>Combine</source>
+        <translation>合并</translation>
+    </message>
+    <message>
+        <source>These versions do not have the size of the original data.</source>
+        <translation>这两个版本的大小与原始数据不一致。</translation>
+    </message>
+    <message>
+        <source>The checksum has been corrected.</source>
+        <translation>校验和已修正。</translation>
+    </message>
+    <message>
+        <source>The checksum is not valid and could not be corrected.</source>
+        <translation>校验和无效，且无法修正。</translation>
+    </message>
+    <message>
+        <source>(outside the known maps)</source>
+        <translation>（不在已知映射图内）</translation>
+    </message>
+    <message>
+        <source>The result is the same as the original data.</source>
+        <translation>结果与原始数据完全相同。</translation>
+    </message>
+    <message>
+        <source>%1 values were changed differently by the two versions. Check these maps.</source>
+        <translation>有 %1 个值两个版本改得不一样，请核对这些映射图。</translation>
+    </message>
+</context>
+<context>
+    <name>TwinMapsDlg</name>
+    <message>
+        <source>Copies of %1</source>
+        <translation>%1 的副本</translation>
+    </message>
+    <message>
+        <source>ECUs often hold the same map several times. An edit only works if it is made in the copy the ECU really uses, so it is usually made in all of them.</source>
+        <translation>ECU 里同一张映射图常常存了好几份。只有改到 ECU 实际使用的那一份才有效果，所以一般几份都要改。</translation>
+    </message>
+    <message>
+        <source>Average difference between the values, compared to the range of the map</source>
+        <translation>数值的平均差距占整张映射图数值范围的比例</translation>
+    </message>
+    <message>
+        <source>Change by the same amount</source>
+        <translation>加减同样的量</translation>
+    </message>
+    <message>
+        <source>Set to the same values</source>
+        <translation>改成同样的值</translation>
+    </message>
+    <message>
+        <source>May differ by:</source>
+        <translation>允许差异：</translation>
+    </message>
+    <message>
+        <source>Edited cells:</source>
+        <translation>改过的格子：</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>映射图</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>地址</translation>
+    </message>
+    <message>
+        <source>Difference</source>
+        <translation>差异</translation>
+    </message>
+    <message>
+        <source>Cells to change</source>
+        <translation>要改的格子</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>备注</translation>
+    </message>
+    <message>
+        <source>Add the ticked places that are not in the map list yet</source>
+        <translation>把勾选的、还不在映射图列表里的位置也加进列表</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>应用</translation>
+    </message>
+    <message>
+        <source>other axis values</source>
+        <translation>坐标轴数值不同</translation>
+    </message>
+    <message>
+        <source>already edited</source>
+        <translation>已经改过</translation>
+    </message>
+    <message>
+        <source>(not in the map list)</source>
+        <translation>（不在映射图列表里）</translation>
+    </message>
+    <message>
+        <source>identical</source>
+        <translation>完全相同</translation>
+    </message>
+    <message>
+        <source>No copy of this map was found.</source>
+        <translation>没有找到这张映射图的副本。</translation>
+    </message>
+    <message>
+        <source>%1 has not been edited yet, so there is nothing to carry over.</source>
+        <translation>%1 还没有改动，暂时没有可同步的内容。</translation>
+    </message>
+    <message>
+        <source>%1 cells in %2 copies will change.</source>
+        <translation>将修改 %2 份副本里的 %1 个格子。</translation>
+    </message>
+    <message>
+        <source>%1 cells hit the limit of the data type.</source>
+        <translation>有 %1 个格子超出数据类型的上下限，会被截到极限值。</translation>
+    </message>
+    <message>
+        <source>too few values to be sure</source>
+        <translation>数值太少，不能确定</translation>
+    </message>
+</context>
+<context>
+    <name>FactorDlg</name>
+    <message>
+        <source>Calculate Factor and Offset</source>
+        <translation>计算系数和偏移</translation>
+    </message>
+    <message>
+        <source>From two known values</source>
+        <translation>用两个已知的对应值</translation>
+    </message>
+    <message>
+        <source>Raw number</source>
+        <translation>原始数字</translation>
+    </message>
+    <message>
+        <source>Real value</source>
+        <translation>实际值</translation>
+    </message>
+    <message>
+        <source>From a formula, x is the raw number</source>
+        <translation>用公式，x 是原始数字</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>使用</translation>
+    </message>
+    <message>
+        <source>Factor %1, offset %2</source>
+        <translation>系数 %1，偏移 %2</translation>
     </message>
 </context>
 </TS>

@@ -5,12 +5,16 @@
  */
 
 #include "mappropertiesdlg.h"
+#include "edit/FactorDlg.h"
 #include "appconstants.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QFrame>
+#include <QScreen>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QDialogButtonBox>
 #include <QPushButton>
 #include <QFont>
@@ -86,26 +90,46 @@ QWidget *MapPropertiesDialog::makeSeparator()
     return f;
 }
 
+QWidget *MapPropertiesDialog::makeCalcButton(QDoubleSpinBox **factor, QDoubleSpinBox **offset, QSpinBox **decimals)
+{
+    auto *button = new QPushButton(tr("Calculate…"));
+    button->setToolTip(tr("From two known values or a formula"));
+    connect(button, &QPushButton::clicked, this, [this, factor, offset, decimals] {
+        FactorDlg dlg(this);
+        if (dlg.exec() != QDialog::Accepted) return;
+        (*factor)->setValue(dlg.factor());
+        (*offset)->setValue(dlg.offset());
+        CompuMethod result;
+        result.type = CompuMethod::Type::Linear;
+        result.linA = dlg.factor();
+        (*decimals)->setValue(result.decimals());
+    });
+    return button;
+}
+
 int MapPropertiesDialog::precisionFromFormat(const CompuMethod &cm) const
 {
-    if (!cm.format.isEmpty()) {
-        int dot = cm.format.indexOf('.');
-        if (dot < 0) return 2;
-        int end = dot + 1;
-        while (end < cm.format.size() && cm.format[end].isDigit()) ++end;
-        return cm.format.mid(dot + 1, end - dot - 1).toInt();
-    }
-    if (cm.type == CompuMethod::Type::Linear && cm.linA != 0.0 && cm.linA != 1.0) {
-        double a = std::abs(cm.linA);
-        int p = int(std::floor(-std::log10(a)));
-        return qBound(0, p, 3);
-    }
-    return 2;
+    return cm.decimals();
 }
 
 QString MapPropertiesDialog::formatFromPrecision(int prec) const
 {
     return QString("%1.%2f").arg(1).arg(prec);
+}
+
+// Rows that do not fit are scrolled to, instead of being squeezed until they
+// cannot be seen.
+static QWidget *scrolled(QWidget *page)
+{
+    auto *area = new QScrollArea();
+    area->setWidgetResizable(true);
+    area->setFrameShape(QFrame::NoFrame);
+    area->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    area->setWidget(page);
+    area->viewport()->setAutoFillBackground(false);
+    page->setAutoFillBackground(false);
+    area->setMinimumWidth(page->minimumSizeHint().width() + area->verticalScrollBar()->sizeHint().width());
+    return area;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -119,7 +143,7 @@ MapPropertiesDialog::MapPropertiesDialog(const MapInfo &map, ByteOrder byteOrder
     , m_byteOrder(byteOrder)
 {
     setWindowTitle(tr("Properties of…  %1").arg(map.name));
-    setMinimumSize(520, 580);
+    setMinimumSize(520, 420);
     setStyleSheet(kStyle);
 
     auto *root = new QVBoxLayout(this);
@@ -127,9 +151,9 @@ MapPropertiesDialog::MapPropertiesDialog(const MapInfo &map, ByteOrder byteOrder
     root->setSpacing(8);
 
     auto *tabs = new QTabWidget();
-    tabs->addTab(buildMapTab(),     tr("Map"));
-    tabs->addTab(buildAxisTab(true),  tr("X-Axis"));
-    tabs->addTab(buildAxisTab(false), tr("Y-Axis"));
+    tabs->addTab(scrolled(buildMapTab()), tr("Map"));
+    tabs->addTab(scrolled(buildAxisTab(true)), tr("X-Axis"));
+    tabs->addTab(scrolled(buildAxisTab(false)), tr("Y-Axis"));
     tabs->addTab(buildCommentTab(), tr("Comment"));
     tabs->addTab(buildToolsTab(),   tr("Tools"));
     root->addWidget(tabs, 1);
@@ -211,6 +235,9 @@ MapPropertiesDialog::MapPropertiesDialog(const MapInfo &map, ByteOrder byteOrder
 
     if (m_commentEdit) connect(m_commentEdit, &QPlainTextEdit::textChanged, this, [notify]() { notify(); });
 
+    int needed = 0;
+    for (auto *area : tabs->findChildren<QScrollArea *>()) needed = qMax(needed, area->widget()->minimumSizeHint().height());
+    resize(qMax(560, minimumSizeHint().width()), qMin(needed + 110, screen()->availableGeometry().height() - 60));
     restoreGeometry(rx14::appSettings()
                     .value("dialogGeometry/MapPropertiesDlg").toByteArray());
 }
@@ -370,6 +397,7 @@ QWidget *MapPropertiesDialog::buildMapTab()
     fctRow->addWidget(m_factorSpin);
     fctRow->addWidget(mulLbl);
     fctRow->addStretch();
+    fctRow->addWidget(makeCalcButton(&m_factorSpin, &m_offsetSpin, &m_precSpin));
     fgl->addLayout(fctRow);
 
     auto *offRow = new QHBoxLayout();
@@ -519,6 +547,7 @@ QWidget *MapPropertiesDialog::buildAxisTab(bool isX)
     fctRow->addWidget(factorSpin);
     fctRow->addWidget(new QLabel("× EPROM"));
     fctRow->addStretch();
+    fctRow->addWidget(makeCalcButton(&factorSpin, &offsetSpin, &precSpin));
     fgl->addLayout(fctRow);
 
     auto *offRow = new QHBoxLayout();

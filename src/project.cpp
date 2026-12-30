@@ -195,10 +195,15 @@ QString Project::fullTitle() const
 
 void Project::snapshotVersion(const QString &versionName)
 {
+    addVersion(versionName, currentData);
+}
+
+void Project::addVersion(const QString &versionName, const QByteArray &data)
+{
     ProjectVersion v;
     v.name    = versionName;
     v.created = QDateTime::currentDateTime();
-    v.data    = currentData;
+    v.data    = data;
     versions.append(v);
     static constexpr int kMaxVersions = 50;
     while (versions.size() > kMaxVersions) versions.removeFirst();

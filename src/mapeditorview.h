@@ -50,6 +50,8 @@ public:
 
     void setCellSize(int bytes);               // as if picked in its own list
     void setByteOrder(ByteOrder byteOrder);
+    void selectChangedCells();                 // those that differ from the original
+    void invertSelection();
     void retranslateUi();
     bool displaysMap(const MapInfo &map) const;
     const MapInfo &map() const { return m_map; }

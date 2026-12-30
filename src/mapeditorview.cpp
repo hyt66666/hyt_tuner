@@ -863,6 +863,8 @@ MapEditorView::MapEditorView(QWidget *parent)
         menu.addSeparator();
         auto *actCopy   = menu.addAction(tr("Copy selection"));
         auto *actPaste  = menu.addAction(tr("Paste values"));
+        auto *actChanged = menu.addAction(tr("Select changed cells"));
+        auto *actInvert  = menu.addAction(tr("Invert selection"));
         menu.addSeparator();
         auto *actCsv    = menu.addAction(tr("Export to CSV…"));
 
@@ -897,6 +899,10 @@ MapEditorView::MapEditorView(QWidget *parent)
             copySelectionToClipboard();
         } else if (chosen == actPaste) {
             pasteFromClipboard();
+        } else if (chosen == actChanged) {
+            selectChangedCells();
+        } else if (chosen == actInvert) {
+            invertSelection();
         } else if (chosen == actCsv) {
             QString path = QFileDialog::getSaveFileName(this, tr("Export CSV"),
                 m_map.name + ".csv", "CSV files (*.csv)");
@@ -1299,6 +1305,35 @@ void MapEditorView::focusEditor()
 void MapEditorView::setCellSize(int bytes)
 {
     m_cellSizeCombo->setCurrentIndex(m_cellSizeCombo->findData(bytes));   // does the rest
+}
+
+void MapEditorView::selectChangedCells()
+{
+    cancelInlineEditor();
+    QItemSelection cells;
+    for (int r = 0; r <= lastDataRow(); ++r)
+        for (int c = 0; c <= lastDataCol(); ++c) {
+            if (!isVisualCell(r, c)) continue;
+            const int at = int(visualCellOffset(r, c));
+            if (at + m_cellSize > m_data.size() || at + m_cellSize > m_originalData.size()
+                || !std::memcmp(m_data.constData() + at, m_originalData.constData() + at, m_cellSize)) continue;
+            const QModelIndex i = m_table->model()->index(r, c);
+            cells.select(i, i);
+        }
+    m_table->selectionModel()->select(cells, QItemSelectionModel::ClearAndSelect);
+    if (cells.isEmpty()) m_statusBar->setText(tr("No cell of this map has been changed"));
+}
+
+void MapEditorView::invertSelection()
+{
+    cancelInlineEditor();
+    QItemSelection cells;
+    for (int r = 0; r <= lastDataRow(); ++r)
+        for (int c = 0; c <= lastDataCol(); ++c) {
+            const QModelIndex i = m_table->model()->index(r, c);
+            if (isVisualCell(r, c) && !m_table->selectionModel()->isSelected(i)) cells.select(i, i);
+        }
+    m_table->selectionModel()->select(cells, QItemSelectionModel::ClearAndSelect);
 }
 
 void MapEditorView::setByteOrder(ByteOrder byteOrder)
