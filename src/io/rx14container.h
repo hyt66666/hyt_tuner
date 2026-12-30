@@ -51,6 +51,7 @@ constexpr uint32_t BLK_VERS = 0x53524556; // "VERS"
 constexpr uint32_t BLK_LINK = 0x4B4E494C; // "LINK"
 constexpr uint32_t BLK_STAR = 0x52415453; // "STAR"
 constexpr uint32_t BLK_AMAP = 0x50414D41; // "AMAP" — auto-detected map overlay (persists across reloads so the overlay survives close→reopen without re-running the scan)
+constexpr uint32_t BLK_HIST = 0x54534948; // "HIST" — change log, see history/RomHistory.h
 constexpr uint32_t TOC_MAGIC = 0x434F5400; // "TOC\0"
 
 // ── On-disk sizes ───────────────────────────────────────────────────────────

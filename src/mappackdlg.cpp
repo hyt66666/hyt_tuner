@@ -391,6 +391,10 @@ void MapPackDlg::onApply()
         return;
     }
 
+    // Once more in one step, so that it can be undone.
+    const QByteArray packed = std::exchange(m_project->currentData, rollback);
+    m_project->replaceRom(packed, tr("Map pack: %1").arg(sub.label));
+
     // Register any maps from the pack that are not yet in the project's map list.
     // This makes them appear in the left panel and 2D overlay even without an A2L.
     QSet<QString> existingNames;

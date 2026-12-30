@@ -695,9 +695,13 @@ private:
     QAction          *m_actToggleSavepoints = nullptr;
     QDockWidget      *m_savepointsDock      = nullptr;
     SavepointsPanel  *m_savepointsPanel     = nullptr;
+    QAction          *m_actToggleHistory    = nullptr;
+    QDockWidget      *m_historyDock         = nullptr;
+    class HistoryPanel *m_historyPanel      = nullptr;
     SavepointManager *m_savepoints          = nullptr;
     void onSavepointsSwitchProject();
     void onDiffRowActivated(quint32 address);
+    void openCopy(Project *parent, const QByteArray &rom, const QString &label);
     void onProjectDataChangedForDiff();   // refreshes DiffPanel when any
                                           // open project's bytes change
     void onDiffAlignmentChanged();        // re-aligns B/C views from A's

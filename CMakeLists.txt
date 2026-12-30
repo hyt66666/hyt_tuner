@@ -229,6 +229,9 @@ set(SOURCES
     # the result.
     src/savepoints/SavepointManager.cpp
     src/savepoints/SavepointsPanel.cpp
+    src/history/RomHistory.cpp
+    src/history/MapChanges.cpp
+    src/history/HistoryPanel.cpp
     src/edit/SliderEditDlg.cpp
     src/edit/MapGrid.cpp
     src/edit/Formula.cpp
@@ -402,6 +405,9 @@ set(HEADERS
     src/util/Blake3.h
     src/savepoints/SavepointManager.h
     src/savepoints/SavepointsPanel.h
+    src/history/RomHistory.h
+    src/history/MapChanges.h
+    src/history/HistoryPanel.h
     src/edit/SliderEditDlg.h
     src/edit/MapGrid.h
     src/edit/Formula.h
@@ -739,6 +745,8 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
     src/edit/VersionCombine.cpp
     src/edit/TwinMaps.cpp
     src/edit/FactorCalc.cpp
+    src/history/RomHistory.cpp
+    src/history/MapChanges.cpp
     src/romparser.cpp
     src/io/TuneReport.cpp
     src/io/TuneReportPdf.cpp
@@ -760,7 +768,7 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
 )
 target_include_directories(rx14_editcore PUBLIC src)
 target_link_libraries(rx14_editcore PUBLIC Qt6::Core Qt6::Gui)
-foreach(core batchedit axisedit changetransfer mapoverlay safetycheck tunereport customers mapdetect deflibrary mappurpose edittools)
+foreach(core batchedit axisedit changetransfer mapoverlay safetycheck tunereport customers mapdetect deflibrary mappurpose edittools romhistory)
     add_executable(test_${core} tests/test_${core}.cpp tests/testutil.h)
     target_link_libraries(test_${core} PRIVATE rx14_editcore)
     add_test(NAME ${core} COMMAND test_${core})

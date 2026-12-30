@@ -574,9 +574,7 @@ void CloudToolsDlg::applyPatchedRom(const QByteArray &patched,
 {
     Q_UNUSED(meta);
     // Replace the project's currentData and notify the rest of the app.
-    m_project->currentData = patched;
-    m_project->modified = true;
-    emit m_project->dataChanged();
+    m_project->replaceRom(patched, tr("Cloud Tools"));
     QMessageBox::information(this, tr("Cloud Tools"),
         tr("Patched ROM applied to the active project.  Save to persist."));
 }

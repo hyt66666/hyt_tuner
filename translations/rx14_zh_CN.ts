@@ -8634,6 +8634,39 @@ Choose No for a customer: with the tables, anyone can copy your tune.</source>
         <comment>toolbar</comment>
         <translation>字号</translation>
     </message>
+    <message>
+        <source>Change Log</source>
+        <translation>改动记录</translation>
+    </message>
+    <message>
+        <source>All changes to this ROM; look at every version and go back to it</source>
+        <translation>这份 ROM 的所有改动，可以查看每个历史版本并随时回退</translation>
+    </message>
+    <message>
+        <source>KP import</source>
+        <translation>导入 KP</translation>
+    </message>
+    <message>
+        <source>Switch to version &lt;b&gt;%1&lt;/b&gt;?&lt;br&gt;Your current values stay in the change log, and Ctrl+Z takes this back.</source>
+        <translation>切换到版本 &lt;b&gt;%1&lt;/b&gt;？&lt;br&gt;当前的数值会留在改动记录里，按 Ctrl+Z 可以撤销。</translation>
+    </message>
+    <message>
+        <source>Checksum corrected</source>
+        <translation>修正校验和</translation>
+    </message>
+    <message>
+        <source>OBD unlock</source>
+        <translation>OBD 解锁</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <comment>toolbar</comment>
+        <translation>历史</translation>
+    </message>
+    <message>
+        <source>ROM file loaded: %1</source>
+        <translation>载入 ROM 文件：%1</translation>
+    </message>
 </context>
 <context>
     <name>Map3DSimWidget</name>
@@ -9512,6 +9545,10 @@ Warnings:
         <source>Applied %1 map(s) at %2</source>
         <translation>已于 %2 应用 %1 个地图</translation>
     </message>
+    <message>
+        <source>Map pack: %1</source>
+        <translation>映射图包：%1</translation>
+    </message>
 </context>
 <context>
     <name>MapPropertiesDialog</name>
@@ -10265,6 +10302,34 @@ Link a ROM first via the Compare menu.</source>
         <location filename="../src/project.cpp" line="190"/>
         <source>ORI</source>
         <translation>原始</translation>
+    </message>
+    <message>
+        <source>Version saved</source>
+        <translation>保存版本</translation>
+    </message>
+    <message>
+        <source>Back to %1</source>
+        <translation>回到 %1</translation>
+    </message>
+    <message>
+        <source>Changed by another program</source>
+        <translation>在别的程序里改过</translation>
+    </message>
+    <message>
+        <source>Changes before the log began</source>
+        <translation>开始记录之前的改动</translation>
+    </message>
+    <message>
+        <source>Changed</source>
+        <translation>改动</translation>
+    </message>
+    <message>
+        <source>the beginning</source>
+        <translation>最初</translation>
+    </message>
+    <message>
+        <source>%1 back to %2</source>
+        <translation>%1 恢复到 %2</translation>
     </message>
 </context>
 <context>
@@ -11356,6 +11421,14 @@ defined</source>
         <source>Dismiss — don&apos;t show this hint again for this project</source>
         <translation>关闭 — 不再为此项目显示此提示</translation>
     </message>
+    <message>
+        <source>Your current values stay in the change log, and Ctrl+Z takes this back.</source>
+        <translation>当前的数值会留在改动记录里，按 Ctrl+Z 可以撤销。</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>恢复</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
@@ -12037,6 +12110,10 @@ Please load the reference HEX file into the project first.</source>
         <location filename="../src/savepoints/SavepointManager.cpp" line="53"/>
         <source>untitled #%1</source>
         <translation>未命名 #%1</translation>
+    </message>
+    <message>
+        <source>Branch %1</source>
+        <translation>调校分支 %1</translation>
     </message>
 </context>
 <context>
@@ -16041,6 +16118,279 @@ Maximum %4 at %5 s</source>
     <message>
         <source>Factor %1, offset %2</source>
         <translation>系数 %1，偏移 %2</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryPanel</name>
+    <message>
+        <source>Open Map</source>
+        <translation>打开映射图</translation>
+    </message>
+    <message>
+        <source>Take Only This Map Back to This Version</source>
+        <translation>只把这张图恢复成这一版</translation>
+    </message>
+    <message>
+        <source>Search changes, maps, versions</source>
+        <translation>搜改动、映射图、版本</translation>
+    </message>
+    <message>
+        <source>Show only versions with a name</source>
+        <translation>只看命名过的版本</translation>
+    </message>
+    <message>
+        <source>This change</source>
+        <translation>这次改动</translation>
+    </message>
+    <message>
+        <source>What was changed in this step</source>
+        <translation>这一步改了什么</translation>
+    </message>
+    <message>
+        <source>To now</source>
+        <translation>和现在比</translation>
+    </message>
+    <message>
+        <source>What has become different between this version and now</source>
+        <translation>从这一版到现在，哪些地方不一样了</translation>
+    </message>
+    <message>
+        <source>To original</source>
+        <translation>和原厂比</translation>
+    </message>
+    <message>
+        <source>Everything this version changes in the original ROM</source>
+        <translation>这一版相对原厂数据的全部改动</translation>
+    </message>
+    <message>
+        <source>Go Back to This Version</source>
+        <translation>回到这一版</translation>
+    </message>
+    <message>
+        <source>Nothing is lost: the way back is recorded too, and Ctrl+Z undoes it.</source>
+        <translation>不会丢东西：回退本身也会记一条，按 Ctrl+Z 还能撤销。</translation>
+    </message>
+    <message>
+        <source>Name…</source>
+        <translation>命名…</translation>
+    </message>
+    <message>
+        <source>Give this version a name to find it again. Named versions are never cleaned up.</source>
+        <translation>给这一版起个名字，方便以后找。命名过的版本不会被自动清理。</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>更多</translation>
+    </message>
+    <message>
+        <source>Where the log begins</source>
+        <translation>开始记录</translation>
+    </message>
+    <message>
+        <source>Undone</source>
+        <translation>撤销</translation>
+    </message>
+    <message>
+        <source>Undone: %1</source>
+        <translation>撤销：%1</translation>
+    </message>
+    <message>
+        <source>Redone</source>
+        <translation>重做</translation>
+    </message>
+    <message>
+        <source>Redone: %1</source>
+        <translation>重做：%1</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>今天</translation>
+    </message>
+    <message>
+        <source>Yesterday</source>
+        <translation>昨天</translation>
+    </message>
+    <message>
+        <source>%1 and %2 more maps</source>
+        <translation>%1 等，另有 %2 张图</translation>
+    </message>
+    <message>
+        <source>%1 bytes</source>
+        <translation>%1 字节</translation>
+    </message>
+    <message>
+        <source>%1 steps</source>
+        <translation>连改 %1 次</translation>
+    </message>
+    <message>
+        <source>the original ROM</source>
+        <translation>原厂数据</translation>
+    </message>
+    <message>
+        <source>oldest known version</source>
+        <translation>已知的最早版本</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>当前</translation>
+    </message>
+    <message>
+        <source>Open a project to see its changes.</source>
+        <translation>打开一个工程，就能看到它的改动记录。</translation>
+    </message>
+    <message>
+        <source>Select a version.</source>
+        <translation>选一个版本看看。</translation>
+    </message>
+    <message>
+        <source>Nothing found.</source>
+        <translation>没有找到。</translation>
+    </message>
+    <message>
+        <source>Before</source>
+        <translation>改前</translation>
+    </message>
+    <message>
+        <source>After</source>
+        <translation>改后</translation>
+    </message>
+    <message>
+        <source>Then</source>
+        <translation>这一版</translation>
+    </message>
+    <message>
+        <source>Now</source>
+        <translation>现在</translation>
+    </message>
+    <message>
+        <source>Original</source>
+        <translation>原厂</translation>
+    </message>
+    <message>
+        <source>%1 maps</source>
+        <translation>%1 张图</translation>
+    </message>
+    <message>
+        <source>This is the current version.</source>
+        <translation>这就是当前版本。</translation>
+    </message>
+    <message>
+        <source>The same as now.</source>
+        <translation>和现在一模一样。</translation>
+    </message>
+    <message>
+        <source>The same as the original ROM.</source>
+        <translation>和原厂数据一模一样。</translation>
+    </message>
+    <message>
+        <source>Every change from here on appears in this list.</source>
+        <translation>从现在起，每次改动都会出现在这里。</translation>
+    </message>
+    <message>
+        <source>The log begins here.</source>
+        <translation>记录从这里开始。</translation>
+    </message>
+    <message>
+        <source>No value changed in this step.</source>
+        <translation>这一步没有改动数值。</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>映射图</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>变化</translation>
+    </message>
+    <message>
+        <source> (X axis)</source>
+        <translation>（X 轴）</translation>
+    </message>
+    <message>
+        <source> (Y axis)</source>
+        <translation>（Y 轴）</translation>
+    </message>
+    <message>
+        <source>%1 cells</source>
+        <translation>%1 格</translation>
+    </message>
+    <message>
+        <source>column %1</source>
+        <translation>第 %1 列</translation>
+    </message>
+    <message>
+        <source>row %1</source>
+        <translation>第 %1 行</translation>
+    </message>
+    <message>
+        <source>Column %1, row %2</source>
+        <translation>第 %1 列，第 %2 行</translation>
+    </message>
+    <message>
+        <source>… and %1 more</source>
+        <translation>……还有 %1 处</translation>
+    </message>
+    <message>
+        <source>Outside the known maps</source>
+        <translation>不在已知映射图里</translation>
+    </message>
+    <message>
+        <source>Checksums, for example, or data nobody has a definition for.</source>
+        <translation>比如校验和，或者还没有定义的数据。</translation>
+    </message>
+    <message>
+        <source>%1 places</source>
+        <translation>%1 处</translation>
+    </message>
+    <message>
+        <source>Back to %1. Ctrl+Z takes this back.</source>
+        <translation>已回到 %1，按 Ctrl+Z 可以撤销。</translation>
+    </message>
+    <message>
+        <source>%1 is the same as the current version.</source>
+        <translation>%1 和当前版本完全一样。</translation>
+    </message>
+    <message>
+        <source>%1 has its old values again. Ctrl+Z takes this back.</source>
+        <translation>%1 已恢复成那一版的数值，按 Ctrl+Z 可以撤销。</translation>
+    </message>
+    <message>
+        <source>%1 already has these values.</source>
+        <translation>%1 现在就是这些数值。</translation>
+    </message>
+    <message>
+        <source>Name This Version</source>
+        <translation>给这一版命名</translation>
+    </message>
+    <message>
+        <source>Name, for example “after the first test drive”:</source>
+        <translation>名字，比如「第一次路试之后」：</translation>
+    </message>
+    <message>
+        <source>Export This Version</source>
+        <translation>导出这一版</translation>
+    </message>
+    <message>
+        <source>ROM files (*.bin);;All files (*)</source>
+        <translation>ROM 文件 (*.bin);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>Cannot write %1:
+%2</source>
+        <translation>写不进 %1：
+%2</translation>
+    </message>
+    <message>
+        <source>Exported: %1</source>
+        <translation>已导出：%1</translation>
+    </message>
+    <message>
+        <source>Open This Version as a Copy</source>
+        <translation>另开一份看这一版</translation>
+    </message>
+    <message>
+        <source>Export This Version…</source>
+        <translation>导出这一版…</translation>
     </message>
 </context>
 </TS>

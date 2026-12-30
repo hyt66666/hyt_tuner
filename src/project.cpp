@@ -21,8 +21,13 @@
 #include "io/rx14container.h"
 #include "util/Blake3.h"
 #include "annotations/AnnotationStore.h"
+#include "history/MapChanges.h"
 
-Project::Project(QObject *parent) : QObject(parent) {}
+Project::Project(QObject *parent) : QObject(parent)
+{
+    // The first receiver, so that all others see an up-to-date log.
+    connect(this, &Project::dataChanged, this, &Project::recordHistory);
+}
 
 bool Project::applyRomPatches(const QVector<QPair<int, QByteArray>> &patches,
                               const QString &description)
@@ -63,6 +68,7 @@ bool Project::applyRomPatches(const QVector<QPair<int, QByteArray>> &patches,
 
     modified = true;
     const auto &applied = m_romUndo[m_romUndoIndex];
+    m_changeTitle = description;
     emit romPatched(applied.startOffset, applied.endOffset);
     emit romUndoStateChanged();
     emit dataChanged();
@@ -89,6 +95,8 @@ void Project::undoRomEdit()
     }
     --m_romUndoIndex;
     modified = true;
+    m_changeTitle = entry.description;
+    m_changeKind = RomHistory::Kind::Undo;
     emit romPatched(entry.startOffset, entry.endOffset);
     emit romUndoStateChanged();
     emit dataChanged();
@@ -102,6 +110,8 @@ void Project::redoRomEdit()
     for (const RomPatchItem &patch : entry.items)
         currentData.replace(patch.offset, patch.after.size(), patch.after);
     modified = true;
+    m_changeTitle = entry.description;
+    m_changeKind = RomHistory::Kind::Redo;
     emit romPatched(entry.startOffset, entry.endOffset);
     emit romUndoStateChanged();
     emit dataChanged();
@@ -208,18 +218,142 @@ void Project::addVersion(const QString &versionName, const QByteArray &data)
     static constexpr int kMaxVersions = 50;
     while (versions.size() > kMaxVersions) versions.removeFirst();
     modified = true;
+    if (m_history.isStarted() && data == currentData) {
+        recordHistory();
+        m_history.mark(versionName, tr("Version saved"), v.created);
+        emit historyChanged();
+    }
     emit versionsChanged();
 }
 
 bool Project::restoreVersion(int index)
 {
     if (index < 0 || index >= versions.size()) return false;
-    currentData = versions[index].data;
+    m_changeKind = RomHistory::Kind::GoBack;
+    replaceRom(versions[index].data, tr("Back to %1").arg(versions[index].name));
+    m_changeKind = RomHistory::Kind::Edit;
+    return true;
+}
+
+bool Project::replaceRom(const QByteArray &rom, const QString &title)
+{
+    if (rom == currentData) return false;
+    if (rom.size() == currentData.size()) {
+        QVector<QPair<int, QByteArray>> patches;
+        for (const RomHistory::Patch &p : RomHistory::diff(currentData, rom))
+            patches.append({p.offset, p.after});
+        return applyRomPatches(patches, title);
+    }
+    currentData = rom;
     clearRomUndo();
-    modified    = true;
+    modified = true;
+    m_changeTitle = title;
     emit romPatched(0, currentData.size());
     emit dataChanged();
     return true;
+}
+
+// ── Change log ────────────────────────────────────────────────────────────────
+
+QStringList Project::mapNames(const RomHistory::Patches &patches) const
+{
+    return mapchanges::names(patches, maps, autoDetectedMaps);
+}
+
+void Project::startHistory()
+{
+    m_historyWanted = true;
+    if (m_history.isStarted() || currentData.isEmpty()) return;
+    const auto names = [this](const RomHistory::Patches &p) { return mapNames(p); };
+    const QByteArray stored = std::exchange(m_historyBytes, {});
+    if (!stored.isEmpty()
+        && m_history.fromBytes(stored, currentData, originalData,
+                               tr("Changed by another program"), names)) {
+        emit historyChanged();
+        return;
+    }
+
+    // First time: what the project already knows about its past.
+    const bool known = !isLinkedRom && originalData.size() == currentData.size();
+    const QDateTime now = QDateTime::currentDateTime();
+    const QFileInfo file(filePath);
+    const QDateTime changed = !filePath.isEmpty() && file.exists() ? file.lastModified() : now;
+    QDateTime last = createdAt.isValid() && createdAt < changed ? createdAt : changed;
+    m_history.start(known ? originalData : currentData, last);
+    if (known) {
+        bool inOrder = true;
+        for (qsizetype i = 0; i < versions.size(); ++i)
+            inOrder &= versions[i].data.size() == currentData.size() && versions[i].created.isValid()
+                    && (!i || versions[i - 1].created < versions[i].created);
+        if (inOrder)
+            for (const ProjectVersion &v : versions) {
+                m_history.record(v.data, RomHistory::Kind::Earlier, tr("Changes before the log began"),
+                                 v.created, names);
+                m_history.mark(v.name, tr("Version saved"), v.created);
+                last = v.created;
+            }
+        m_history.record(currentData, RomHistory::Kind::Earlier, tr("Changes before the log began"),
+                         qMax(last, changed), names);
+    }
+    emit historyChanged();
+}
+
+void Project::recordHistory()
+{
+    const QString title = std::exchange(m_changeTitle, {});
+    const auto kind = std::exchange(m_changeKind, RomHistory::Kind::Edit);
+    const int target = std::exchange(m_changeTarget, -1);
+    if (!m_historyWanted) return;
+    if (!m_history.isStarted()) { startHistory(); return; }
+    if (currentData.isEmpty()) return;
+    if (m_history.record(currentData, kind, title.isEmpty() ? tr("Changed") : title,
+                         QDateTime::currentDateTime(),
+                         [this](const RomHistory::Patches &p) { return mapNames(p); }, target))
+        emit historyChanged();
+}
+
+QString Project::historyLabel(int index) const
+{
+    const QString name = m_history.name(index);
+    if (!name.isEmpty()) return name;
+    return index < 0 ? tr("the beginning") : QStringLiteral("#%1").arg(m_history.at(index).id);
+}
+
+void Project::nameHistoryVersion(int index, const QString &name)
+{
+    if (m_history.name(index) == name) return;
+    m_history.setName(index, name);
+    modified = true;
+    emit historyChanged();
+}
+
+bool Project::goBackTo(int index)
+{
+    if (!m_history.isStarted() || index < -1 || index >= m_history.size()) return false;
+    recordHistory();                           // nothing may get lost
+    m_changeKind = RomHistory::Kind::GoBack;
+    m_changeTarget = index < 0 ? 0 : m_history.at(index).id;
+    const bool done = replaceRom(m_history.state(index), tr("Back to %1").arg(historyLabel(index)));
+    m_changeKind = RomHistory::Kind::Edit;
+    m_changeTarget = -1;
+    return done;
+}
+
+bool Project::goBackTo(int index, qint64 offset, qint64 length, const QString &what)
+{
+    if (!m_history.isStarted() || index < -1 || index >= m_history.size()) return false;
+    recordHistory();
+    const QByteArray old = m_history.state(index);
+    if (old.size() != currentData.size() || offset < 0 || length < 1 || offset + length > old.size())
+        return false;
+    return applyRomPatches({{int(offset), old.mid(offset, length)}},
+                           tr("%1 back to %2").arg(what, historyLabel(index)));
+}
+
+QByteArray Project::historyBytes() const
+{
+    if (!m_history.isStarted()) return m_historyBytes;
+    return m_history.isWorthSaving() ? m_history.toBytes() : QByteArray();
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -623,8 +757,8 @@ static QByteArray encodeLink(const Project &p)
     w.startArray(static_cast<quint64>(p.linkedRoms.size()));
     for (const auto &lr : p.linkedRoms) {
         // Count: label, filePath, data, importedAt, isReference, sourceProjectPath,
-        //        mapOffsets, mapConfidence = 8
-        w.startMap(8);
+        //        mapOffsets, mapConfidence, history = 9
+        w.startMap(9);
         w.append(QLatin1String("label"));     w.append(lr.label);
         w.append(QLatin1String("filePath"));  w.append(lr.filePath);
         w.append(QLatin1String("data"));
@@ -648,6 +782,9 @@ static QByteArray encodeLink(const Project &p)
             w.append(it.value());
         }
         w.endMap();
+
+        w.append(QLatin1String("history"));
+        w.append(lr.history);
 
         w.endMap(); // end linked rom entry
     }
@@ -738,6 +875,10 @@ bool Project::saveToStream(QIODevice *out, QString *err) const
     // STAR
     if (!starredMaps.isEmpty())
         toc.append(writeBlock(out, rx14fmt::BLK_STAR, encodeStar(*this)));
+
+    // HIST
+    if (const QByteArray log = historyBytes(); !log.isEmpty())
+        toc.append(writeBlock(out, rx14fmt::BLK_HIST, log));
 
     // 3. Write unknown blocks verbatim
     for (auto it = m_unknownBlocks.constBegin(); it != m_unknownBlocks.constEnd(); ++it) {
@@ -1074,6 +1215,7 @@ static void decodeLink(Project *p, const QByteArray &payload)
         for (auto it = conf.constBegin(); it != conf.constEnd(); ++it)
             lr.mapConfidence[it.key().toString()] = static_cast<int>(it.value().toInteger());
 
+        lr.history = extractBytes(l[QLatin1String("history")]);
         p->linkedRoms.append(lr);
     }
 }
@@ -1165,6 +1307,7 @@ Project *Project::loadFromStream(QIODevice *in, QObject *parent, QString *err)
         case rx14fmt::BLK_VERS: decodeVers(proj, payload); break;
         case rx14fmt::BLK_LINK: decodeLink(proj, payload); break;
         case rx14fmt::BLK_STAR: decodeStar(proj, payload); break;
+        case rx14fmt::BLK_HIST: proj->m_historyBytes = payload; break;
         default:
             // Unknown block — preserve verbatim (header + payload)
             {
@@ -1518,6 +1661,7 @@ bool Project::saveAs(const QString &path)
 bool Project::save()
 {
     if (filePath.isEmpty()) return false;
+    recordHistory();                           // in case somebody forgot to report a change
 
     const QString tmp = filePath + QStringLiteral(".tmp");
     QFile f(tmp);

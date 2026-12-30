@@ -571,6 +571,7 @@ void bindGlobalUtilities(sol::state &L, LuaEngine *engine)
             active->currentData = chosen;
             if (active->originalData.isEmpty()) active->originalData = chosen;
             active->modified = true;
+            active->announceChange(QObject::tr("Lua script"));
             emit active->dataChanged();
             return true;
         });

@@ -78,9 +78,7 @@ bool SavepointManager::switchTo(const QString &id)
         // Refuse rather than corrupt.
         return false;
     }
-    m_project->currentData = restored;
-    m_project->modified    = true;
-    emit m_project->dataChanged();
+    m_project->replaceRom(restored, tr("Branch %1").arg(sp.label));
 
     m_currentId = id;
     save();

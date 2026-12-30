@@ -436,8 +436,8 @@ void ProjectView::onVersionChanged(int index)
     mb.setIcon(QMessageBox::Warning);
     mb.setText(tr("Restore snapshot <b>%1</b>?")
                    .arg(m_project->versions[index].name));
-    mb.setInformativeText(tr("Unsaved changes to the current ROM will be lost."));
-    auto *btnRestore = mb.addButton(tr("Discard && Restore"), QMessageBox::DestructiveRole);
+    mb.setInformativeText(tr("Your current values stay in the change log, and Ctrl+Z takes this back."));
+    auto *btnRestore = mb.addButton(tr("Restore"), QMessageBox::AcceptRole);
     mb.addButton(QMessageBox::Cancel);
     mb.setDefaultButton(qobject_cast<QPushButton *>(mb.button(QMessageBox::Cancel)));
     mb.exec();

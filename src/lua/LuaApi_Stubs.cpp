@@ -209,6 +209,7 @@ void bindStubApi(sol::state &L, LuaEngine *engine)
         p->currentData = data;
         if (p->originalData.isEmpty()) p->originalData = data;
         p->modified = true;
+        p->announceChange(QObject::tr("Lua script"));
         emit p->dataChanged();
         return true;
         });
@@ -251,6 +252,7 @@ void bindStubApi(sol::state &L, LuaEngine *engine)
         if (!(flags & kPreserveByteOrder))   p->byteOrder   = r.versions[v].byteOrder;
         if (!(flags & kPreserveBaseAddress)) p->baseAddress = r.versions[v].baseAddress;
         p->modified = true;
+        p->announceChange(QObject::tr("Lua script"));
         emit p->dataChanged();
         return true;
         });
@@ -283,6 +285,7 @@ void bindStubApi(sol::state &L, LuaEngine *engine)
         }
         p->maps.append(r.maps);
         p->modified = true;
+        p->announceChange(QObject::tr("Lua script"));
         emit p->dataChanged();
         return true;
         });
@@ -495,6 +498,7 @@ void bindStubApi(sol::state &L, LuaEngine *engine)
         }
         if (count > 0) {
             p->modified = true;
+            p->announceChange(QObject::tr("Lua script"));
             emit p->dataChanged();
         }
         return count;
@@ -546,6 +550,7 @@ void bindStubApi(sol::state &L, LuaEngine *engine)
         // Iter 10.4: mark project as modified + tell UI so Save Project /
         // diff overlays react to the new map.
         p->modified = true;
+        p->announceChange(QObject::tr("Lua script"));
         emit p->dataChanged();
         return true;
         });
@@ -573,6 +578,7 @@ void bindStubApi(sol::state &L, LuaEngine *engine)
         if (removed > 0) {
             engine->mainWindow()->luaClearLastCreatedMap(p);
             p->modified = true;
+            p->announceChange(QObject::tr("Lua script"));
             emit p->dataChanged();
         }
         return removed;
@@ -592,6 +598,7 @@ void bindStubApi(sol::state &L, LuaEngine *engine)
         if (p->maps.size() != before) {
             engine->mainWindow()->luaClearLastCreatedMap(p);
             p->modified = true;
+            p->announceChange(QObject::tr("Lua script"));
             emit p->dataChanged();
         }
         return true;
@@ -624,6 +631,7 @@ void bindStubApi(sol::state &L, LuaEngine *engine)
         if (removed > 0) {
             engine->mainWindow()->luaClearLastCreatedMap(p);
             p->modified = true;
+            p->announceChange(QObject::tr("Lua script"));
             emit p->dataChanged();
         }
         return removed;
@@ -935,6 +943,7 @@ void bindStubApi(sol::state &L, LuaEngine *engine)
         }
         if (changedBytes > 0 || xmode == 3 || xmode == 4) {
             p->modified = true;
+            p->announceChange(QObject::tr("Lua script"));
             emit p->dataChanged();
         }
         return 3;   // full ok
@@ -1204,6 +1213,7 @@ void bindStubApi(sol::state &L, LuaEngine *engine)
         }
         // Iter 10.4: any successful write dirties the project + notifies UI.
         p->modified = true;
+        p->announceChange(QObject::tr("Lua script"));
         emit p->dataChanged();
         return true;
         });

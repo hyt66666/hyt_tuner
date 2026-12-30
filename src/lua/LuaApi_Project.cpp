@@ -355,6 +355,7 @@ void bindProjectApi(sol::state &L, LuaEngine *engine)
                     cur += step;
                 }
                 p->modified = true;
+                p->announceChange(QObject::tr("Lua script"));
                 emit p->dataChanged();
                 return true;
             });
@@ -373,6 +374,7 @@ void bindProjectApi(sol::state &L, LuaEngine *engine)
                 for (int i = 0; i < size; ++i)
                     p->currentData[addr + i] = p->originalData.at(addr + i);
                 p->modified = true;
+                p->announceChange(QObject::tr("Lua script"));
                 emit p->dataChanged();
                 return true;
             }
@@ -399,6 +401,7 @@ void bindProjectApi(sol::state &L, LuaEngine *engine)
             for (int i = s; i < e; ++i)
                 p->currentData[i] = p->originalData.at(i);
             p->modified = true;
+            p->announceChange(QObject::tr("Lua script"));
             emit p->dataChanged();
             return true;
         });

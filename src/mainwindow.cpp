@@ -25,6 +25,7 @@
 #include "io/legion/Legion.h"
 #include <QCryptographicHash>
 #include "savepoints/SavepointsPanel.h"
+#include "history/HistoryPanel.h"
 #include "debug/DebugLog.h"
 #include <QDockWidget>
 #include "DockManager.h"
@@ -822,6 +823,25 @@ MainWindow::MainWindow(QWidget *parent)
     m_savepointsDock->setMinimumWidth(300);
     m_savepointsDock->hide();
     addDockWidget(Qt::RightDockWidgetArea, m_savepointsDock);
+
+    // ── Change log dock ───────────────────────────────────────────────────
+    m_historyPanel = new HistoryPanel(this);
+    m_historyDock = new QDockWidget(tr("Change Log"), this);
+    m_historyDock->setObjectName("historyDock");
+    m_historyDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+    m_historyDock->setWidget(m_historyPanel);
+    m_historyDock->setMinimumWidth(Theme::px(350));
+    m_historyDock->hide();
+    addDockWidget(Qt::RightDockWidgetArea, m_historyDock);
+    connect(m_actToggleHistory, &QAction::toggled, m_historyDock, &QDockWidget::setVisible);
+    connect(m_historyDock, &QDockWidget::visibilityChanged, this, [this](bool) {
+        m_actToggleHistory->setChecked(!m_historyDock->isHidden());
+    });
+    connect(m_historyPanel, &HistoryPanel::statusMessage, this,
+            [this](const QString &text) { statusBar()->showMessage(text, 6000); });
+    connect(m_historyPanel, &HistoryPanel::mapRequested, this, &MainWindow::onMapActivated);
+    connect(m_historyPanel, &HistoryPanel::offsetRequested, this, &MainWindow::showOffset);
+    connect(m_historyPanel, &HistoryPanel::openRequested, this, &MainWindow::openCopy);
 
     // ── Control-module panel (BCM) — hidden until a module dump is detected,
     // then auto-revealed and pinned on the right. Read-only in this build. ──
@@ -2671,6 +2691,11 @@ void MainWindow::buildActions()
     connect(m_actPrevMarker, &QAction::triggered,
             this, [this]() { onJumpMarker(false); });
 
+    m_actToggleHistory = new QAction(tr("Change Log"), this);
+    m_actToggleHistory->setCheckable(true);
+    m_actToggleHistory->setShortcut(QKeySequence("Ctrl+Shift+H"));
+    m_actToggleHistory->setToolTip(tr("All changes to this ROM; look at every version and go back to it"));
+
     // Tuning Branches / Savepoints (View → Tuning Branches, Ctrl+B)
     m_actToggleSavepoints = new QAction(tr("Tuning Branches"), this);
     m_actToggleSavepoints->setCheckable(true);
@@ -3024,6 +3049,8 @@ void MainWindow::retranslateUi()
     // ── PR3 feature actions ───────────────────────────────────────────
     if (m_actToggleAI)        { m_actToggleAI->setText(tr("AI Assistant")); m_actToggleAI->setToolTip(tr("Show / hide the AI Assistant panel  (Ctrl+\\)")); }
     if (m_actToggleDiff)      { m_actToggleDiff->setText(tr("Differences")); m_actToggleDiff->setToolTip(tr("Show / hide the Differences dock")); }
+    m_actToggleHistory->setText(tr("Change Log"));
+    m_actToggleHistory->setToolTip(tr("All changes to this ROM; look at every version and go back to it"));
     if (m_actToggleSavepoints) { m_actToggleSavepoints->setText(tr("Tuning Branches")); m_actToggleSavepoints->setToolTip(tr("Show / hide the Tuning Branches (Savepoints) dock")); }
     if (m_actDiffOriginal)    { m_actDiffOriginal->setText(tr("Differences vs Original")); m_actDiffOriginal->setToolTip(tr("Compare active ROM against the original unmodified file")); }
     if (m_actVerifyChecksum)  m_actVerifyChecksum->setToolTip(tr("Verify the ROM checksum using the ECU-specific algorithm"));
@@ -3055,6 +3082,7 @@ void MainWindow::retranslateUi()
     if (m_actNextMarker)      m_actNextMarker->setText(tr("Next marker"));
     if (m_actPrevMarker)      m_actPrevMarker->setText(tr("Previous marker"));
     if (m_diffDock)           m_diffDock->setWindowTitle(tr("Differences"));
+    if (m_historyDock)        m_historyDock->setWindowTitle(tr("Change Log"));
     if (m_savepointsDock)     m_savepointsDock->setWindowTitle(tr("Tuning Branches"));
 
     // ── Menu titles ───────────────────────────────────────────────────
@@ -3096,6 +3124,7 @@ void MainWindow::retranslateUi()
     m_menuProject->addAction(m_actExportOLS);
     m_menuProject->addSeparator();
     m_menuProject->addAction(m_actAddVersion);
+    m_menuProject->addAction(m_actToggleHistory);
     m_menuProject->addAction(tr("Com&bine Versions…"), this, [this]() { combineVersions(); });
     {
         // Sprint H — Open Version in new window submenu (dynamic).
@@ -3251,6 +3280,7 @@ void MainWindow::retranslateUi()
     m_menuView->addAction(m_actToggleAI);
     if (m_actToggleDiff)
         m_menuView->addAction(m_actToggleDiff);
+    m_menuView->addAction(m_actToggleHistory);
     if (m_actToggleSavepoints)
         m_menuView->addAction(m_actToggleSavepoints);
     if (m_actDiffOriginal)
@@ -3613,6 +3643,7 @@ void MainWindow::retranslateToolBars()
     const QString gap(QChar(0x2005));        // tool bars set the text right behind the icon
     m_actNew->setIconText(gap + tr("New", "toolbar"));
     m_actAddVersion->setIconText(gap + tr("Version", "toolbar"));
+    m_actToggleHistory->setIconText(gap + tr("History", "toolbar"));
     m_actExport->setIconText(gap + tr("Export", "toolbar"));
     m_importButton->setText(gap + tr("Import", "toolbar"));
     m_importButton->setToolTip(tr("Bring in map definitions: A2L, OLS, KP, XDF or a CSV list"));
@@ -3636,6 +3667,7 @@ void MainWindow::buildToolBars()
         { m_actSaveAs,        "save-all",         Icons::Tint::Dim },
         { m_actClose,         "x",                Icons::Tint::Dim },
         { m_actAddVersion,    "bookmark-plus",    Icons::Tint::Dim },
+        { m_actToggleHistory, "history",          Icons::Tint::Dim },
         { m_actExport,        "upload",           Icons::Tint::Dim },
         { m_actTile,          "layout-dashboard", Icons::Tint::Dim },
         { m_actCascade,       "panel-left",       Icons::Tint::Dim },
@@ -3692,6 +3724,7 @@ void MainWindow::buildToolBars()
     tb1->addWidget(m_importButton);
     addWithText(tb1, m_actExport);
     addWithText(tb1, m_actAddVersion);
+    addWithText(tb1, m_actToggleHistory);
     tb1->addSeparator();
     tb1->addAction(m_actPrevMap);
     tb1->addAction(m_actNextMap);
@@ -3832,6 +3865,21 @@ ads::CDockWidget *MainWindow::openProject(Project *project)
         if (!isRomPatch)
             refreshProjectTree();
     });
+
+    // The change log runs from the moment a project is shown.
+    project->startHistory();
+    connect(project, &Project::historyChanged, this, &MainWindow::scheduleAutoSave, Qt::UniqueConnection);
+    if (project->isLinkedRom && project->parentProject && project->parentLinkedIndex >= 0) {
+        // A linked ROM has no file of its own: its log is saved with the parent.
+        connect(project, &Project::historyChanged, this, [project]() {
+            Project *parent = project->parentProject;
+            const int idx = project->parentLinkedIndex;
+            if (!parent || idx >= parent->linkedRoms.size()) return;
+            parent->linkedRoms[idx].history = project->historyBytes();
+            parent->modified = true;
+            emit parent->linkedRomsChanged();
+        });
+    }
 
     // Debounced autosave on any mutation (data edits, version snapshots,
     // linked-ROM additions). Qt::UniqueConnection guards against duplicate
@@ -3975,6 +4023,7 @@ void MainWindow::spawnLinkedRomSubwindowsFor(Project *parent)
         child->baseAddress       = parent->baseAddress;
         child->currentData       = lr.data;
         child->originalData      = lr.data;
+        child->setHistoryBytes(lr.history);
         child->a2lContent        = parent->a2lContent;
         child->groups            = parent->groups;
         child->isLinkedRom       = true;
@@ -4066,6 +4115,7 @@ void MainWindow::loadROMIntoProject(Project *project, const QString &romPath)
         return;
     }
     project->currentData = parsed.data;
+    project->announceChange(tr("ROM file loaded: %1").arg(QFileInfo(romPath).fileName()));
     // Snapshot original only on first ROM load (never overwrite if already set)
     if (project->originalData.isEmpty())
         project->originalData = parsed.data;
@@ -4999,6 +5049,7 @@ void MainWindow::actImportKP(const QString &droppedPath)
     }
 
     proj->modified = true;
+    proj->announceChange(tr("KP import"));
     emit proj->dataChanged();   // tree refresh + autosave
 
     QString msg = added > 0
@@ -7018,8 +7069,10 @@ void MainWindow::onWorkspaceDockActivated()
 #endif
         if (m_savepoints)
             m_savepoints->attachTo(nullptr);
+        m_historyPanel->setProject(nullptr);
         return;
     }
+    m_historyPanel->setProject(project);
     // Refresh the control-module (BCM) dock for the newly-active project so it
     // auto-reveals when the active project holds a recognized module dump.
     refreshModulePanel();
@@ -7682,6 +7735,11 @@ void MainWindow::onCloneVersionRequested(Project *parent, int versionIndex)
         return;
     }
 
+    openCopy(parent, bytes, label);
+}
+
+void MainWindow::openCopy(Project *parent, const QByteArray &bytes, const QString &label)
+{
     // Build an ephemeral sibling Project mirroring the parent's
     // metadata but with the chosen version's bytes as currentData.
     // No filePath -> autosave will not overwrite the parent's file;
@@ -7734,7 +7792,7 @@ void MainWindow::onTreeItemClicked(QTreeWidgetItem *item, int)
             const QString vname = proj->versions[vIdx].name;
             auto res = QMessageBox::question(this, tr("Switch Version"),
                 tr("Switch to version <b>%1</b>?<br>"
-                   "Unsaved changes to the current ROM will be lost.")
+                   "Your current values stay in the change log, and Ctrl+Z takes this back.")
                     .arg(vname),
                 QMessageBox::Yes | QMessageBox::Cancel);
             if (res == QMessageBox::Yes) {
@@ -8677,6 +8735,7 @@ void MainWindow::actLinkRom()
     newProj->baseAddress  = proj->baseAddress;
     newProj->currentData  = lr.data;
     newProj->originalData = lr.data;
+    newProj->setHistoryBytes(lr.history);
     newProj->a2lContent   = proj->a2lContent;
     newProj->groups       = proj->groups;
     newProj->isLinkedRom  = true;
@@ -9287,9 +9346,7 @@ void MainWindow::actCorrectChecksum()
 
     switch (result) {
     case ChecksumResult::OK:
-        proj->currentData = romCopy;
-        proj->modified = true;
-        emit proj->dataChanged();
+        proj->replaceRom(romCopy, tr("Checksum corrected"));
         // Status-bar feedback only — the "Correct Checksum" prompt already
         // confirmed user intent; no need for a follow-up "OK done" modal.
         statusBar()->showMessage(
@@ -9346,9 +9403,7 @@ void MainWindow::actOBDUnlock()
     const ObdUnlock::ApplyReport rep = ObdUnlock::applyUnlock(romCopy, det);
 
     if (rep.success) {
-        proj->currentData = romCopy;
-        proj->modified = true;
-        emit proj->dataChanged();
+        proj->replaceRom(romCopy, tr("OBD unlock"));
         statusBar()->showMessage(
             tr("OBD unlock applied — %1").arg(det.describe()), 5000);
         if (!rep.messages.isEmpty())

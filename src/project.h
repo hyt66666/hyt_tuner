@@ -17,6 +17,7 @@
 #include <QDateTime>
 #include "purpose/MapPurpose.h"
 #include "romdata.h"
+#include "history/RomHistory.h"
 #include "a2lparser.h"
 
 // ── Tuning logbook entry ──────────────────────────────────────────────────────
@@ -104,6 +105,7 @@ struct LinkedRom {
     QMap<QString, uint32_t> mapOffsets;
     // map name → link confidence 0–100 (ALL maps, including 40% delta-guesses)
     QMap<QString, int>      mapConfidence;
+    QByteArray history;              // change log of this ROM, RomHistory::toBytes()
 };
 
 class Project : public QObject {
@@ -251,8 +253,36 @@ public:
     void addVersion(const QString &versionName, const QByteArray &data);
     bool restoreVersion(int index);
 
+    // ── Change log ───────────────────────────────────────────────────────────
+    // Records every change of currentData, whoever makes it: the data are
+    // compared each time dataChanged() is emitted and before saving.
+    void startHistory();                       // when the project is shown
+    const RomHistory &history() const { return m_history; }
+    void nameHistoryVersion(int index, const QString &name);
+    bool goBackTo(int index);                  // -1: the state the log began with
+    // Takes the bytes of [offset, length) from an older state.
+    bool goBackTo(int index, qint64 offset, qint64 length, const QString &what);
+    QString historyLabel(int index) const;     // “name” or “#12”
+    void setHistoryBytes(const QByteArray &bytes) { m_historyBytes = bytes; }
+    QByteArray historyBytes() const;
+
+    // Exchanges the whole ROM; can be undone when the size stays the same.
+    bool replaceRom(const QByteArray &rom, const QString &title);
+    // Says what the next dataChanged() is about, for code that writes to
+    // currentData itself.
+    void announceChange(const QString &title) { m_changeTitle = title; }
+
     // Forward-compat: unknown TLV blocks preserved on round-trip
     QMap<uint32_t, QByteArray> m_unknownBlocks;
+
+    void recordHistory();
+    QStringList mapNames(const RomHistory::Patches &patches) const;
+    RomHistory       m_history;
+    QByteArray       m_historyBytes;           // as found in the file, until startHistory()
+    bool             m_historyWanted = false;
+    QString          m_changeTitle;
+    RomHistory::Kind m_changeKind = RomHistory::Kind::Edit;
+    int              m_changeTarget = -1;
 
     // ── OLS .ols round-trip pass-through ───────────────────────────────────
     // Captured per-segment raw bytes from the original .ols file, indexed in
@@ -310,6 +340,7 @@ signals:
     void romUndoStateChanged();
     void dataChanged();
     void versionsChanged();
+    void historyChanged();
     void linkedRomsChanged();
 
 private:
