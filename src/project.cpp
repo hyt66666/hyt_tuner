@@ -308,8 +308,10 @@ void Project::recordHistory()
     if (currentData.isEmpty()) return;
     if (m_history.record(currentData, kind, title.isEmpty() ? tr("Changed") : title,
                          QDateTime::currentDateTime(),
-                         [this](const RomHistory::Patches &p) { return mapNames(p); }, target))
+                         [this](const RomHistory::Patches &p) { return mapNames(p); }, target)) {
+        modified = true;
         emit historyChanged();
+    }
 }
 
 QString Project::historyLabel(int index) const

@@ -480,7 +480,8 @@ void ProjectView::onOffsetSelected(uint32_t offset, uint8_t /*value*/)
 void ProjectView::onDataModified(int count)
 {
     if (!m_project) return;
-    m_project->modified = count > 0;
+    // `count` is the difference from the original ROM.  Whether there is
+    // something to save is another question, and the project knows it.
     m_titleLabel->setText(count > 0
         ? tr("%1  [%2 modified]").arg(m_project->fullTitle()).arg(count)
         : m_project->fullTitle());
