@@ -21,6 +21,9 @@
 // bytes of exactly those maps and their axes, never the rest of the firmware.
 // match() then recognises the same maps in a ROM that comes without any
 // definition file.  All functions may be called from any thread.
+//
+// Maps with an uncertain name are kept apart.  They are only offered for the
+// same ROM or the same software version, where every map has the same place.
 class DefLibrary {
     THREAD_TR_FUNCTIONS(DefLibrary)
 public:
@@ -42,7 +45,8 @@ public:
     };
     struct Match {
         MapInfo     map;                     // placed in the ROM that was matched
-        int         score = 0;               // 0–100, how certain the address is
+        int         score = 0;               // 0–100, how certain the address is; in place: the name
+        bool        inPlace = false;         // same ROM or software version, not searched for
         QStringList notes;
         QString     from;                    // Entry::label
     };
@@ -64,9 +68,11 @@ public:
     bool  remove(const QString &id);
     MatchResult match(const QByteArray &rom, uint32_t baseAddress) const;
 
-    // Is this a definition worth keeping?  Raw scan results and uncertain
-    // matches are not.
+    // Is this a definition that may be looked for in other ROMs?  Raw scan
+    // results and uncertain matches are not.
     static bool isKnown(const MapInfo &m);
+    // Has a name, but not a certain one.
+    static bool isUnsure(const MapInfo &m);
     // The matches that `maps` does not define yet.
     static QVector<Match> news(const QVector<Match> &matches, const QVector<MapInfo> &maps);
     // Puts matches into `maps`; maps already defined there are kept.
@@ -75,7 +81,9 @@ public:
     static void dropCovered(QVector<MapInfo> &scanned, const QVector<MapInfo> &maps);
 
 private:
-    struct Body { QVector<MapInfo> maps; QByteArray rom; };
+    struct Body { QVector<MapInfo> maps, unsure; QByteArray rom; };
+    static QByteArray pack(const Body &body);
+    static bool samePlaces(const Body &body, const QByteArray &rom);
     QString filePath(const QString &id) const;
     static bool read(const QString &path, Entry *entry, Body *body);
     bool write(const Entry &entry, const Body &body, QString *error) const;

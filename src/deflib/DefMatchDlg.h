@@ -17,7 +17,8 @@ class QSortFilterProxyModel;
 class QTableView;
 
 // Shows which maps of the library were found in a ROM and lets the user pick.
-// Matches with a safe address are ticked from the start.
+// Matches with a safe address and all of the same software version are ticked
+// from the start.
 class DefMatchDlg : public QDialog {
     Q_OBJECT
 public:

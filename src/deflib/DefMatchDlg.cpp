@@ -18,6 +18,7 @@
 #include <QSortFilterProxyModel>
 #include <QTableView>
 #include <QVBoxLayout>
+#include <algorithm>
 
 namespace {
 enum Column { ColMap, ColDescription, ColAddress, ColSize, ColUnit, ColMatch, ColSource, ColNote, ColCount };
@@ -29,7 +30,7 @@ public:
     explicit DefMatchModel(const QVector<DefLibrary::Match> &maps, QObject *parent)
         : QAbstractTableModel(parent), m_maps(maps), m_ticked(maps.size())
     {
-        for (int i = 0; i < maps.size(); ++i) m_ticked[i] = certain(i);
+        for (int i = 0; i < maps.size(); ++i) m_ticked[i] = certain(i) || maps[i].inPlace;
     }
     int rowCount(const QModelIndex &p = {}) const override { return p.isValid() ? 0 : int(m_maps.size()); }
     int columnCount(const QModelIndex &p = {}) const override { return p.isValid() ? 0 : ColCount; }
@@ -142,7 +143,11 @@ DefMatchDlg::DefMatchDlg(const QString &romName, const DefLibrary::MatchResult &
 
     const int count = int(result.maps.size()), sure = result.certain();
     QString text = tr("The definition library knows %n map(s) of this ROM.", nullptr, count);
-    text += QLatin1Char(' ') + tr("%1 are certain and ticked, %2 need a look.").arg(sure).arg(count - sure);
+    const bool places = std::all_of(result.maps.cbegin(), result.maps.cend(), [](const DefLibrary::Match &m) { return m.inPlace; });
+    text += QLatin1Char(' ')
+          + (!places        ? tr("%1 are certain and ticked, %2 need a look.").arg(sure).arg(count - sure)
+             : count > sure ? tr("It is the same software version, so all are ticked. The names of %n are not certain.", nullptr, count - sure)
+                            : tr("It is the same software version, so all are ticked."));
     if (known > 0) text += QLatin1Char(' ') + tr("%n more are already in the project.", nullptr, known);
     QStringList from = result.from.first(qMin<qsizetype>(3, result.from.size()));
     if (result.from.size() > from.size()) from << QStringLiteral("…");

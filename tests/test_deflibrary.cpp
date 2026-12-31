@@ -217,10 +217,71 @@ int main(int argc, char **argv)
         x.maps[3].linkConfidence = 100;
         x.maps[4].address = uint32_t(x.rom.size());
         m.add(source(x, "x"));
-        CHECK(m.entries().value(0).maps == 2, "scan names, unnamed, unsure and broken maps are left out" << m.entries().value(0).maps);
-        x.maps = {x.maps[0]};
+        CHECK(m.entries().value(0).maps == 3, "scan names, unnamed and broken maps are left out" << m.entries().value(0).maps);
+        x.maps = {x.maps[0], x.maps[2]};
         CHECK(m.add(source(x, "x")) == DefLibrary::Added::NothingUseful, "nothing useful");
         CHECK(m.add({}) == DefLibrary::Added::NothingUseful, "no ROM");
+    }
+
+    // The same software version: everything is at its place, also what is unsure
+    {
+        const auto numbered = [](QByteArray rom, const char *number) {
+            rom.resize(0x80000, char(0xFF));
+            rom.replace(0x8000, 14, QByteArray("X1C7VT0A") + number);
+            rom.replace(0x8040, 12, QByteArray("ca") + number + ".DAT");
+            return rom;
+        };
+        Firmware x = build(1, 0, 60), next = build(1, 1, 60), alien = build(3, 0, 60);
+        x.maps.removeIf([](const MapInfo &m) { return m.address < 0x8100 && m.address + uint32_t(m.length) > 0x7F00; });
+        x.rom = numbered(x.rom, "655018");
+        int unsure = 0;
+        for (int i = 0; i < x.maps.size(); i += 5, ++unsure) x.maps[i].linkConfidence = 65;
+        MapInfo twin = x.maps[1], lost = x.maps[2];
+        twin.name = "In other units"; twin.scaling.linA = 0.2;
+        lost.name = "Not found"; lost.linkConfidence = 40;
+        x.maps << twin;
+        DefLibrary::Source s = source(x, "X");
+        s.software = "CA655018"; s.path = "/x.rx14proj";
+        s.maps << lost;
+        DefLibrary m(dir.filePath("version"));
+        CHECK(m.add(s) == DefLibrary::Added::New && m.add(s) == DefLibrary::Added::Unchanged
+              && DefLibrary(dir.filePath("version")).add(s) == DefLibrary::Added::Unchanged, "added once");
+        CHECK(m.entries()[0].maps == x.maps.size(), "unsure ones are counted" << m.entries()[0].maps << x.maps.size());
+
+        QByteArray tuned = x.rom;
+        for (int i = 2; i < x.maps.size(); i += 4) for (int c = 0; c < x.maps[i].dimensions.x; ++c) put(tuned, x.maps[i], 0, c, 77);
+        for (const QByteArray &rom : {x.rom, tuned}) {
+            const auto r = m.match(rom, 0x1000);
+            int marked = 0, moved = 0;
+            for (const auto &h : r.maps) {
+                marked += h.score == 65 && h.map.linkConfidence == 65 && !h.notes.isEmpty();
+                moved += !h.inPlace || h.map.rawAddress != h.map.address + 0x1000;
+            }
+            CHECK(r.maps.size() == x.maps.size() && marked == unsure && moved == 0, "all of them" << r.maps.size() << x.maps.size() << marked << unsure << moved);
+            QVector<MapInfo> maps;
+            CHECK(DefLibrary::apply(r.maps, maps) == x.maps.size() && DefLibrary::apply(r.maps, maps) == 0 && DefLibrary::news(r.maps, maps).isEmpty(), "applied" << maps.size());
+            maps = {mapAt(QStringLiteral("KFR_%1").arg(twin.cellDataStart(), 6, 16, QLatin1Char('0')).toUpper(), twin.cellDataStart(), twin.dimensions.x, twin.dimensions.y)};
+            CHECK(DefLibrary::apply(r.maps, maps) == x.maps.size() && maps.size() == x.maps.size(), "both units replace a scan result" << maps.size());
+        }
+        // Not in other versions, nor if only the number is the same
+        const auto other = m.match(numbered(next.rom, "655019"), 0);
+        int spread = 0;
+        for (const auto &h : other.maps) for (const MapInfo &u : std::as_const(x.maps)) spread += u.linkConfidence == 65 && u.name == h.map.name;
+        CHECK(!other.maps.isEmpty() && spread == 0 && !other.maps[0].inPlace, "unsure ones do not spread" << other.maps.size() << spread);
+        CHECK(m.match(numbered(alien.rom, "655018"), 0).maps.isEmpty(), "same number, other firmware");
+
+        // Unsure names of another file do not push out certain ones, those of the same file do
+        DefLibrary::Source guess = s;
+        guess.maps = {x.maps[1], x.maps[3]};
+        guess.maps[0].name = "Guess"; guess.maps[0].linkConfidence = 60;
+        const auto names = [&] { QStringList n; for (const auto &h : m.match(x.rom, 0).maps) n << h.map.name; return n; };
+        guess.path = "/y.rx14proj";
+        m.add(guess);
+        CHECK(!names().contains("Guess") && names().contains(x.maps[1].name) && names().size() == x.maps.size(), "certain name stays" << names().size());
+        guess.path = "/z.rx14proj"; guess.maps[0].linkConfidence = 0; m.add(guess);
+        CHECK(names().contains("Guess") && !names().contains(x.maps[1].name), "certain name replaces");
+        guess.maps[0].name = "Second thought"; guess.maps[0].linkConfidence = 60; m.add(guess);
+        CHECK(names().contains("Second thought") && !names().contains("Guess"), "same file changed its mind");
     }
 
     // The firmware itself is not stored

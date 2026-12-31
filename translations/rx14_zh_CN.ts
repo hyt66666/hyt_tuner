@@ -15334,6 +15334,10 @@ Maximum %4 at %5 s</source>
         <translation>没找到坐标轴</translation>
     </message>
     <message>
+        <source>The place is certain, the name is not</source>
+        <translation>位置可靠，名字没有把握</translation>
+    </message>
+    <message>
         <source>Another map was matched to the same address</source>
         <translation>另一个映射图也匹配到了同一地址</translation>
     </message>
@@ -15528,6 +15532,16 @@ Maximum %4 at %5 s</source>
     <message>
         <source>%1 are certain and ticked, %2 need a look.</source>
         <translation>其中 %1 个位置可靠，已勾选；%2 个需要核对。</translation>
+    </message>
+    <message numerus="yes">
+        <source>It is the same software version, so all are ticked. The names of %n are not certain.</source>
+        <translation>
+            <numerusform>软件版本相同，位置都可靠，已全部勾选；其中 %n 个的名字没有把握。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>It is the same software version, so all are ticked.</source>
+        <translation>软件版本相同，位置都可靠，已全部勾选。</translation>
     </message>
     <message numerus="yes">
         <source>%n more are already in the project.</source>
