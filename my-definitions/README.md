@@ -11,8 +11,12 @@
 | `xdf/ca655018.xdf` | `ca655018` 的 XDF 定义 | 导入 XDF |
 | `xdf/ca655022.xdf` | OpenGK 的 `ca655022` 定义，参考用 | 导入 XDF |
 | `xdf/ca652048.xdf` | OpenGK 的 `ca652048` 定义，几百个映射图的原厂名和换算 | 在 `ca655018` 的项目里导入 XDF，选「搬移名称」 |
+| `核对记录.md` | 520 条定义逐条的核对依据、改掉的错误、还没查清的 | 直接看 |
+| `xdf/ca660066.xdf` | `ca660066` 的定义，核对用 | 同上 |
+| `xdf/ca654019 code-derived.xdf` | 从程序里提取的 `ca654019` 定义，核对用 | 同上 |
 | `xdf/ca654019 extended.xdf` | 从 `ca652048` 对照出来的 `ca654019` 定义，核对用 | 同上 |
 | `rom/ca654019.bin` | `ca654019` 的标定区，程序区是空的，核对用 | 不能刷写 |
+| `rom/ca654019-完整.bin`、`rom/ca652048.bin`、`rom/ca660066.bin` | 别的版本的固件，用来对照程序怎么读表 | 不能刷写 |
 
 本机定义库文件夹：
 
@@ -22,6 +26,8 @@
 下载的文件来自：
 
 - `ca652048.xdf`：[OpenGK-org/opengk-simk](https://github.com/OpenGK-org/opengk-simk) 的 `XDF/Delta-27/ca652048 2700.xdf`
+- `ca652048.bin`、`ca654019-完整.bin`、`ca660066.bin`、`ca660066.xdf`：[OpenGK-org/opengk-simk](https://github.com/OpenGK-org/opengk-simk)
+- `ca654019 code-derived.xdf`：[megawillbot/hyundai-tuning](https://github.com/megawillbot/hyundai-tuning)
 - `ca654019 extended.xdf`、`ca654019.bin`：[megawillbot/hyundai-tuning](https://github.com/megawillbot/hyundai-tuning) 的 `defs/` 和 `backups/`
 
 这几份的许可证没有查到，只放在私有仓库里自己用，不要转发。
@@ -30,6 +36,7 @@
 
 项目、定义库条目和 `ca655018.xdf` 里的定义已经修正过已知错误（名字、单位、换算、坐标轴）；`ca652048.xdf`、`ca655022.xdf` 和 `tune/旧版/` 是原样，
 导入或打开以后用「项目 → 修正已知的定义错误」改过来。每张表的中文用途写在 `resources/maps_zh.tsv`，是推断出来的，不是原厂资料。
+公开定义里没有的 130 张表写在 `resources/simk4x_ca655018.tsv`，用同一个菜单补进项目。
 
 这里是副本，软件不会自动同步。文件里记录的本机路径已去掉。
 项目文件和 bin 包含完整固件，仓库改为公开之前要先把它们从提交历史里清掉。

@@ -10,6 +10,7 @@
 #include "ecu/Simk4xNames.h"
 #include "ecu/SiemensNames.h"
 #include "ecu/Simk4xFixes.h"
+#include "ecu/Simk4xKnown.h"
 #include "purpose/MapPurpose.h"
 #include "io/ols/MapAutoDetect.h"
 #include "ecudetector.h"
@@ -416,9 +417,11 @@ static void testFixes()
     MapInfo level = table("ID_TCO_LAM_MIN__TCO_ST", 6, 1, 1, linear(0.75, -48, "°C")), start = level;
     level.xAxis = axis(0x8f70, 6, 2, {}, "TCO_ST");
     start.xAxis = axis(0x8f70, 6, 1, linear(0.75, -48, "°C"), "TCO_ST");
-    QVector<MapInfo> maps{add, cycles, rough, fan, limit, dashpot, mine, own, level, start, speed};
+    MapInfo hot = table("Launch Control Enable 1", 1, 1, 1, {}), time = table("Launch Control Enable 2", 1, 2, 1, {});
+    time.cellBigEndian = true;
+    QVector<MapInfo> maps{add, cycles, rough, fan, limit, dashpot, mine, own, level, start, speed, hot, time};
     const QStringList fixed = Simk4xFixes::apply(maps);
-    CHECK(fixed.size() == 9, "corrected" << fixed);
+    CHECK(fixed.size() == 11, "corrected" << fixed);
     CHECK(maps[0].dataSigned && maps[0].scaling.toPhysical(0) == 0 && std::fabs(maps[0].scaling.toPhysical(-2) + 23.4352) < 1e-6, "signed");
     CHECK(std::fabs(maps[1].scaling.toPhysical(250) - 10) < 1e-9, "cycles" << maps[1].scaling.toPhysical(250));
     CHECK(maps[2].scaling.toPhysical(5600) == 5600, "threshold" << maps[2].scaling.toPhysical(5600));
@@ -430,6 +433,9 @@ static void testFixes()
     CHECK(maps[8].name != start.name && maps[8].xAxis.scaling.unit == "%" && maps[9].name == start.name, "fuel level" << maps[8].name);
     CHECK(maps[10].xAxis.scaling.unit == QString::fromUtf8("°/s") && maps[10].scaling.toPhysical(39) == 39, "throttle speed" << maps[10].xAxis.scaling.unit);
     for (const MapInfo &m : maps) CHECK(m.address == 0x9000 && m.length == m.dimensions.x * m.dimensions.y * m.dataSize, "place of" << m.name);
+    CHECK(maps[11].name == "C_TCO_N_MAX_FCUT" && maps[11].scaling.toPhysical(177) == 84.75 && maps[11].scaling.unit == QString::fromUtf8("°C"), "a temperature" << maps[11].name);
+    CHECK(maps[12].name == "C_T_N_MAX_FCUT" && maps[12].dataSize == 2 && maps[12].dimensions.x == 1 && maps[12].dimensions.y == 1 && !maps[12].cellBigEndian, "one time" << maps[12].name);
+    CHECK(maps[12].description.contains("Launch Control Enable 2") && !SiemensNames::purpose(maps[12], "zh").text.isEmpty(), "old name");
     CHECK(Simk4xFixes::apply(maps).isEmpty(), "twice changes nothing");
 
     // What they are for
@@ -449,6 +455,59 @@ static void testFixes()
         seen.insert(fields[0]);
     }
     for (const QString &key : std::as_const(seen)) if (key.startsWith('=')) CHECK(seen.contains(key.mid(1)), "text for" << key);
+}
+
+static void testKnown()
+{
+    const auto axis = [](int address, int count, int bytes) { return Simk4xMaps::Axis{address, count, bytes, 0xC58A}; };
+    Simk4xMaps::Map curve, map, other;
+    curve.address = 0x9000; curve.bytes = 1; curve.columns = axis(0x8800, 6, 1);
+    map.address = 0x9100; map.bytes = 2; map.columns = axis(0x8810, 4, 2); map.rows = axis(0x8820, 3, 1);
+    other.address = 0x9200; other.bytes = 1; other.columns = axis(0x8800, 6, 1);
+    const QString text = QString::fromUtf8("# comment\n"
+        "9000\t6x1\t1\tIP_TEG__TCO\t\tTCO\t0.5\t-10\t°C\t\tsame\t\tWrong|Also wrong\n"
+        "9100\t4x3\t2\tIP_… 9100\tN\tTEG_DYN;0.0625;0;°C\t1\t0\t\ts\tread\tLSH\t\n"
+        "9200\t5x1\t1\tIP_OTHER_SIZE\t\tTCO\t1\t0\t\t\tread\t\t\n"
+        "9300\t6x1\t1\tIP_NOT_THERE\t\tTCO\t1\t0\t\t\tread\t\t\n");
+    QVector<MapInfo> maps;
+    CHECK(Simk4xKnown::apply(text, {curve, map, other}, maps) == QStringList({"IP_TEG__TCO", QString::fromUtf8("IP_… 9100")}) && maps.size() == 2, "added" << maps.size());
+    if (maps.size() != 2) return;
+    CHECK(maps[0].address == 0x9000 && maps[0].length == 6 && maps[0].dataSize == 1 && maps[0].dimensions.x == 6 && maps[0].dimensions.y == 1, "curve");
+    CHECK(maps[0].scaling.toPhysical(100) == 40 && maps[0].xAxis.scaling.toPhysical(64) == 0 && maps[0].xAxis.ptsAddress == 0x8800, "scalings");
+    CHECK(maps[1].length == 24 && maps[1].dataSigned && !maps[1].hasScaling && maps[1].yAxis.scaling.linA == 32 && maps[1].yAxis.ptsAddress == 0x8820
+          && maps[1].xAxis.scaling.toPhysical(160) == 10 && maps[1].xAxis.ptsDataSize == 2 && maps[1].folderPath == SiemensNames::group("IP_LSH"), "map");
+    CHECK(Simk4xKnown::apply(text, {curve, map, other}, maps).isEmpty() && maps.size() == 2, "twice changes nothing");
+    // The name of the user stays, a wrong one goes, and with it its scaling.
+    maps[0].name = "My map";
+    maps[0].scaling.linA = 7;
+    CHECK(Simk4xKnown::apply(text, {curve, map}, maps).isEmpty() && maps[0].name == "My map" && maps[0].scaling.linA == 7, "own one");
+    maps[0].name = "Also wrong";
+    maps[0].userNotes = "note";
+    CHECK(Simk4xKnown::apply(text, {curve, map}, maps).size() == 1 && maps.size() == 2 && maps[0].name == "IP_TEG__TCO" && maps[0].scaling.linA == 0.5
+          && maps[0].userNotes == "note" && maps[0].description.contains("Also wrong") && SiemensNames::of(maps[0]) == maps[0].name, "renamed" << maps[0].name);
+    CHECK(Simk4xKnown::apply(QByteArray(0x80000, 0), maps).isEmpty(), "another ECU");
+
+    QFile f(":/simk4x_ca655018.tsv");
+    CHECK(f.open(QIODevice::ReadOnly), "table");
+    int last = 0;
+    QSet<QString> names;
+    const auto lines = QString::fromUtf8(f.readAll()).split('\n', Qt::SkipEmptyParts);
+    for (const QString &line : lines) {
+        if (line.startsWith('#')) continue;
+        const QStringList v = line.split('\t');
+        CHECK(v.size() == 13, "fields" << line);
+        if (v.size() != 13) continue;
+        const int at = v[0].toInt(nullptr, 16);
+        CHECK(at > last && !names.contains(v[3]) && (v[2] == "1" || v[2] == "2") && v[6].toDouble() != 0, "line" << line);
+        CHECK(v[10] == "same" || v[10] == "shared" || v[10] == "read", "why" << v[10]);
+        MapInfo m;
+        m.name = v[3];
+        CHECK(!SiemensNames::purpose(m, "zh").text.isEmpty(), "no text for" << m.name);
+        CHECK(!v[12].split('|').contains(m.name), "wrong and right" << m.name);
+        last = at;
+        names.insert(v[3]);
+    }
+    CHECK(names.size() > 100, "maps" << names.size());
 }
 
 int main(int argc, char **argv)
@@ -541,5 +600,6 @@ int main(int argc, char **argv)
     testMaps();
     testNames();
     testFixes();
+    testKnown();
     return finish();
 }

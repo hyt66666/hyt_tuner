@@ -4148,9 +4148,9 @@ Remember to save the project and export the ROM.</source>
         <translation>没有发现已知的定义错误。</translation>
     </message>
     <message numerus="yes">
-        <source>%n definition(s) were corrected: names, units, scalings or axes. The ROM is unchanged.</source>
+        <source>%n definition(s) were corrected or added: names, units, scalings or axes. The ROM is unchanged.</source>
         <translation>
-            <numerusform>修正了 %n 个定义的名字、单位、换算或坐标轴。ROM 没有改动。</numerusform>
+            <numerusform>修正或补上了 %n 个定义（名字、单位、换算或坐标轴）。ROM 没有改动。</numerusform>
         </translation>
     </message>
     <message>
@@ -16593,12 +16593,35 @@ Maximum %4 at %5 s</source>
         <translation>按别的版本搬来的名字在这里对不上：ECU 是用油箱液位查这张表的。</translation>
     </message>
     <message>
-        <source>Value from another map (unit unknown)</source>
-        <translation>另一张表算出来的值（单位不明）</translation>
-    </message>
-    <message>
         <source>Air flow meter voltage</source>
         <translation>空气流量计电压</translation>
+    </message>
+    <message>
+        <source>Known as “%1”.</source>
+        <translation>流传的定义叫它“%1”。</translation>
+    </message>
+</context>
+<context>
+    <name>Simk4xKnown</name>
+    <message>
+        <source>Read by the program in the same way as the map of this name in ca652048 or ca660066. It also fits into the alphabetical order of the maps.</source>
+        <translation>程序读它的方式和 ca652048 或 ca660066 里这个名字的表一样，在按字母排列的表里位置也对得上。</translation>
+    </message>
+    <message>
+        <source>Named after the map of ca652048 or ca660066 that does the same. It fits into the alphabetical order of the maps.</source>
+        <translation>按 ca652048 或 ca660066 里作用相同的表起的名，在按字母排列的表里位置也对得上。</translation>
+    </message>
+    <message>
+        <source>No public definition names this map. What it does was read from the program; the name goes only as far as the order of the maps tells it.</source>
+        <translation>公开的定义里都没有这张表。作用是从 ECU 程序里读出来的，名字只写到排列顺序能确定的部分。</translation>
+    </message>
+    <message>
+        <source>It was called %1, which is wrong.</source>
+        <translation>原来叫 %1，是错的。</translation>
+    </message>
+    <message>
+        <source>Not known</source>
+        <translation>不明</translation>
     </message>
 </context>
 <context>
@@ -17367,6 +17390,86 @@ Maximum %4 at %5 s</source>
     <message>
         <source>Other</source>
         <translation>其他</translation>
+    </message>
+    <message>
+        <source>Step of the O2 sensor heater</source>
+        <translation>氧传感器加热走到第几步</translation>
+    </message>
+    <message>
+        <source>Internal resistance</source>
+        <translation>内阻</translation>
+    </message>
+    <message>
+        <source>O2 sensor</source>
+        <translation>氧传感器</translation>
+    </message>
+    <message>
+        <source>before the catalyst</source>
+        <translation>催化器前</translation>
+    </message>
+    <message>
+        <source>after the catalyst</source>
+        <translation>催化器后</translation>
+    </message>
+    <message>
+        <source>effective</source>
+        <translation>有效值</translation>
+    </message>
+    <message>
+        <source>control</source>
+        <translation>控制</translation>
+    </message>
+    <message>
+        <source>cold</source>
+        <translation>冷机</translation>
+    </message>
+    <message>
+        <source>dynamic</source>
+        <translation>动态</translation>
+    </message>
+    <message>
+        <source>efficiency</source>
+        <translation>效率</translation>
+    </message>
+    <message>
+        <source>offset</source>
+        <translation>截距</translation>
+    </message>
+    <message>
+        <source>slope</source>
+        <translation>斜率</translation>
+    </message>
+    <message>
+        <source>deduction</source>
+        <translation>扣减</translation>
+    </message>
+    <message>
+        <source>heat of the reaction</source>
+        <translation>反应放热</translation>
+    </message>
+    <message>
+        <source>locked</source>
+        <translation>锁定</translation>
+    </message>
+    <message>
+        <source>returnless fuel system</source>
+        <translation>无回油供油</translation>
+    </message>
+    <message>
+        <source>1st derivative</source>
+        <translation>一阶导数</translation>
+    </message>
+    <message>
+        <source>absolute</source>
+        <translation>绝对值</translation>
+    </message>
+    <message>
+        <source>Temperature of the O2 sensor</source>
+        <translation>氧传感器温度</translation>
+    </message>
+    <message>
+        <source>Share still to go</source>
+        <translation>剩余比例</translation>
     </message>
 </context>
 <context>

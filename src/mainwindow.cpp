@@ -75,6 +75,7 @@
 #include "ecu/Simk4xMover.h"
 #include "ecu/Simk4xNames.h"
 #include "ecu/Simk4xFixes.h"
+#include "ecu/Simk4xKnown.h"
 #include "ecu/SiemensNames.h"
 #include "romparser.h"
 #include "mappackdlg.h"
@@ -10185,7 +10186,10 @@ void MainWindow::openExtractedRom(const QByteArray &romBytes, const QString &sug
 void MainWindow::takeOverNames(Project &project, const QString &version, const QVector<MapInfo> &from)
 {
     const QByteArray &rom = project.originalData.isEmpty() ? project.currentData : project.originalData;
-    const auto result = Simk4xNames::apply(rom, from, version, project.maps);
+    auto result = Simk4xNames::apply(rom, from, version, project.maps);
+    result.fixed += Simk4xKnown::apply(rom, project.maps);
+    result.fixed += Simk4xFixes::apply(project.maps);
+    result.fixed.removeDuplicates();
     if (!result.total() && result.completed.isEmpty()) {
         QMessageBox::information(this, tr("Import XDF"), tr("No new names were found for the maps of this ROM."));
         return;
@@ -10817,7 +10821,9 @@ void MainWindow::fixDefinitions()
         QMessageBox::information(this, title, tr("Mistakes are only known for the definitions of Siemens SIMK4x ECUs."));
         return;
     }
-    const QStringList fixed = Simk4xFixes::apply(project->maps);
+    QStringList fixed = Simk4xKnown::apply(rom, project->maps);
+    fixed += Simk4xFixes::apply(project->maps);
+    fixed.removeDuplicates();
     if (fixed.isEmpty()) {
         QMessageBox::information(this, title, tr("None of the known mistakes was found."));
         return;
@@ -10826,7 +10832,7 @@ void MainWindow::fixDefinitions()
     emit project->dataChanged();
     runMapAutoDetectOnImport(project);
     QMessageBox box(QMessageBox::Information, title,
-                    tr("%n definition(s) were corrected: names, units, scalings or axes. The ROM is unchanged.", "", int(fixed.size())),
+                    tr("%n definition(s) were corrected or added: names, units, scalings or axes. The ROM is unchanged.", "", int(fixed.size())),
                     QMessageBox::Ok, this);
     box.setDetailedText(fixed.join(QLatin1Char('\n')));
     box.exec();

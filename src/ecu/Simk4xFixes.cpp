@@ -72,6 +72,16 @@ constexpr Unit kSpelling[] = {
     {"C", "°C"}, {"F", "°F"}, {"rpm", "RPM"}, {"RPM to correct", "RPM"}, {"16", ""},
 };
 
+// One protection against revving a hot engine at a standstill: above the first
+// speed a timer starts, and when it has run out the limit falls to the second.
+struct Standstill { const char *name; const char *siemens; int bytes; double a, b; const char *unit; };
+constexpr Standstill kStandstill[] = {
+    {"RPM Launch Limit 1", "C_N_FCUT", 1, 32, 0, "RPM"},
+    {"RPM Launch Limit 2", "C_N_MAX_FCUT", 1, 32, 0, "RPM"},
+    {"Launch Control Enable 1", "C_TCO_N_MAX_FCUT", 1, 0.75, -48, "°C"},
+    {"Launch Control Enable 2", "C_T_N_MAX_FCUT", 2, 1, 0, ""},                    // known as two switches
+};
+
 // By the quantity in the name, longer ones before those they start with.
 struct Axis { const char *quantity; int bytes; double a, b; const char *unit; const char *name; };   // name null: as it is
 constexpr Axis kAxes[] = {
@@ -203,12 +213,29 @@ QStringList Simk4xFixes::apply(QVector<MapInfo> &maps)
         }
         // Looked up with the filtered fuel level (15 … 100 %), not with a temperature.
         if (m.name == QLatin1String("ID_TCO_LAM_MIN__TCO_ST") && width == 1 && m.xAxis.ptsDataSize == 2 && m.xAxis.hasPtsAddress) {
-            m.name = QStringLiteral("ID_TCO_… %1").arg(QString::number(m.address, 16).toUpper());
+            m.name = QStringLiteral("ID_T_… %1").arg(QString::number(m.address, 16).toUpper());
             m.description = tr("Its name in other versions does not fit here: the ECU looks it up with the fuel tank level.");
             m.xAxis.inputName = SiemensNames::axis(QStringLiteral("FTL"), 2).name;
             m.xAxis.scaling = linear(kPercent, 0, QStringLiteral("%"));
             m.xAxis.hasScaling = true;
+            m.scaling = {};                                      // compared with a counter
+            m.hasScaling = false;
             changed = true;
+        }
+        for (const Standstill &s : kStandstill) {
+            if (m.name != QLatin1String(s.name) || width * x * y != s.bytes) continue;
+            m.description = tr("Known as “%1”.").arg(m.name) + QLatin1Char(' ') + m.description;
+            m.name = QString::fromLatin1(s.siemens);
+            m.type = QStringLiteral("VALUE");
+            m.dimensions = {1, 1};
+            m.dataSize = s.bytes;
+            m.cellDataType = s.bytes == 1 ? 1 : 3;
+            m.cellBigEndian = false;
+            m.xAxis = m.yAxis = {};
+            m.scaling = linear(s.a, s.b, QString::fromUtf8(s.unit));
+            m.hasScaling = m.scaling.type == CompuMethod::Type::Linear;
+            changed = true;
+            break;
         }
         const QString siemens = SiemensNames::of(m), name = stem(m);
         changed |= fixCells(m, name);
@@ -232,12 +259,6 @@ QStringList Simk4xFixes::apply(QVector<MapInfo> &maps)
             changed = true;
         }
 
-        // Comes from another map with speed and load, whatever it says there.
-        if (name.startsWith(QLatin1String("IP_VLS_CYCNR_")) && m.xAxis.ptsDataSize == 1 && !m.xAxis.scaling.unit.isEmpty()) {
-            m.xAxis.inputName = tr("Value from another map (unit unknown)");
-            m.xAxis.scaling = {};
-            changed = true;
-        }
         // Row and column make up the byte that is the voltage.
         if (m.name.contains(QLatin1String("MAF Definition")) && m.xAxis.fixedValues.size() == 16 && m.yAxis.fixedValues.size() == 16) {
             const CompuMethod volts = linear(5 / 256.0, 0, QStringLiteral("V"));
