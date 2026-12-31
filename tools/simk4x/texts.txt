@@ -1,0 +1,382 @@
+8000 Platform Version | 平台版本号 | 一串文字，用来识别版本，别改。
+8008 Calibration Version = 8000
+80A2 Injection Time Multiplier | 喷油总系数（分缸） | 每缸一个，1 等于不改。换了不同流量的喷油嘴才需要动。
+81BE MAF Max | 每冲程进气量上限 | 算出来的进气量最多按这个值用。
+821B C_N_FCUT | 停车空轰保护：多少转开始计时 | 车停着、没挂挡、水温够热时，转速高过它就开始计时；时间到了，转速上限压到另一个数。网上拿它改弹射起步。
+8224 RPM Soft Limit | 转速限制（软断油） | 到这个转速开始逐步断油。
+822C C_N_MAX_FCUT | 停车空轰保护：上限压到多少转 | 计时到了以后用它当转速上限，转速降下来也不解除，挂上挡或者车动了才恢复。
+822E RPM Limit Hysterisis 1 | 转速限制的回差 1 | 转速比上限低这么多，就开始一缸一缸恢复供油。
+822F RPM Limit Hysterisis 2 | 转速限制的回差 2 | 转速比上限低这么多，就立刻全部恢复供油。
+8233 RPM Hard Limit | 转速限制（硬断油） | 到这个转速全部断油。这是保护发动机的，别往上改。
+8236 RPM VS Diag Limit | 车速信号坏了时的转速上限 | 车速传感器有故障时，转速最多到这里。自动挡只在某一个挡位状态下起作用。
+82FA C_TCO_N_MAX_FCUT | 停车空轰保护：水温多热才启用 | 水温高过它，这个保护才工作。它是水温，不是开关。
+8385 Vehicle Speed Limiter 1 (MPH) | 限速 1（英里显示） | 和公里那张是同一个字节，只是换了单位。
+8385 Vehicle Speed Limiter 1 (KMH) | 限速 1 | 超过这个车速就断油限速。用这张还是限速 2，由一个配置字节选；ca655018 途胜的原厂数据用的是限速 2。
+8386 Vehicle Speed Limiter 2 (MPH) = 8385
+8386 Vehicle Speed Limiter 2 (KMH) | 限速 2 | 超过这个车速就断油限速。用这张还是限速 1，由一个配置字节选；ca655018 途胜的原厂数据用的是这张。
+84B0 MAF MAX DIAG | 流量计读数上限（诊断） | 超过它就报流量计故障。
+8566 C_T_N_MAX_FCUT | 停车空轰保护：多久以后限转 | 高转速停留这么久以后才压低上限。是一个 16 位的时间，不是两个开关。单位没查清。
+86DA Radiator Fan Trigger Temperature (C) | 水箱风扇开启水温 | 风扇档位那两张表的水温坐标的后三格。改它就是改风扇几度开、几度开大。
+86DA Radiator Fan Trigger Temperature (F) | 水箱风扇开启水温（华氏显示） | 和摄氏那张是同一组字节，只是换了单位。
+8815 temp 6 axis | 怠速目标表的水温坐标 | 不是独立的表。
+8AFD sstm_n_7_3 = 8815
+8B05 sstm_dk_2_3 = 8815
+8B29 sstm_n_4_3 = 8815
+8E7A voltage iat 16 axis = 8815
+8F9A rpm 16 axis | 主表的转速坐标 | 主点火、主喷油等表的转速刻度，不是独立的表。改它，所有用它的表都会跟着变。
+91A6 hpa 6 axis | 大气压坐标 | 全油门加浓表的大气压刻度，不是独立的表。
+91C8 sstm_n_dif_kor_6_6 = 8815
+9220 load 12 axis | 主表的进气量坐标 | 主点火、主喷油等表的进气量刻度，不是独立的表。
+923A rpm 4 axis = 8815
+9244 load 4 axis = 8815
+95B7 ID_CRLC_MAF_KGH_DIAG__N_32 | 流量计诊断：滤波系数 | 按转速。
+95BB ID_CYCNR_IS__N | 进入怠速要等多少循环 | 满足条件后数这么多循环，才算真的进了怠速。
+9745 ID_FAC_TRA_CYCNR_KNK__N | 急加速防爆震放回快慢 | 放回时用的步数或系数，内部值。
+9749 ID_GR_MT__CRK_VS_RR_N_RATIO_OSC | 挡位识别 | 用车速和转速的比值猜现在是几挡。横坐标是内部比值。
+9750 ID_IGA_AJ_GR_MT__GR_MT | 防顿挫力度（按挡位） | 乘在防顿挫修正上的系数。
+9757 ID_IGA_AJ_SUM_TRIG_AJ__SUM_TRIG_AJ | 防顿挫力度（按触发次数） | 连续触发的次数不同，用的力度不同。
+975D ID_IGA_AJ_TCO__TCO = 9750
+9763 ID_IGA_AJ_TIA__TIA | 防顿挫修正（按进气温度） | 按进气温度再加的度数。
+9769 ID_IGA_CYCNR_TRA_KNK__N | 急加速防爆震保持多久（手动挡） | 保持的循环数，之后再慢慢放回。
+976D ID_IGA_CYCNR_TRA_KNK_AT__N = 9769
+9771 ID_IGA_DEC_1_KNK__N | 爆震后退几度（轻） | 听到轻微爆震时，一次把点火推迟多少度。
+9774 ID_IGA_DEC_2_KNK__N | 爆震后退几度（重） | 听到严重爆震时，一次推迟多少度。
+9777 ID_IGA_LGRD_END_AJ__N | 防顿挫：点火放回来的速度 | 结束时每一步放回多少度。
+977F ID_IGA_LGRD_ST_AJ__N | 防顿挫：点火推下去的速度 | 开始介入时每一步变多少度。
+9787 ID_IGA_MIN_PL__TCO | 部分负荷点火下限 | 部分负荷时，点火最晚只能推迟到这个角度，再晚会被卡住。这张表的原始值越大，角度越晚。
+978F ID_IGA_TPS_GRD_TRA__N | 算“急踩油门”的门槛 | 油门踩得比这个速度快，才启用急加速点火推迟。
+9793 ID_IGA_TRA_KNK__N__MAF | 急加速时的防爆震推迟（手动挡） | 猛踩油门那一下先推迟点火，防止瞬间爆震。
+97A3 ID_IGA_TRA_KNK_AT__N__MAF = 9793
+9ABB ID_MAF_MIN_AD_KNK__N | 爆震自学习从多大负荷开始 | 超过它才记录和学习爆震情况。
+9ACB ID_MAX_DTP_REC_DIAGCP__DIAGCP_VOL | 油箱泄漏诊断：记录压力的次数 | 按流量。
+9AD1 ID_N_GRD_MAX_KNK__N | 转速变化太快就暂停爆震学习 | 转速变化超过它，信号不可靠，暂停学习。
+9AE1 ID_N_MAX_CYCNR__VS | 超转保持多少循环 | 按车速。
+9AE6 ID_ON_CFA_ES__TCO__TIA | 熄火后风扇还转不转 | 按水温和进气温度。全是 0 就是熄火后不转。
+9AFF ID_PAT_CYCNR_REAC__N_32__GR_MT | 恢复供油的图案保持多少循环 | 按转速和挡位。
+9B29 ID_PAT_INH_IV_PUC_1__N_32 | 断油第一步断哪几缸 | 逐缸断油的图案编号，不是普通数值，每个数字代表断哪几个缸。
+9B2F ID_PAT_INH_IV_PUC_2__N_32 | 断油第二步断哪几缸 | 逐缸断油第二步的图案编号，不是普通数值，每个数字代表断哪几个缸。
+9B35 ID_PAT_INH_IV_REAC__N_32__GR_MT | 恢复供油时先断哪几缸 | 恢复时逐缸打开的图案编号，免得一冲。
+9B5F ID_PAT_INH_IV_TQR__TQR_REL_NV | 降扭矩时断哪几缸 | 要降的扭矩越多，断的缸越多。数字是图案编号。
+9B6D ID_PAT_INH_IV_WUP__TCO | 暖机时允许的断缸图案 | 按水温，图案编号。
+9B94 ID_STOP_DEC_FSD__TOIL_SUB_MMV_MAX | 燃油系统诊断：计数减少的停止点 | 内部计数，按机油温度。
+9B98 ID_STOP_INC_FSD__TCO_ST | 燃油系统诊断：着车后等多久 | 内部计数，按起动水温。
+9BB4 ID_TEG_FAC_SCC__PAT_INH_IV | 排温模型：断缸的影响 | 估算排气温度用，断的缸越多越凉。
+9BC8 ID_TI_SCC__MAF_KGH | 单缸断油时的喷油修正 | 牵引力控制断掉某几缸时用。
+9BCE ID_TPS_FL__N | 全油门加浓从几度开始 | 节气门开度超过这个角度，才启用全油门加浓。
+9BDE ID_TPS_GRD_BOL_AE__N__TPS | 加速加浓的踩油门门槛（手动挡） | 油门踩得比这个速度快，才触发加浓。
+9BF6 ID_TPS_GRD_BOL_AE_AT__N__TPS = 9BDE
+9C0E ID_TPS_GRD_BOL_PUR__N__TPS | 收油减喷的松油门门槛（手动挡） | 油门松得比这个速度快，才触发减喷。
+9C26 ID_TPS_GRD_BOL_PUR_AT__N__TPS = 9C0E
+9C3E ID_TPS_GRD_PAT_INH_IV_REAC__TCO | 踩油门多快就跳过逐缸恢复 | 超过这个速度就直接全部供油。值到顶表示不启用。
+9C44 ID_TPS_GRD_PAT_INH_IV_REAC_PU__GR_MT | 踩油门多快就跳过逐缸恢复（松油门时） | 松油门状态下，踩油门超过这个速度就直接全部供油。按挡位。值到顶表示不启用。
+9C4B ID_TPS_GRD_PAT_INH_IV_REAC_PUC__GR_MT | 踩油门多快就跳过逐缸恢复（断油时） | 断油状态下，踩油门超过这个速度就直接全部供油。按挡位。值到顶表示不启用。
+9C52 ID_TPS_GRD_TRA_KNK__N | 防爆震用的急踩油门门槛 | 油门踩得比这个速度快，才启用急加速防爆震。
+9C64 ID_VIM__N_32_VIM__TPS_VIM | 可变进气歧管切换（没用上） | 横竖坐标全是 0，没启用。这台车用的是阀门 1、阀门 2 那两张。
+9CA4 ID_VIM_1__N_32_VIM_1__TPS_VIM_1 | 可变进气歧管阀门 1 开关 | 按转速和油门决定开或关，1 和 0 是开关状态。影响中低转扭矩和高转动力的衔接。
+9CE4 ID_VIM_2__N_32_VIM_2__TPS_VIM_2 | 可变进气歧管阀门 2 开关 | 按转速和油门决定第二个阀门开或关，1 和 0 是开关状态。影响中低转扭矩和高转动力的衔接。
+9D2C IP_CDN_REAC_CYCNR__N_32__GR_MT = 9AFF
+9D56 IP_CPPWM_CPS_VB_ADD__VB | 碳罐阀的电压补偿 | 电压低时阀门反应慢，多给一点。
+9D5E IP_CPPWM_ALTI_COR_MAX__N_32__MAF_ALTI_CO | 碳罐阀最大开度（海拔修正后） | 进气量按海拔修正以后查。
+9D96 IP_CPPWM_ALTI_COR_MIN__N_32__MAF_ALTI_CO = 9D5E
+9DCE IP_CPPWM_CPS__CPPWM | 碳罐阀占空比换算 | 把需要的流量比例换成阀门实际的占空比。
+9DD3 IP_CPPWM_MAX__N_32__MAF | 碳罐阀最大开度 | 按转速和进气量。
+9E0B IP_CPPWM_MIN__N_32__MAF = 9DD3
+9E43 IP_CRK_SEG_MIN_FRQ_OSC__N | 抖动判断：最少多少段 | 内部计数。
+9E47 IP_CRLC_DLY_I__MAF_KGH | 后氧修正 I 项的滤波 | 后氧传感器微调用。
+9E59 IP_DIAGCP_VOL__DTP_GRD | 油箱泄漏诊断：通风流量 | 按油箱压力变化速度给多少流量。
+9E61 IP_DIAGCP_VOL_05MM_MAX__AMP | 0.5 毫米小漏诊断：流量上限 | 按大气压。
+9E67 IP_DIAGCP_VOL_05MM_MIN__AMP = 9E61
+9E6D IP_DIAGCP_VOL_COR__DIAGCP_VOL | 油箱泄漏诊断：流量修正 | 把目标流量换成实际流量。
+9E75 IP_DIAGCP_VOL_MAX__AMP = 9E61
+9E7B IP_DIAGCP_VOL_MIN__AMP = 9E61
+9F01 IP_EOI__N_32 | 结束喷油的曲轴角 | 每个循环最晚什么时刻喷完。
+9F07 IP_EOI_TIPR__TCO | 第一喷结束的曲轴角 | 起动预喷用。
+9F15 IP_FAC_DLY_P__MAF_KGH = 9E47
+9F1B IP_FAC_ER__N__MAF | 失火计算的系数 | 按转速和进气量。1 就是不改。
+9F3F IP_FAC_FAC_DEC__LAM_MV_DIF_CP | 碳罐阀关小的加速系数 | 氧传感器修正偏得越多，关得越快。
+9F45 IP_FAC_FTL__VB__FTL | 油位信号的修正（按电压） | 电瓶电压和油位对读数的影响。
+9F8B IP_FAC_IGA_TQR__FAC_TQR | 降扭矩比例换成点火系数 | 降扭矩和点火推迟之间的换算曲线。
+9F93 IP_FAC_IGC_DUR__N__MAF | 点火持续时间系数 | 和点火线圈的放电时长有关。
+9FB7 IP_FAC_LAM_DLY__N_32__MAF = 9DD3
+9FF7 IP_FAC_LAM_TQI__LAM_SUB__IGA_DIF_REF_AV | 混合气和点火对扭矩的影响 | 混合气偏了、点火推迟了，扭矩估算要打几折。
+A027 IP_FAC_N_SP_IS__TCO | 怠速目标调整的力度（按水温） | 外部调整怠速时用几成。
+A0C0 IP_FAC_SQRT_DIAGCP_AR__DIAGCP_AR | 油箱泄漏诊断：漏口面积开方 | 纯数学曲线，拿来代替开方运算，别动。
+A0F4 IP_FAC_TAM_DIAGCP | 油箱泄漏诊断：环境温度系数 | 按环境温度。
+A14C IP_FAC_TQI_REAC_LGRD_CYCNR__CYC_REAC | 恢复供油时扭矩放开的曲线 | 随恢复过程从 1 降到 0，把压住的扭矩慢慢放开。
+A152 IP_FAC_TQR__FAC_IGA_TQR | 点火系数换成降扭矩比例 | 点火推迟和降扭矩之间的换算曲线，和“降扭矩比例换成点火系数”那张方向相反。
+A160 IP_FTL_MES__V_FTL | 油位传感器标定 | 把油位传感器电压换成百分比。
+A16C IP_IGA_ACCIN_PUC__N | 断油前后的点火推迟（空调开）（手动挡） | 空调压缩机工作时，进入断油那一下加到主点火角上的修正量，让断油更柔和，不顿。
+A170 IP_IGA_ACCIN_PUC_AT__N = A16C
+A174 IP_IGA_AJ__N__MAF | 防顿挫：点火修正量 | 车身前后耸动时，用点火推迟来抵消，这里是最大推迟量。
+A1A4 IP_IGA_AST__N_DIF_COR | 刚着车后的点火修正 | 着车后那一小段时间，按转速偏差推迟点火。
+A1A8 IP_IGA_CH__N_32__MAF | 加热催化器时的点火推迟 | 冷车刚着时把点火推迟，用更热的废气尽快把三元催化烧热。
+A1E8 IP_IGA_CH_IS__N_32__MAF | 怠速加热催化器时的点火推迟 | 冷车怠速时把点火推迟，用更热的废气尽快把三元催化烧热。
+A208 IP_IGA_DIF_MAX_TQR__N_32__MAF | 降扭矩时最多推迟多少度 | 变速箱或牵引力控制要求降扭矩时，点火最多允许推迟这么多。
+A248 IP_IGA_DIF_MAX_TQR_GS__N_32__MAF | 换挡降扭矩时最多推迟多少度 | 自动挡换挡瞬间用。推迟得多，换挡更柔和，但排气温度更高。
+A288 IP_IGA_FAC_IS__TCO | 怠速点火修正的力度（按水温）（手动挡） | 乘在怠速点火修正上的系数，越大纠正转速越猛。
+A28C IP_IGA_FAC_IS_AT__TCO = A288
+A2F0 IP_IGA_MAX_KNK__N__MAF | 爆震最多推迟多少度 | 爆震控制累计推迟的上限。这是保护发动机的，别往小改。
+A310 IP_IGA_MAX_PUC__N | 断油前后的点火推迟（另一档） | 加到主点火角上的断油修正量，某个状态成立时代替另外几张断油点火表；是哪个状态没查清。
+A314 IP_IGA_N_DIF_IS__N_DIF_COR | 怠速稳定：点火快速修正（手动挡） | 怠速转速偏离目标时，立刻用点火角拉回来：转速低了提前，高了推迟。横坐标是转速差。改它最容易怠速抖。
+A320 IP_IGA_N_DIF_IS_AT = A314
+A32C IP_IGA_N_MAF__N__MAF | 附加点火修正（转速×进气量） | 按转速和进气量再加减的点火修正，大负荷低转推迟较多。启用条件没查清。
+A35C IP_IGA_PU__N__TCO | 松油门时的点火推迟（手动挡） | 松油门、还没断油时，加到主点火角上的修正量，负数就是推迟。ECU 程序里确认过是“加上去”，不是最终角度。
+A36C IP_IGA_PU_AT__N__TCO = A35C
+A37C IP_IGA_PUC__N | 断油前后的点火推迟（手动挡） | 进入断油时加到主点火角上的修正量，让断油那一下更柔和，不顿。
+A380 IP_IGA_PUC_AT__N = A37C
+A384 IP_IGA_RPL__N__TCO | 恢复供油时的点火推迟 | 断油后重新喷油的瞬间，先把点火推迟，再慢慢放回来，免得车往前一冲。
+A39C IP_IGA_ST__N__TCO_ST | 起动时的点火角 | 打马达、还没着车时用的点火角，按转速和起动水温查。改坏了会难着车。
+A3C4 IP_IGA_TCO_CH__TCO__T_AST | 催化器加热点火的力度 | 按水温和着车时间，决定催化器加热的点火推迟用几成。1 是全用，0 是不用。
+A404 IP_IGA_TCO_CH_IS__TCO__T_AST | 怠速催化器加热点火的力度 | 怠速时，按水温和着车时间决定催化器加热的点火推迟用几成。1 是全用，0 是不用。
+A444 IP_IGA_TCO_FAC_KNK__TCO | 爆震推迟的力度（按水温） | 冷车不需要那么多，热车全用。
+A44C IP_IGA_TCO_IS__TCO | 怠速点火的水温修正 | 按水温给怠速点火角加减的度数。
+A452 IP_IGA_TRA_FAC__TIA | 瞬态点火推迟的力度（按进气温度）（手动挡） | 急加速时那份防爆震推迟用几成；进气越热用得越多。
+A456 IP_IGA_TRA_FAC_AT__TIA = A452
+A466 IP_IGAB__N__MAF | 主点火表 | 正常行驶时的基本点火提前角，动力、油耗和爆震主要看它。数值越大点火越早。最终角度还要加上爆震、水温、松油门等修正。
+A526 IP_IGAB_INF__TCO | 备用基本点火角（按水温） | 只按水温查的一组基本点火角。名字的意思是“介入功能”，估计是在主点火表用不上的特殊状态下顶上；具体条件没查清，别动。
+A52A IP_IGAB_IS__N__MAF | 怠速主点火表 | 怠速时的基本点火提前角。故意比最佳角度晚，留出余量给怠速稳定控制随时加减。
+A53A IP_ISAPWM_ACCIN__TIA__LV_PRS_ACC | 空调压缩机接合时怠速阀补多少 | 按进气温度和空调压力。
+A548 IP_ISAPWM_ACCIN_N_MAF__N__MAF_ALTI_COR | 压缩机补偿的力度 | 按转速和进气量，乘在压缩机补偿上。
+A558 IP_ISAPWM_ACCIN_ST__TCO__N_32 | 压缩机刚接合时怠速阀补多少 | 接合那一下的补偿。
+A57C IP_ISAPWM_ACCIN_TRA__N = 95B7
+A586 IP_ISAPWM_D_IS__N_GRD | 怠速控制 D 项 | 转速掉得越快，补得越多。
+A58A IP_ISAPWM_DHP__N__TPS | 松油门时的缓冲开度（手动挡） | 松油门后怠速阀先撑开一点再慢慢关，防止转速掉太快、熄火。
+A5AD IP_ISAPWM_DHP_AT__N__TPS = A58A
+A5D0 IP_ISAPWM_DRI_ACCIN_ALTI__MAF_FAC_ALTI_M | 挂挡开空调的海拔修正 | 高原再多开一点。
+A5D6 IP_ISAPWM_DRI_N__TCO__N_SP_CH | 提高目标转速时怠速阀补多少（挂挡） | 挂着挡时，目标转速加了多少，怠速阀就要多开多少。
+A606 IP_ISAPWM_DRI_TRA_1__TCO | 挂挡瞬间怠速阀补多少 1 | 挂上挡那一下的补偿，防止转速掉。
+A60C IP_ISAPWM_DRI_TRA_2__TCO | 挂挡瞬间怠速阀补多少 2 | 第二阶段的补偿。
+A612 IP_ISAPWM_FAC_CH__TCO__T_AST | 加热催化器时怠速阀力度 | 按水温和着车时间。
+A652 IP_ISAPWM_FAC_N_SP_IS_ASA__TCO | 售后调怠速的力度（按水温） | 维修电脑改过怠速后，怠速阀的补偿用几成，按水温。
+A658 IP_ISAPWM_IGA__TCO__IGA_CH_IS | 点火推迟后怠速阀补多少 | 加热催化器时点火晚了没力，靠多进气补回来。
+A698 IP_ISAPWM_LGRD__N | 松油门缓冲关闭的速度 | 怠速阀每一步最多关多少。
+A6A9 IP_ISAPWM_LOAD_AT_FAC__LOAD_AT__TCO | 变速箱负荷补偿的力度 | 按变速箱负荷和水温。
+A6CD IP_ISAPWM_N__TCO__N_SP_CH | 提高目标转速时怠速阀补多少 | 目标转速加了多少，怠速阀就要多开多少。
+A6FD IP_ISAPWM_P_IS__N_DIF_COR | 怠速控制 P 项（怠速阀） | 转速偏多少就立刻动多少怠速阀。
+A709 IP_ISAPWM_PSTE__TCO | 打方向时怠速阀补多少 | 助力泵吃力时多进气。
+A715 IP_ISAPWM_PSTE_TRA_ACT__TCO | 刚开始打方向时补多少 | 助力泵压力刚上来那一下。
+A721 IP_ISAPWM_PSTE_TRA_DEAC__TCO | 回正方向时减多少 | 助力泵压力刚撤那一下，负数。
+A733 IP_ISAPWM_TCO_FAC_IS__TCO | 怠速控制力度（按水温） | 乘在怠速控制上的系数。
+A737 IP_ISAPWM_TIA_FAC__TIA | 怠速阀的进气温度修正 | 进气越热空气越稀，要开大一点。
+A73D IP_ISAPWM_TPS__N__TPS | 踩油门时怠速阀开度 | 带着油门时怠速阀跟着开多少。
+A760 IP_ISAPWM_TPS_CH__N__TPS | 踩油门时怠速阀开度（加热催化器） | 加热催化器期间的附加量。
+A783 IP_ISAPWM_TPS_DRI__N__TPS | 踩油门时怠速阀开度（挂挡） | 挂着挡踩油门时，怠速阀跟着开多少。
+A7A6 IP_LAM_FAC_I_1__TCO | 闭环 I 项的力度 1（按水温） | 乘在 I 项上。
+A7AC IP_LAM_FAC_I_2__TCO | 闭环 I 项的力度 2（按水温） | 乘在 I 项上的另一组系数，什么时候切换到这一组没查清。
+A7B2 IP_LAM_FAC_P__TCO | 闭环 P 项的力度（按水温） | 乘在 P 项上。
+A7B8 IP_LAM_NEG_I__N__MAF | 闭环减稀的 I 项 | 一直偏浓，就一点点往下减。
+A7F8 IP_LAM_NEG_P__N__MAF | 闭环减稀的 P 项 | 氧传感器说浓了，立刻减多少。
+A838 IP_LAM_POS_I__N__MAF | 闭环加浓的 I 项 | 一直偏稀，就一点点往上加。
+A878 IP_LAM_POS_P__N__MAF | 闭环加浓的 P 项 | 氧传感器说稀了，立刻加多少。
+A8B8 IP_LSHPWM_ | 氧传感器加热功率 | 按转速和进气量给加热丝多少占空比。有几张长得一样，分不清哪个是哪根传感器的。
+A900 IP_MAF_1_DIAG__N__TPS | 流量计诊断：按节气门估的进气量 1 | 实测和它差太多就报故障。
+A940 IP_MAF_2_DIAG__N = A900
+A948 IP_MAF_ALTI_COR_MAX_CPS__N_32 | 碳罐阀工作的最大进气量 | 超过它就不再通风。
+A94B IP_MAF_CRLC_PL__N__MAF_MES | 进气量信号的滤波（正常行驶） | 越小信号越平滑，也越迟钝。
+A96F IP_MAF_CRLC_PU__N | 进气量信号的滤波（松油门） | 松油门时进气量信号平滑多少。越小越平滑，也越迟钝。
+A973 IP_MAF_CRLC_PUR__N__MAF_MES | 进气量信号的滤波（收油过程） | 收油过程中进气量信号平滑多少。越小越平滑，也越迟钝。
+AA03 IP_MAF_KGH_FAC__TCO | 流量信号的水温系数 | 按水温乘在进气流量上。
+AA09 IP_MAF_MIN_COP__N__IGA_COP | 催化器过热保护从多大负荷开始 | 每冲程进气量超过它才启用保护。
+AA5A IP_MAF_MIN_KNK__N__TCO | 爆震控制从多大负荷开始 | 每冲程进气量超过它，爆震控制才工作。改大等于关掉保护，别动。
+AA7A IP_MAF_MMV_MIN_PU__N | 判断松油门的进气量 | 平均进气量和它比较，判断是不是处在收油状态。
+AAA0 IP_MAF_TIA_FAC__TIA | 进气量的温度修正 | 热空气密度小，按进气温度修正推算的进气量。
+AAA6 IP_MAF_TPS_FAC_AE__MAF | 加速时进气量用节气门推算的比例（手动挡） | 踩油门瞬间空气流量计反应慢，按这个比例参考节气门开度。
+AAAC IP_MAF_TPS_FAC_AE_AT__MAF = AAA6
+AAB2 IP_MAF_TPS_FAC_DIAG__N__TPS | 流量计诊断：节气门流量系数 | 流量计坏了，用它推算进气量。
+AAF2 IP_MIS_A_FAC__N__MAF | 伤催化器的失火率门槛 | 失火多到会烧坏三元催化的程度，超过就闪故障灯。
+AB16 IP_N_ACCIN_MIN_PUC__TCO__GR_MT | 转速降到多少恢复供油（空调开）（手动挡） | 空调压缩机工作时，松油门断油后转速掉到这里就重新喷油。改低更省油，但容易熄火。
+AB40 IP_N_ACCIN_MIN_PUC_AT__TCO__GR_MT = AB16
+AB6A IP_N_MAX_ISAPWM_DIAG__TPS | 怠速阀诊断的最高转速 | 转速高过它就不检查怠速阀。
+AB6D IP_N_MAX_TOL_ST__TCO | 着车时转速冲高的上限 | 着车后转速冲过它，就提前收。
+AB71 IP_N_MIN_PUC__TCO__GR_MT | 转速降到多少恢复供油（手动挡） | 松油门断油后，转速掉到这里就重新喷油。改低更省油，但容易熄火；改高断油时间更短。
+AB9B IP_N_MIN_PUC_AT__TCO__GR_MT = AB71
+ABC5 IP_N_SP_LGRD_IS__TCO | 怠速目标变化的速度 | 目标转速每一步最多变多少。
+ABCB IP_NL_SP__N | 爆震传感器的目标噪声电平 | ECU 自动调放大倍数，让平时噪声保持在这个电压。
+ABD3 IP_SOI__N_32__TI_MV | 开始喷油的曲轴角 | 每个循环什么时刻开始喷。影响雾化和排放，对动力影响小。
+AC03 IP_SOI_ST__N_32__TI_MV | 起动时开始喷油的曲轴角 | 打马达时用。
+AC13 IP_SOI_TCO__TCO | 开始喷油角的水温项 | 原来的换算算出来不合理（会到 600 度），所以改成显示原始值，不标单位。别按数值理解。
+AC5B IP_T_DLY_COP__N_32__IGA_COP | 催化器过热保护延迟几秒启动 | 超过门槛后等这么久再加浓。
+ACAC IP_T_DLY_ISAPWM_DRI_DEC__TCO | 摘挡后等多久撤掉补偿 | 等变速箱真正松开。
+ACB2 IP_T_DLY_ISAPWM_DRI_INC__TCO | 挂挡后等多久开始补 | 等变速箱真正吃上力。
+ACD4 IP_T_VIM__VB | 可变进气歧管阀门通电时间 | 按电压规定通电多久。
+ACFE IP_TCO__VTCO | 水温传感器标定 | 把传感器电压换成水温。换传感器才改。
+AD30 IP_TCO_MES_DIF_MIN_DIAG__TCO_ST | 水温诊断：实测最少要升多少度 | 升得不够就怀疑传感器卡住。
+AD3E IP_TEG_FAC_LAM__LAM_SUB | 排温模型：混合气的影响 | 估算排气温度用，混合气越浓排气越凉。
+AD44 IP_TEG_FAC_VS__VS | 排温模型：车速的影响 | 估算排气温度用，车速快散热好。
+AD6E IP_TI_AD_ADD_FAC__TCO__TI_AD_ADD_MMV | 喷油自学习：加法项的力度 | 自学习出来的固定偏差用几成。
+AD87 IP_TI_AD_FAC_FAC__TCO__TI_AD_FAC_MMV | 喷油自学习：乘法项的力度 | 自学习出来的比例偏差用几成。
+ADA0 IP_TI_ADD_DLY__VB | 喷油嘴开启延迟补偿 | 喷油嘴通电后要一会儿才打开，这里按电压补上这段时间。换喷油嘴才改。
+ADC8 IP_TI_AST_REST__TCO | 热车再起动的加浓修正 | 熄火不久又着车时，着车加浓打几折。
+ADD0 IP_TI_CAST__TIA__TCO_ST | 刚着车后的加浓（手动挡） | 着车后立刻多喷的比例，按起动水温和进气温度。
+AE20 IP_TI_CAST_AT__TIA__TCO_ST = ADD0
+AE70 IP_TI_CH__N__MAF | 加热催化器时的喷油修正 | 催化器加热期间喷油改多少。
+AEB0 IP_TI_COP__N__MAF | 催化器过热保护加浓 | 排气太热时多喷油降温的比例。这是保护三元催化的，别减。
+AEE6 IP_TI_COP_IGA__IGA_COP | 催化器过热保护加浓（按点火角） | 点火推迟越多，排气越热，加浓也越多。
+AEEF IP_TI_DEAC_CAST__CYCNR_ST_AST__TCO_ST | 着车加浓的消退（手动挡） | 着车后随循环数把着车加浓慢慢减掉。1 是全用，0 是减完。
+AF3F IP_TI_DEAC_CAST_AT__CYCNR_ST_AST__TCO_ST = AEEF
+AF8F IP_TI_DEAC_CST__CYCNR_ES_ST__TCO_ST | 冷起动喷油递减（手动挡） | 打马达越久，喷油越往下减，防止淹缸。
+AFB3 IP_TI_DEAC_CST_AT__CYCNR_ES_ST__TCO_ST = AF8F
+AFD7 IP_TI_FAC_1_AE_RST__CYC | 急踩油门加浓的收尾曲线 1（手动挡） | 加浓结束时按循环数往下减。
+AFDD IP_TI_FAC_1_AE_RST_AT__CYC = AFD7
+AFE3 IP_TI_FAC_2_AE_RST__CYC | 急踩油门加浓的收尾曲线 2（手动挡） | 另一条收尾曲线，条件没查清。
+AFE9 IP_TI_FAC_2_AE_RST_AT__CYC = AFE3
+AFEF IP_TI_FAC_AE__N__MAF | 急踩油门加浓的分配（手动挡） | 按转速和进气量，决定加浓用几成。
+AFFF IP_TI_FAC_AE_AT__N__MAF = AFEF
+B00F IP_TI_FAC_ALTI__MAF_FAC_ALTI_MMV | 海拔喷油修正 | 高原空气稀，按海拔系数减喷。
+B017 IP_TI_FAC_NOT_CAT__TCO | 无催化器车型的喷油系数 | 给不带三元催化的版本准备的。全是 0 就是没用。
+B019 IP_TI_FAC_PUR__N__MAF | 收油减喷的分配（手动挡） | 收油门时少喷的比例用几成。
+B029 IP_TI_FAC_PUR_AT__N__MAF = B019
+B039 IP_TI_FAC_PUR_RST__CYC | 收油减喷的收尾曲线（手动挡） | 减喷结束时按循环数恢复正常。
+B03F IP_TI_FAC_PUR_RST_AT__CYC = B039
+B045 IP_TI_FL__N | 全油门加浓 | 大脚油门时在主喷油上多喷的比例，0.25 就是多喷 25%。用来降燃烧温度和防爆震，别随便减。
+B0A5 IP_TI_IS__N_DIF_COR | 怠速掉转时的喷油修正 | 转速比目标低时多喷一点，帮着拉回来。
+B0AB IP_TI_ | 喷油的水温修正（名字定不下来） | 参照的定义里有几张表长得一样，没法确定是哪一张，只知道是喷油按水温的修正。
+B0B3 IP_TI_ = B0AB
+B1BB IP_TI_TCO_WUP__TCO__TCO_ST | 暖机加浓量（按水温）（手动挡） | 水温没上来之前多喷的比例，热车后归零。
+B20C IP_TI_TCO_WUP_ASR__TCO__TCO_ST | 暖机加浓量（牵引力控制时） | 牵引力控制介入时用。
+B230 IP_TI_TCO_WUP_AT__TCO__TCO_ST = B1BB
+B281 IP_TI_TCO_WUP_IS__TCO__TCO_ST | 怠速暖机加浓量（按水温）（手动挡） | 怠速时，水温没上来之前多喷的比例，热车后归零。
+B2D2 IP_TI_TCO_WUP_IS_AT__TCO__TCO_ST = B281
+B323 IP_TI_TCO_WUP_IS_LSCL__TCO__TCO_ST | 怠速暖机加浓量（闭环后）（手动挡） | 怠速，而且氧传感器已经工作时用。
+B374 IP_TI_TCO_WUP_IS_LSCL_AT__TCO__TCO_ST = B323
+B3C5 IP_TI_TCO_WUP_LSCL__TCO__TCO_ST | 暖机加浓量（闭环后）（手动挡） | 氧传感器开始工作以后，水温没上来之前多喷的比例。
+B416 IP_TI_TCO_WUP_LSCL_AT__TCO__TCO_ST = B3C5
+B467 IP_TI_TPS_FAC_AE__TCO__TPS_GRD | 急踩油门加浓量（手动挡） | 踩油门越快、水温越低，多喷越多。管踩油门那一下跟不跟脚。
+B4AF IP_TI_TPS_FAC_AE_AT__TCO__TPS_GRD = B467
+B4F7 IP_TI_WUP__N__MAF | 暖机加浓的分配（转速×进气量）（手动挡） | 暖机加浓量在不同转速、负荷下用几成。
+B537 IP_TI_WUP_AT__N__MAF = B4F7
+B577 IP_TI_WUP_IS__N_32__MAF | 怠速暖机加浓的分配（手动挡） | 怠速时，暖机加浓量在不同转速、负荷下用几成。
+B5B7 IP_TI_WUP_IS_AT__N_32__MAF = B577
+B5F7 IP_TI_WUP_IS_LSCL__N_32__MAF = B323
+B637 IP_TI_WUP_IS_LSCL_AT__N_32__MAF = B323
+B677 IP_TI_WUP_LSCL__N_32__MAF | 暖机加浓的分配（闭环后）（手动挡） | 氧传感器开始工作以后，暖机加浓量在不同转速、负荷下用几成。
+B6B7 IP_TI_WUP_LSCL_AT__N_32__MAF = B677
+B6F7 IP_TIA__VTIA | 进气温度传感器标定 | 把传感器电压换成进气温度。换传感器才改。
+B70F IP_TIA_TCO_FAC__TIA__TCO | 进气温度修正（按水温）（手动挡） | 进气被发动机烤热多少，用来推算真正进缸的空气温度。
+B733 IP_TIA_TCO_FAC_AT__TIA__TCO = B70F
+B757 IP_TIPR_FAC_ST_ES__TCO | 重复起动时第一喷打几折（手动挡） | 刚熄火又打火时用，防止淹缸。
+B75F IP_TIPR_FAC_ST_ES_AT__TCO = B757
+B767 IP_TOIL_SUB__N__MAF | 估算的机油温度 | 没有机油温度传感器，按转速和进气量估。
+B777 IP_TPS_CYCNR_AE__N_32__TPS_GRD | 急踩油门要持续多少循环才算数（手动挡） | 按转速和踩油门速度，过滤误触发。
+B79B IP_TPS_CYCNR_AE_AT__N_32__TPS_GRD = B777
+B7FF IP_TPS_GRD_MAX_ER__TPS | 油门变化太快就暂停失火检测 | 变化超过它就暂停。
+B805 IP_TPS_SUB_DIAG__N__MAF_TPS_DIAG | 节气门备用值 | 节气门位置传感器坏了，用转速和进气流量反推开度。
+B845 IP_TPS_SUM_CYCNR_AE__N_32 | 急踩油门累计多少循环 | 统计油门动作的窗口长度。
+B849 IP_TQFR__N_32__MAF | 发动机摩擦扭矩 | 发动机自己消耗掉的扭矩，负数。
+B859 IP_TQFR_ADD_TCO__TCO | 摩擦扭矩的水温修正 | 冷车机油稠，摩擦更大。
+B861 IP_TQI__N_32__MAF | 发动机扭矩估算表 | ECU 按转速和进气量估算的扭矩，告诉变速箱用。改它不会增加动力。
+B871 IP_TQR_REL_MAX_IGA__N_32__MAF | 点火最多能降多少扭矩 | 光靠推迟点火能降的比例，超过部分靠断缸。
+B8B1 IP_TQR_REL_MAX_IGA_GS__N_32__MAF | 换挡时点火最多能降多少扭矩 | 自动挡换挡瞬间用。
+B8F1 IP_TQR_REL_REAC_PU__N_32__GR_MT | 松油门后恢复时的降扭矩量 | 恢复供油时先压住多少扭矩，免得顿一下。
+B91B IP_TQR_REL_REAC_PUC__N_32__GR_MT | 断油后恢复时的降扭矩量 | 断油结束恢复供油时先压住多少扭矩，免得顿一下。
+B945 IP_TQR_REL_REAC_TPS_GRD__TPS_GRD | 恢复时降扭矩的力度（按踩油门速度） | 踩得越快，压得越少，反应越快。
+BADE ID_ADD_KNK__N | 爆震判断的附加电压 | 加在爆震门槛上的电压，越大越不敏感。
+BAEE ID_TPS_GRD_ADD_AE__TCO | 踩油门门槛的水温修正（手动挡） | 踩油门多快才触发加浓，按水温在门槛上加减这么多。数值可以是负的。
+BAF4 ID_TPS_GRD_ADD_AE_AT__TCO = BAEE
+BAFA ID_TPS_GRD_ADD_PUR__TCO | 松油门门槛的水温修正（手动挡） | 松油门多快才触发减喷，按水温在门槛上加减这么多。数值可以是负的。
+BB00 ID_TPS_GRD_ADD_PUR_AT__TCO = BAFA
+BB06 ID_IGA_INC_KNK__N | 爆震后恢复的速度 | 没有爆震时，每一步把点火慢慢加回来多少。加太快会反复爆震。
+BB26 ID_IGA_LGRD_RPL__N | 恢复供油后点火放回的速度 | 每一步最多放回多少度。
+BB2E ID_IGA_T_CH__TCO_ST | 催化器加热点火持续多久 | 按起动水温规定持续的秒数。
+BB3E ID_IGA_TCO_LGRD_PU__TCO | 松油门时点火推迟的速度（按水温）（手动挡） | 松油门推迟点火时，每一步最多变多少度，按水温限制。冷车时故意慢。
+BB46 ID_IGA_TCO_LGRD_PU_AT__TCO = BB3E
+C000 16x16 16bit MAF Definition | 空气流量计标定 | 把流量计的电压换成每小时多少公斤空气，一共 256 格，横竖坐标加起来就是电压。这张不准，喷油点火全跟着错。换流量计才改。
+C200 ID_N_SP_T_CH__TCO_ST = BB2E
+C23E ID_T_AST_MAX_LSCL__TCO_ST | 着车后最多多久开始闭环 | 到时间就强制进闭环。全是最大值表示不限时。
+C24A ID_T_IGC_DUR_MIN__N__MAF | 点火最短持续时间 | 低于它就认为这次火花不够，和点火监测有关。
+C292 ID_T_TCO_MIN__TIA_ST | 水温最晚多久要升上来 | 按起动时进气温度规定的秒数，超时就怀疑节温器或传感器坏了。
+C29E ID_TI_DEC_WF__N_32 | 油膜量减少的限值 | 和进气道壁油膜模型有关，按转速。
+C2AE ID_TI_INC_WF__N_32 = C29E
+C2BE ID_TI_N_POS_RG__N_32 | 残余废气的喷油修正 | 按转速。全是 0 就是没用。
+C2CE ID_TI_T_CH__TCO_ST = BB2E
+C2DE ID_TI_TCO_NEG_WF__TCO | 油膜补偿力度（收油时） | 按水温。
+C2EE ID_TI_TCO_POS_WF__TCO | 油膜补偿力度（加油时） | 按水温，冷车油膜多，补得多。
+C2FE IP_ACCIN_DLY_2__N | 压缩机接合延迟 2 | 开空调后等多久才让压缩机吸合。
+C304 IP_ACCIN_DLY_3__N | 压缩机接合延迟 3 | 另一种情况下的延迟，条件没查清。
+C30A IP_ACCIN_DLY_ST__N_32 | 起动时压缩机接合延迟 | 刚着车时等多久才让压缩机吸合。
+C310 IP_ACIN_N_SP_IS__TCO | 怠速目标转速（空挡，空调开） | 按水温。自动挡的 P/N 挡用。
+C39C IP_CRLC_DRV2_ER__N | 失火计算：滤波系数 | 按转速，内部计算用。
+C3FE IP_DIAGCP_MDL__DTP | 油箱泄漏诊断：压力模型 | 按油箱压差。内部值，单位不明。
+C456 IP_DRI_2_ACIN_N_SP_IS__TCO | 怠速目标转速（挂挡第二组，空调开） | 挂着挡又开空调时的另一组怠速目标，按水温。什么时候切换到这一组没查清。
+C462 IP_DRI_2_N_SP_IS__TCO | 怠速目标转速（挂挡第二组，空调关） | 挂着挡时的另一组怠速目标，按水温。什么时候切换到这一组没查清。
+C46E IP_DRI_ACIN_N_SP_IS__TCO | 怠速目标转速（挂挡，空调开） | 按水温。自动挡挂着 D/R 踩刹车时用。
+C47A IP_DRI_N_SP_ADD_CH__TCO | 加热催化器时怠速提高多少（挂挡） | 挂着挡加热催化器时额外加的转速。
+C496 IP_DRI_N_SP_IS__TCO = C46E
+C4A2 IP_DRV0_ER_THD_OSC__N__MAF | 低转抖动判断门槛 | 低转时传动系抖动和失火容易混，用它区分。
+C4EA IP_DTP__V_DTP | 油箱压力传感器标定 | 把传感器电压换成压差。
+C5AA IP_FAC_DEC_CP__MAF_KGH | 碳罐阀关小的速度 | 按进气流量。
+C5BA IP_FAC_DRV2_ER__N = C39C
+C5C2 IP_FAC_INC_CP__MAF_KGH = C5AA
+C692 IP_FAC_SQRT_AMP__AMP = A0C0
+C69E IP_IGA_LGRD_PU__N__MAF_MMV | 松油门时点火推迟的速度（手动挡） | 每一步最多变多少度。越小过渡越柔和，越大反应越快。
+C6BE IP_IGA_LGRD_PU_AT__N__MAF_MMV = C69E
+C6DE IP_IGA_LGRD_RIS__N_GRD | 回到怠速时点火放回的速度 | 转速掉得越快，用的速度越不一样。
+C776 IP_ISAPWM__TCO | 怠速阀基本开度（手动挡） | 怠速阀的底子，按水温。冷车开得大。
+C782 IP_ISAPWM_ACIN_DRI_LGRD_DEC__TCO | 挂挡补偿撤掉的速度（空调开） | 每一步最多减多少。
+C78E IP_ISAPWM_ACIN_DRI_LGRD_INC__TCO | 挂挡补偿加上去的速度（空调开） | 每一步最多加多少。
+C79A IP_ISAPWM_ADD_ACIN__TCO = C2DE
+C7A6 IP_ISAPWM_ADD_ACIN_AT__TCO = C2DE
+C7B2 IP_ISAPWM_ADD_ACIN_DRI__TCO__TEMP_AT | 挂挡又开空调时的附加开度 | 按变速箱油温和水温。
+C7E2 IP_ISAPWM_ADD_ACIN_DRI_2__TCO__TEMP_AT | 挂挡又开空调时的附加开度（第二组） | 挂挡又开空调时怠速阀多开多少的另一组，什么时候切换到这一组没查清。
+C82A IP_ISAPWM_ADD_DRI__TCO__TEMP_AT | 挂挡时怠速阀附加开度 | 挂上 D/R 后变扭器是负担，要多进气。按变速箱油温和水温。
+C85A IP_ISAPWM_ADD_DRI_2__TCO__TEMP_AT | 挂挡时怠速阀附加开度（第二组） | 挂上 D/R 后怠速阀多开多少的另一组，什么时候切换到这一组没查清。
+C88A IP_ISAPWM_ALTI__MAF_FAC_ALTI_MMV | 怠速阀的海拔修正 | 高原空气稀，开大一点。
+C896 IP_ISAPWM_AT__TCO = C776
+C8A2 IP_ISAPWM_COR_ISA__ISAPWM__VB | 怠速阀的电压修正 | 电瓶电压不同，同样占空比开度不同，这里换算回来。
+C902 IP_ISAPWM_DRI_LGRD_DEC__TCO = C782
+C90E IP_ISAPWM_DRI_LGRD_INC__TCO = C78E
+C91A IP_ISAPWM_INI_I_ST__TCO__MAF_FAC_ALTI_MM | 着车后怠速积分项的起始值 | 按水温和海拔。
+C94A IP_ISAPWM_N_SP_IS_ASA__N_SP_IS_ADJ_ASA | 售后调怠速时怠速阀补多少 | 维修电脑改过怠速后用。横坐标是内部值。
+C956 IP_ISAPWM_NEG_I_IS__N_DIF_COR | 怠速控制 I 项（转速高时） | 转速一直偏高，就一点点关小。
+C966 IP_ISAPWM_POS_I_IS__N_DIF_COR | 怠速控制 I 项（转速低时） | 转速一直偏低，就一点点开大。
+C976 IP_ISAPWM_ST__N__TCO = AC03
+C9C6 IP_LAM_CP__N_32__MAF | 碳罐油气的闭环修正速度 | 通风时油气进来，混合气变浓，这里规定修正的步子。
+CA36 IP_LAM_CP__N_32__MAF_ALTI_COR = C9C6
+CAA6 IP_LAM_DIF_MAX_CP__N_32__MAF_ALTI_COR | 通风时混合气最多偏多少 | 超过就不再加大通风。
+CB16 IP_LAM_MAX__TCO | 闭环最多加多少油 | 氧传感器修正的上限，按水温。原来的换算写错了，现在按正负 50% 的刻度显示。
+CB22 IP_LAM_MIN__TCO | 闭环最多减多少油 | 氧传感器修正的下限，负数，按水温。
+CB2E IP_LAM_TRA_LGRD__MAF_KGH | 工况变化时闭环修正的变化速度 | 每一步最多变多少。
+CB4E IP_MAF_DIF_AE__N_32__TCO | 加速加浓的进气量门槛 | 进气量一下子增加超过它，才触发加浓。
+CBBA IP_MAF_DIF_MAX_ER__MAF = B7FF
+CBC6 IP_MAF_INT_DLY_PUC__MAF_INT_PUC | 断油后恢复供油的空气量延迟 | 断油期间流过的空气越多，恢复供油时要补的越多。单位是克。
+CBD2 IP_MAF_KGH_MAX_DIAG__N_32__TPS | 流量计诊断：读数上限 | 同样转速和油门下超过它就报故障。
+CC1A IP_MAF_LAM_DLY_AD_MAX__N_32 | 后氧自学习的进气量上限 | 进气量在上下限之间才学习。
+CC26 IP_MAF_LAM_DLY_AD_MIN__N_32 | 后氧自学习的进气量下限 | 进气量在上下限之间，后氧传感器才学习。
+CC32 IP_MAF_LAM_DLY_I_MAX__N_32 | 后氧修正的进气量上限 | 进气量在上下限之间才修正。
+CC3E IP_MAF_LAM_DLY_I_MIN__N_32 | 后氧修正的进气量下限 | 进气量在上下限之间，后氧传感器才修正。值到顶表示这一段不启用。
+CC4A IP_MAF_MAX_ISA__N | 怠速阀最多能过多少空气 | 按转速，用来判断怠速阀是不是正常。
+CC56 IP_MAF_MIN_ER__N | 失火检测从多大负荷开始 | 进气量太小时不检测。
+CC62 IP_MIS_FAC_THD_IV_ER__N = 95B7
+CC6E IP_N_SP_ADD_CH__TCO | 加热催化器时怠速提高多少 | 冷车刚着时额外加的转速。
+CC8A IP_N_SP_IS__TCO | 怠速目标转速（空挡，空调关） | 按水温。自动挡的 P/N 挡用。冷车高，热车低。
+CC96 IP_SEG_CTR_AE_INI__TCO_ST | 加速加浓计数的起始值 | 按起动水温设定，着车后往下数，用来区分刚着车和正常行驶。
+CCA6 IP_T_DLY_I__VLS_DIF_DLY | 后氧修正 I 项 | 后氧电压偏多少，就把前氧的切换推迟多少。内部值，不标单位。
+CCBE IP_T_DLY_P__VLS_DIF_DLY | 后氧修正 P 项 | 后氧电压一偏，立刻把前氧的切换推迟多少。内部值，不标单位。全是 0 就是没用。
+CED6 IP_T_MAX_LSH_ST__TCO_ST | 起动时氧传感器加热多久 | 按水温和进气温度，单位秒。
+CF56 IP_T_MES_GRD_1_ST_AJ__N | 防顿挫启动门槛 1 | 转速变化超过它，才认为车在耸动。内部比值，没有常用单位。
+CF6A IP_T_MES_GRD_2_ST_AJ__N | 防顿挫启动门槛 2 | 第二个判断条件，内部比值。
+CF7E IP_T_MES_GRD_END_AJ__N | 防顿挫结束门槛 | 转速变化回到它以内，就停止修正。
+D0B2 IP_TCO_FAC_THD_ER__TCO | 失火门槛的水温系数 | 冷车转得不稳，把门槛放大。
+D0C2 IP_TCO_SUB_DIF_MIN_DIAG__TCO_ST | 水温诊断：模型升多少度才开始判断 | 按起动水温。
+D0CE IP_TD__VB__N | 点火线圈充电时间 | 线圈每次点火前通电多久。电压越低要充越久。设长了会烧线圈，别动。
+D11E IP_TD_MPL__VB | 多次点火的充电时间 | 一个循环里连点几次火时，后几次的充电时间。
+D262 IP_THD_ER__N__MAF | 失火判断门槛（手动挡） | 曲轴转得不匀，超过它就算一次失火。数值越大越不敏感。原来的定义把它当成“风扇占空比表”，是错的，千万别照网上说的改成 4701。
+D2DA IP_THD_ER_AT__N__MAF = D262
+D352 IP_TI_CST__N__TCO_ST | 冷起动喷油时间（手动挡） | 打马达时每次喷多久，水温越低喷得越多。
+D3AC IP_TI_CST_AT__N__TCO_ST = D352
+D406 IP_TI_CYCNR_AE__N__TCO | 急踩油门加浓持续多少循环（手动挡） | 按转速和水温。
+D44E IP_TI_CYCNR_AE_AT__N__TCO = D406
+D496 IP_TI_CYCNR_PUR__N__TCO = D406
+D4DE IP_TI_CYCNR_PUR_AT__N__TCO = D406
+D9A6 IP_TI_FAC_TRA_AE__MAF_RATIO_AE__TCO | 加速时的油膜补偿（手动挡） | 踩油门时一部分油会挂在进气道壁上，这里把它补回来。
+DA12 IP_TI_FAC_TRA_AE_AT__MAF_RATIO_AE__TCO = D9A6
+DA7E IP_TI_FAC_TRA_PUR__MAF_RATIO_PUR__TCO | 收油时的油膜补偿（手动挡） | 收油时壁上的油会继续蒸发进气缸，这里把它扣掉。
+DAFC IP_TI_FAC_TRA_PUR_AT__MAF_RATIO_PUR__TCO = DA7E
+DB7A IP_TI_LGRD_AST__TCO | 着车后喷油变化的速度 | 限制每一步变化多少，免得忽浓忽稀。
+DB8A IP_TI_NOT_CAT__N__MAF = B017
+DBE2 IP_TIB__N__MAF | 主喷油表 | 正常行驶时的基本喷油时间，单位毫秒。混合气浓稀的底子，别的修正都乘在它上面。
+DD62 IP_TIB_IS__N__MAF | 怠速主喷油表 | 怠速时的基本喷油时间。
+DDE2 IP_TIPR_CST__TCO | 起动第一喷的时间（手动挡） | 一打马达先喷的那一次，水温越低越多。
+DDF2 IP_TIPR_CST_AT__TCO = DDE2
+DFAA IP_WHEEL_GRD_MMV_THD | 坏路判断门槛 | 轮速抖得厉害就当成坏路，暂停失火检测。单位不明。
+1005C Machine Code Version = 8000

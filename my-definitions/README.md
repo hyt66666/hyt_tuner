@@ -15,6 +15,8 @@
 | `xdf/ca660066.xdf` | `ca660066` 的定义，核对用 | 同上 |
 | `xdf/ca654019 code-derived.xdf` | 从程序里提取的 `ca654019` 定义，核对用 | 同上 |
 | `xdf/ca654019 extended.xdf` | 从 `ca652048` 对照出来的 `ca654019` 定义，核对用 | 同上 |
+| `xdf/宝马N20-MEVD17/` | 宝马 N20 的 16 个公开定义，每份对应哪个软件版本看里面的 `说明.md`；没在真实 bin 上核对过 | 导入 XDF |
+| `rom/ca655022.bin` | OpenGK 的 `ca655022` 固件，对照用 | 不能刷写 |
 | `rom/ca654019.bin` | `ca654019` 的标定区，程序区是空的，核对用 | 不能刷写 |
 | `rom/ca654019-完整.bin`、`rom/ca652048.bin`、`rom/ca660066.bin` | 别的版本的固件，用来对照程序怎么读表 | 不能刷写 |
 
@@ -34,8 +36,10 @@
 - `ca652048.bin`、`ca654019-完整.bin`、`ca660066.bin`、`ca660066.xdf`：[OpenGK-org/opengk-simk](https://github.com/OpenGK-org/opengk-simk)
 - `ca654019 code-derived.xdf`：[megawillbot/hyundai-tuning](https://github.com/megawillbot/hyundai-tuning)
 - `ca654019 extended.xdf`、`ca654019.bin`：[megawillbot/hyundai-tuning](https://github.com/megawillbot/hyundai-tuning) 的 `defs/` 和 `backups/`
+- `xdf/宝马N20-MEVD17/`：[dmacpro91/BMW-XDFs 的 18 号合并请求](https://github.com/dmacpro91/BMW-XDFs/pull/18)
+- `ca655022.bin`、`ca655022.xdf`：[OpenGK-org/opengk-simk](https://github.com/OpenGK-org/opengk-simk)
 
-这几份的许可证没有查到，只放在私有仓库里自己用，不要转发。
+这几份的许可证没有查到，版权归原作者，转用前请先看原项目。
 
 `ca655018.rx14proj` 里由名称对照得来的映射图，说明里写着依据和版本。把握不到 60% 的打开时有黄色提示。
 
