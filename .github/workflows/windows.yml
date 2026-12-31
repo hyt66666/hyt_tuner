@@ -101,11 +101,11 @@ jobs:
         run: |
           $version = (Get-Content VERSION -Raw).Trim()
           cd deploy
-          7z a ../romHEX14-Community-$version-windows-x64.zip *
+          7z a ../hyt_tuner-$version-windows-x64.zip *
       - uses: actions/upload-artifact@v4
         with:
           name: windows-build
-          path: romHEX14-Community-*.zip
+          path: hyt_tuner-*.zip
 
       # With the DLLs of the package first: Git Bash puts its own libstdc++ and
       # libwinpthread in front of the compiler's, and users get the package anyway.

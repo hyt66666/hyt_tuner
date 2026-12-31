@@ -1,12 +1,13 @@
 <p align="center">
-  <img src="resources/icon.png" width="140" height="140" alt="romHEX14">
+  <img src="resources/icon.png" width="140" height="140" alt="hyt_tuner">
 </p>
 
-<h1 align="center">romHEX 14 社区版</h1>
+<h1 align="center">hyt_tuner</h1>
 
 <p align="center">
   <strong>专业ECU标定十六进制编辑器</strong><br>
-  开源、跨平台桌面应用程序，面向汽车标定工程师
+  开源、跨平台桌面应用程序，面向汽车标定工程师<br>
+  作者：<a href="https://github.com/hyt66666">hyt66666</a> &nbsp;·&nbsp; 基于 Cristian Tabuyo 的 <a href="https://github.com/ctabuyo/romHEX14-community">romHEX 14 社区版</a> 修改
 </p>
 
 <p align="center">
@@ -14,7 +15,6 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/v/release/ctabuyo/romHEX14-community?include_prereleases&label=版本&color=blue" alt="版本">
   <img src="https://img.shields.io/badge/Windows-0078D6?logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white" alt="macOS">
   <img src="https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black" alt="Linux">
@@ -27,8 +27,8 @@
 </p>
 
 <p align="center">
-  <a href="https://gitee.com/ctabuyo/romHEX14-community/releases"><strong>下载最新版本</strong></a>  ·  
-  <a href="https://github.com/ctabuyo/romHEX14-community">GitHub</a>
+  <a href="https://github.com/hyt66666/hyt_tuner/releases"><strong>下载</strong></a>  ·  
+  <a href="https://github.com/ctabuyo/romHEX14-community">原项目</a>
 </p>
 
 ---
@@ -117,8 +117,8 @@ romHEX 使用 [Qt Advanced Docking System](https://github.com/githubuser0xFFFF/Q
 ### 快速构建
 
 ```bash
-git clone https://gitee.com/ctabuyo/romHEX14-community.git
-cd romHEX14-community
+git clone https://github.com/hyt66666/hyt_tuner.git
+cd hyt_tuner
 mkdir build && cd build
 cmake .. -DCMAKE_PREFIX_PATH=/path/to/qt6
 cmake --build . --parallel
@@ -159,7 +159,7 @@ make -j$(nproc)
 ## 项目结构
 
 ```
-romHEX14-community/
+hyt_tuner/
 ├── src/                 核心应用源码（C++17 / Qt6）
 │   ├── io/ols/         OLS格式解析器（仅导入）
 │   └── stubs/          社区版类型桩文件
@@ -174,14 +174,9 @@ romHEX14-community/
 
 ---
 
-## 仓库镜像
+## 原项目
 
-| 平台 | 地址 | 说明 |
-|---|---|---|
-| **GitHub** | [github.com/ctabuyo/romHEX14-community](https://github.com/ctabuyo/romHEX14-community) | 主仓库 — 欢迎PR和Issue |
-| **Gitee** | [gitee.com/ctabuyo/romHEX14-community](https://gitee.com/ctabuyo/romHEX14-community) | 国内镜像 — 自动同步，Issue同样关注 |
-
-建议中国用户使用 Gitee 镜像获取更快的克隆和下载速度。
+本项目在 Cristian Tabuyo 的 [romHEX 14 社区版](https://github.com/ctabuyo/romHEX14-community) 基础上修改，原作者的提交记录和版权声明都保留。
 
 ---
 
@@ -197,7 +192,7 @@ romHEX14-community/
 ## 许可证
 
 ```
-romHEX 14 社区版
+hyt_tuner，基于 romHEX 14 社区版
 Copyright (C) 2026 Cristian Tabuyo <contact@romhex14.com>
 修改版：Copyright (C) 2026 hyt66666
 

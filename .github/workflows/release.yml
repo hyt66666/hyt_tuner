@@ -6,7 +6,7 @@ on:
       changelog:
         description: 'Release changelog (shown in release notes)'
         required: false
-        default: 'Community Edition release'
+        default: 'hyt_tuner release'
 
 permissions:
   contents: write
@@ -23,7 +23,7 @@ jobs:
         run: |
           VER=$(cat VERSION | tr -d '[:space:]')
           echo "version=$VER" >> "$GITHUB_OUTPUT"
-          echo "tag=romhex14-community$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=hyt_tuner-$VER" >> "$GITHUB_OUTPUT"
 
   windows:
     uses: ./.github/workflows/windows.yml
@@ -59,11 +59,11 @@ jobs:
       - name: Deploy
         run: |
           macdeployqt build/rx14.app -dmg
-          mv build/rx14.dmg romHEX14-Community-${{ needs.version.outputs.version }}-macos.dmg
+          mv build/rx14.dmg hyt_tuner-${{ needs.version.outputs.version }}-macos.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: macos-build
-          path: romHEX14-Community-*.dmg
+          path: hyt_tuner-*.dmg
 
   linux:
     needs: version
@@ -99,18 +99,18 @@ jobs:
           mkdir -p AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
           cp build/rx14 AppDir/usr/bin/
           cp resources/icon.png AppDir/usr/share/icons/hicolor/256x256/apps/rx14.png
-          printf '[Desktop Entry]\nName=romHEX 14 Community\nExec=rx14\nIcon=rx14\nType=Application\nCategories=Development;Engineering;\n' > AppDir/usr/share/applications/rx14.desktop
+          printf '[Desktop Entry]\nName=hyt_tuner\nExec=rx14\nIcon=rx14\nType=Application\nCategories=Development;Engineering;\n' > AppDir/usr/share/applications/rx14.desktop
           export QMAKE=$(which qmake6 || which qmake)
           ./linuxdeploy-x86_64.AppImage --appdir AppDir --plugin qt --output appimage
           for f in *.AppImage; do
             case "$f" in linuxdeploy*) continue ;; esac
-            mv "$f" "romHEX14-Community-${{ needs.version.outputs.version }}-linux-x86_64.AppImage"
+            mv "$f" "hyt_tuner-${{ needs.version.outputs.version }}-linux-x86_64.AppImage"
             break
           done
       - uses: actions/upload-artifact@v4
         with:
           name: linux-build
-          path: romHEX14-Community-*.AppImage
+          path: hyt_tuner-*.AppImage
 
   release:
     needs: [version, windows, macos, linux]
@@ -123,9 +123,11 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.version.outputs.tag }}
-          name: "romHEX 14 Community ${{ needs.version.outputs.version }}"
+          name: "hyt_tuner ${{ needs.version.outputs.version }}"
           body: |
-            ## romHEX 14 Community Edition — v${{ needs.version.outputs.version }}
+            ## hyt_tuner — v${{ needs.version.outputs.version }}
+
+            Author: hyt66666. Based on [romHEX 14 Community Edition](https://github.com/ctabuyo/romHEX14-community) by Cristian Tabuyo, GPL-3.0.
 
             ${{ github.event.inputs.changelog }}
 
@@ -133,9 +135,9 @@ jobs:
 
             | Platform | File |
             |---|---|
-            | Windows (64-bit) | `romHEX14-Community-${{ needs.version.outputs.version }}-windows-x64.zip` |
-            | macOS (Apple Silicon) | `romHEX14-Community-${{ needs.version.outputs.version }}-macos.dmg` |
-            | Linux (AppImage) | `romHEX14-Community-${{ needs.version.outputs.version }}-linux-x86_64.AppImage` |
+            | Windows (64-bit) | `hyt_tuner-${{ needs.version.outputs.version }}-windows-x64.zip` |
+            | macOS (Apple Silicon) | `hyt_tuner-${{ needs.version.outputs.version }}-macos.dmg` |
+            | Linux (AppImage) | `hyt_tuner-${{ needs.version.outputs.version }}-linux-x86_64.AppImage` |
           files: |
             artifacts/windows-build/*
             artifacts/macos-build/*

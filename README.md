@@ -1,12 +1,13 @@
 <p align="center">
-  <img src="resources/icon.png" width="140" height="140" alt="romHEX14">
+  <img src="resources/icon.png" width="140" height="140" alt="hyt_tuner">
 </p>
 
-<h1 align="center">romHEX 14 Community Edition</h1>
+<h1 align="center">hyt_tuner</h1>
 
 <p align="center">
   <strong>Professional ECU Calibration Hex Editor</strong><br>
-  Open-source, cross-platform desktop application for automotive engineers
+  Open-source, cross-platform desktop application for automotive engineers<br>
+  Author: <a href="https://github.com/hyt66666">hyt66666</a> &nbsp;·&nbsp; Based on <a href="https://github.com/ctabuyo/romHEX14-community">romHEX 14 Community Edition</a> by Cristian Tabuyo
 </p>
 
 <p align="center">
@@ -14,7 +15,6 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/v/release/ctabuyo/romHEX14-community?include_prereleases&label=version&color=blue" alt="Version">
   <img src="https://img.shields.io/badge/Windows-0078D6?logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white" alt="macOS">
   <img src="https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black" alt="Linux">
@@ -27,8 +27,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ctabuyo/romHEX14-community/releases"><strong>Download Latest Release</strong></a>  ·  
-  <a href="https://gitee.com/liuyanpeng14/romHEX14-community">Gitee Mirror (中国镜像)</a>
+  <a href="https://github.com/hyt66666/hyt_tuner/releases"><strong>Download</strong></a>  ·  
+  <a href="https://github.com/ctabuyo/romHEX14-community">Original project</a>
 </p>
 
 ---
@@ -118,8 +118,8 @@ checkout is required.
 ### Quick Build
 
 ```bash
-git clone https://github.com/ctabuyo/romHEX14-community.git
-cd romHEX14-community
+git clone https://github.com/hyt66666/hyt_tuner.git
+cd hyt_tuner
 mkdir build && cd build
 cmake .. -DCMAKE_PREFIX_PATH=/path/to/qt6
 cmake --build . --parallel
@@ -160,7 +160,7 @@ make -j$(nproc)
 ## Project Structure
 
 ```
-romHEX14-community/
+hyt_tuner/
 ├── src/                 Core application source (C++17 / Qt6)
 │   ├── io/ols/         OLS format parser (import)
 │   └── stubs/          Community build type stubs
@@ -175,14 +175,10 @@ romHEX14-community/
 
 ---
 
-## Repository Mirrors
+## Original Project
 
-| Platform | URL | Notes |
-|---|---|---|
-| **GitHub** | [github.com/ctabuyo/romHEX14-community](https://github.com/ctabuyo/romHEX14-community) | Primary — PRs and Issues welcome |
-| **Gitee** | [gitee.com/ctabuyo/romHEX14-community](https://gitee.com/liuyanpeng14/romHEX14-community) | 中国镜像 — Issues also monitored |
-
-China users (中国用户): Gitee 镜像自动同步，建议使用 Gitee 获取更快下载速度。
+This is a modified version of [romHEX 14 Community Edition](https://github.com/ctabuyo/romHEX14-community) by Cristian Tabuyo.
+The commits and copyright notices of its authors are kept.
 
 ---
 
@@ -198,7 +194,7 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines 
 ## License
 
 ```
-romHEX 14 Community Edition
+hyt_tuner, based on romHEX 14 Community Edition
 Copyright (C) 2026 Cristian Tabuyo <contact@romhex14.com>
 Modified version: Copyright (C) 2026 hyt66666
 
