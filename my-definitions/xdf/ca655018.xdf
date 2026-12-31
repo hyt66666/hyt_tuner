@@ -5922,7 +5922,7 @@
         </XDFAXIS>
     </XDFTABLE>
     <XDFTABLE uniqueid="0xf9">
-        <title>IP_TI_… B0AB</title>
+        <title>IP_TI_ST_REST__TCO</title>
         <CATEGORYMEM index="0" category="16"/>
         <XDFAXIS id="x">
             <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x8963" mmedelementsizebits="8" mmedcolcount="8"/>
@@ -5945,7 +5945,7 @@
         </XDFAXIS>
     </XDFTABLE>
     <XDFTABLE uniqueid="0xfa">
-        <title>IP_TI_… B0B3</title>
+        <title>IP_TI_TCO_CH__TCO</title>
         <CATEGORYMEM index="0" category="16"/>
         <XDFAXIS id="x">
             <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x8db8" mmedelementsizebits="8" mmedcolcount="8"/>
@@ -5962,7 +5962,7 @@
         <XDFAXIS id="z">
             <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0xb0b3" mmedelementsizebits="8" mmedcolcount="8"/>
             <units>×</units>
-            <MATH equation="X*0.00781250196078">
+            <MATH equation="X*0.0078125">
                 <VAR id="X"/>
             </MATH>
         </XDFAXIS>

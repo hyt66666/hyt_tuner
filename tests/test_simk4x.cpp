@@ -438,6 +438,14 @@ static void testFixes()
     CHECK(maps[12].description.contains("Launch Control Enable 2") && !SiemensNames::purpose(maps[12], "zh").text.isEmpty(), "old name");
     CHECK(Simk4xFixes::apply(maps).isEmpty(), "twice changes nothing");
 
+    // Counts up, unlike the other shares; projects have it with the name of those.
+    QVector<MapInfo> shares{table("IP_FAC_TQI_REAC_LGRD_CYCNR__CYC_REAC", 6, 1, 1, {}), table("IP_TI_FAC_1_AE_RST__CYC", 6, 1, 1, {})};
+    shares[0].xAxis = axis(0x8A00, 6, 1, {}, "Share still to go");
+    shares[1].xAxis = axis(0x8A06, 6, 1, {}, "");
+    Simk4xFixes::apply(shares);
+    CHECK(shares[0].xAxis.inputName == "Share already done" && shares[1].xAxis.inputName == "Share still to go", "share" << shares[0].xAxis.inputName << shares[1].xAxis.inputName);
+    CHECK(Simk4xFixes::apply(shares).isEmpty(), "share twice");
+
     // What they are for
     const auto automatic = SiemensNames::purpose(rough, "zh"), manual = SiemensNames::purpose(maps[3], "zh");
     CHECK(!automatic.title.isEmpty() && automatic.title != manual.title && automatic.text.left(10) == manual.text.left(10), "gearboxes" << automatic.title << manual.title);

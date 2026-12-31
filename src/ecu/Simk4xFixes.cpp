@@ -92,6 +92,7 @@ constexpr Axis kAxes[] = {
     {"IGA_DIF_REF", 1, -0.375, 0, "°CRK", nullptr},    {"LAM_MV_DIF_CP", 2, kPercent, -50, "%", nullptr},
     {"FAC_TQR", 1, 1 / 256.0, 0, "×", nullptr},        {"FAC_IGA_TQR", 1, 1 / 256.0, 0, "×", nullptr},
     {"SEG_CTR_FAC_AE", 1, 1 / 256.0, 0, "×", QT_TRANSLATE_NOOP("Simk4xFixes", "Share still to go")},
+    {"CYC_REAC", 1, 1 / 256.0, 0, "×", QT_TRANSLATE_NOOP("Simk4xFixes", "Share already done")},     // 1 − cycles left / all
     {"CYC", 1, 1 / 256.0, 0, "×", QT_TRANSLATE_NOOP("Simk4xFixes", "Share still to go")},
     {"MAF_INT_PUC", 2, 0.177777777778, 0, "g", QT_TRANSLATE_NOOP("Simk4xFixes", "Air since the fuel cut-off")},
     {"MAF_TPS_DIAG", 2, 0.25, 0, "kg/h", QT_TRANSLATE_NOOP("Simk4xFixes", "Air mass flow")},
@@ -173,7 +174,8 @@ bool fixAxis(AxisInfo &axis, const QString &quantity)
     if (!quantity.isEmpty()) {
         const auto named = SiemensNames::axis(quantity, bytes);
         // Some definitions have the unit where the quantity belongs.
-        const bool given = !axis.inputName.isEmpty() && axis.inputName != axis.scaling.unit && axis.inputName != quantity && axis.inputName != named.name;
+        const bool wrong = quantity == QLatin1String("CYC_REAC") && axis.inputName == Simk4xFixes::tr("Share still to go");   // as it was called before
+        const bool given = !wrong && !axis.inputName.isEmpty() && axis.inputName != axis.scaling.unit && axis.inputName != quantity && axis.inputName != named.name;
         if (!named.name.isEmpty() && !given && axis.hasValues())
             axis.inputName = named.name;
         for (const Axis &a : kAxes) {

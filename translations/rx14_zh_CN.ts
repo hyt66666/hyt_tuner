@@ -16577,6 +16577,10 @@ Maximum %4 at %5 s</source>
         <translation>剩余比例</translation>
     </message>
     <message>
+        <source>Share already done</source>
+        <translation>已完成的比例</translation>
+    </message>
+    <message>
         <source>Air since the fuel cut-off</source>
         <translation>断油后累计空气量</translation>
     </message>
