@@ -1,6 +1,12 @@
 name: Build & Release
 
+# Pushing a tag hyt_tuner-<version>, or starting this by hand, builds and publishes.
+# A push that changes this file only builds the packages, as a trial.
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+    tags: ['hyt_tuner-*']
   workflow_dispatch:
     inputs:
       changelog:
@@ -24,6 +30,9 @@ jobs:
           VER=$(cat VERSION | tr -d '[:space:]')
           echo "version=$VER" >> "$GITHUB_OUTPUT"
           echo "tag=hyt_tuner-$VER" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "hyt_tuner-$VER" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match VERSION ($VER)"; exit 1
+          fi
 
   windows:
     uses: ./.github/workflows/windows.yml
@@ -58,8 +67,22 @@ jobs:
         run: cmake --build build --target rx14 --parallel 3
       - name: Deploy
         run: |
-          macdeployqt build/rx14.app -dmg
-          mv build/rx14.dmg hyt_tuner-${{ needs.version.outputs.version }}-macos.dmg
+          macdeployqt build/rx14.app
+          mkdir package
+          mv build/rx14.app package/hyt_tuner.app
+          # No developer certificate: sign ad hoc, last, so that the seal is valid.
+          codesign --force --deep --sign - package/hyt_tuner.app
+          codesign --verify --deep --strict --verbose=2 package/hyt_tuner.app
+          ln -s /Applications package/Applications
+          hdiutil create -volname hyt_tuner -srcfolder package -format UDZO -ov hyt_tuner-${{ needs.version.outputs.version }}-macos.dmg
+      # From the image, without the Qt of this machine.
+      - name: Start the program
+        run: |
+          hdiutil attach hyt_tuner-*-macos.dmg -mountpoint "$RUNNER_TEMP/dmg" -nobrowse -readonly
+          env -i HOME="$HOME" PATH=/usr/bin:/bin "$RUNNER_TEMP/dmg/hyt_tuner.app/Contents/MacOS/rx14" > start.log 2>&1 & pid=$!
+          sleep 20
+          if ! kill -0 "$pid"; then cat start.log; exit 1; fi
+          echo "Running"; kill "$pid"; wait "$pid" || true; cat start.log
       - uses: actions/upload-artifact@v4
         with:
           name: macos-build
@@ -76,7 +99,7 @@ jobs:
           sudo apt-get install -y \
             qt6-base-dev qt6-base-private-dev qt6-tools-dev qt6-tools-dev-tools \
             qt6-l10n-tools \
-            libgl-dev libxkbcommon-dev libfuse2 libxcb-cursor0 zlib1g-dev
+            libgl-dev libxkbcommon-dev libfuse2 libxcb-cursor0 zlib1g-dev xvfb
       - name: Set up ccache
         uses: hendrikmuhs/ccache-action@v1.2
         with:
@@ -107,6 +130,13 @@ jobs:
             mv "$f" "hyt_tuner-${{ needs.version.outputs.version }}-linux-x86_64.AppImage"
             break
           done
+      - name: Start the program
+        run: |
+          code=0
+          APPIMAGE_EXTRACT_AND_RUN=1 timeout 25 xvfb-run -a ./hyt_tuner-*.AppImage > start.log 2>&1 || code=$?
+          cat start.log
+          # 124: still running when the time was up
+          [ "$code" = 124 ] || { echo "Ended by itself, exit code $code"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: linux-build
@@ -114,6 +144,7 @@ jobs:
 
   release:
     needs: [version, windows, macos, linux]
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -129,7 +160,11 @@ jobs:
 
             Author: hyt66666. Based on [romHEX 14 Community Edition](https://github.com/ctabuyo/romHEX14-community) by Cristian Tabuyo, GPL-3.0.
 
-            ${{ github.event.inputs.changelog }}
+            ${{ github.event.inputs.changelog || '首个 hyt_tuner 安装包：自动找图和定义库、反汇编窗口、改动记录和历史版本、全新界面。' }}
+
+            - Windows：解压后运行 `rx14.exe`。
+            - macOS 14.4 以上、Apple 芯片：把 hyt_tuner 拖进“应用程序”。程序没有苹果开发者签名，第一次打开被拦住时，到“系统设置 → 隐私与安全性”点“仍要打开”。
+            - Linux：给 AppImage 加上可执行权限后运行。
 
             ### Downloads
 
