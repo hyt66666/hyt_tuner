@@ -57,6 +57,7 @@
 - 3D surface simulation view
 - Map pack import/export for sharing calibrations
 - Patch creation and management (`.rxpatch`)
+- **Disassembly window** (Siemens SIMK4x): instructions with plain explanations, follow calls, find the code that reads a map
 
 ### Project Management
 

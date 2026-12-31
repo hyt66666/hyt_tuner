@@ -663,6 +663,7 @@ private:
     void openExtractedRom(const QByteArray &romBytes, const QString &suggestedName);
     // WinOLS-style numeric value search across the active ROM.
     void actFindValue();
+    void showDisassembly(Project *project, const MapInfo *map = nullptr);   // at the program that reads it
     void actExportXdf();
     void transferChanges();
     void combineVersions();

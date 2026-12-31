@@ -4125,6 +4125,22 @@ Remember to save the project and export the ROM.</source>
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>&amp;Disassembly…</source>
+        <translation>反汇编(&amp;D)…</translation>
+    </message>
+    <message>
+        <source>Disassembly</source>
+        <translation>反汇编</translation>
+    </message>
+    <message>
+        <source>Show the program that reads it…</source>
+        <translation>看哪段程序在读它…</translation>
+    </message>
+    <message>
+        <source>Only the program of Siemens SIMK4x ECUs can be read so far. This ROM is not one of them.</source>
+        <translation>目前只能反汇编西门子 SIMK4x 的程序，这个 ROM 不是。</translation>
+    </message>
     <message numerus="yes">
         <source>Known mistakes of public definitions were corrected in %n of them.</source>
         <translation>
@@ -17503,6 +17519,506 @@ Maximum %4 at %5 s</source>
     <message>
         <source>Named after %1; one of: %2</source>
         <translation>名字来自 %1，是下面其中一张：%2</translation>
+    </message>
+</context>
+<context>
+    <name>C167</name>
+    <message>
+        <source>if not equal and not the end of a table</source>
+        <translation>如果不相等，且没到表的结尾</translation>
+    </message>
+    <message>
+        <source>if equal or zero</source>
+        <translation>如果相等或为零</translation>
+    </message>
+    <message>
+        <source>if not equal or not zero</source>
+        <translation>如果不相等或不为零</translation>
+    </message>
+    <message>
+        <source>if the result did not fit</source>
+        <translation>如果结果溢出</translation>
+    </message>
+    <message>
+        <source>if the result did fit</source>
+        <translation>如果结果没有溢出</translation>
+    </message>
+    <message>
+        <source>if negative</source>
+        <translation>如果为负</translation>
+    </message>
+    <message>
+        <source>if not negative</source>
+        <translation>如果不为负</translation>
+    </message>
+    <message>
+        <source>if less</source>
+        <translation>如果小于</translation>
+    </message>
+    <message>
+        <source>if greater or equal</source>
+        <translation>如果大于或等于</translation>
+    </message>
+    <message>
+        <source>if greater (with sign)</source>
+        <translation>如果大于（带符号）</translation>
+    </message>
+    <message>
+        <source>if less or equal (with sign)</source>
+        <translation>如果小于或等于（带符号）</translation>
+    </message>
+    <message>
+        <source>if less (with sign)</source>
+        <translation>如果小于（带符号）</translation>
+    </message>
+    <message>
+        <source>if greater or equal (with sign)</source>
+        <translation>如果大于或等于（带符号）</translation>
+    </message>
+    <message>
+        <source>if greater</source>
+        <translation>如果大于</translation>
+    </message>
+    <message>
+        <source>if less or equal</source>
+        <translation>如果小于或等于</translation>
+    </message>
+    <message>
+        <source>Not an instruction, probably data.</source>
+        <translation>不是指令，多半是数据。</translation>
+    </message>
+    <message>
+        <source>%1, %2.</source>
+        <translation>%2，%1。</translation>
+    </message>
+    <message>
+        <source>Copies %1 to %2.</source>
+        <translation>把 %1 复制到 %2。</translation>
+    </message>
+    <message>
+        <source>Copies the byte %1 to the word %2, upper half zero.</source>
+        <translation>把一个字节 %1 放进 %2，高位补零。</translation>
+    </message>
+    <message>
+        <source>Copies the byte %1 to the word %2, keeping its sign.</source>
+        <translation>把一个字节 %1 放进 %2，保留正负号。</translation>
+    </message>
+    <message>
+        <source>Adds %1 to %2.</source>
+        <translation>把 %1 加到 %2 上。</translation>
+    </message>
+    <message>
+        <source>Adds %1 and the carry to %2.</source>
+        <translation>把 %1 和进位加到 %2 上。</translation>
+    </message>
+    <message>
+        <source>Subtracts %1 from %2.</source>
+        <translation>从 %2 里减去 %1。</translation>
+    </message>
+    <message>
+        <source>Subtracts %1 and the carry from %2.</source>
+        <translation>从 %2 里减去 %1 和借位。</translation>
+    </message>
+    <message>
+        <source>Compares %1 with %2. The next jump depends on it.</source>
+        <translation>比较 %1 和 %2，后面的跳转看这个结果。</translation>
+    </message>
+    <message>
+        <source>Compares %1 with %2, then adds %3 to %1.</source>
+        <translation>比较 %1 和 %2，然后给 %1 加 %3。</translation>
+    </message>
+    <message>
+        <source>Compares %1 with %2, then subtracts %3 from %1.</source>
+        <translation>比较 %1 和 %2，然后从 %1 减 %3。</translation>
+    </message>
+    <message>
+        <source>Keeps only the bits of %1 that are set in %2.</source>
+        <translation>%1 只保留 %2 里为 1 的那些位。</translation>
+    </message>
+    <message>
+        <source>Sets the bits of %1 that are set in %2.</source>
+        <translation>把 %2 里为 1 的位在 %1 里也置 1。</translation>
+    </message>
+    <message>
+        <source>Inverts the bits of %1 that are set in %2.</source>
+        <translation>把 %2 里为 1 的位在 %1 里取反。</translation>
+    </message>
+    <message>
+        <source>Changes the sign of %1.</source>
+        <translation>%1 变成相反数。</translation>
+    </message>
+    <message>
+        <source>Inverts all bits of %1.</source>
+        <translation>%1 的所有位取反。</translation>
+    </message>
+    <message>
+        <source>Multiplies %1 by %2. The result is in MDH and MDL.</source>
+        <translation>%1 乘以 %2，结果放在 MDH 和 MDL。</translation>
+    </message>
+    <message>
+        <source>Divides MDL by %1. The result is in MDL, the rest in MDH.</source>
+        <translation>MDL 除以 %1，商放在 MDL，余数放在 MDH。</translation>
+    </message>
+    <message>
+        <source>Divides MDH:MDL by %1. The result is in MDL, the rest in MDH.</source>
+        <translation>MDH:MDL 除以 %1，商放在 MDL，余数放在 MDH。</translation>
+    </message>
+    <message>
+        <source>Shifts %1 left by %2 bits: each one doubles it.</source>
+        <translation>%1 左移 %2 位，每移一位等于乘以 2。</translation>
+    </message>
+    <message>
+        <source>Shifts %1 right by %2 bits: each one halves it.</source>
+        <translation>%1 右移 %2 位，每移一位等于除以 2。</translation>
+    </message>
+    <message>
+        <source>Rotates the bits of %1 by %2.</source>
+        <translation>%1 的各位循环移动 %2 位。</translation>
+    </message>
+    <message>
+        <source>Counts the zeros in front of %1 and stores the number in %2.</source>
+        <translation>数 %1 前面有几个零，存进 %2。</translation>
+    </message>
+    <message>
+        <source>Sets the bit %1.</source>
+        <translation>把 %1 这一位置 1。</translation>
+    </message>
+    <message>
+        <source>Clears the bit %1.</source>
+        <translation>把 %1 这一位清零。</translation>
+    </message>
+    <message>
+        <source>Copies the bit %1 to %2.</source>
+        <translation>把 %1 这一位复制到 %2。</translation>
+    </message>
+    <message>
+        <source>Copies the inverted bit %1 to %2.</source>
+        <translation>把 %1 这一位取反后复制到 %2。</translation>
+    </message>
+    <message>
+        <source>Compares the bit %1 with %2.</source>
+        <translation>比较 %1 和 %2 这两位。</translation>
+    </message>
+    <message>
+        <source>Combines the bit %1 with %2 (%3).</source>
+        <translation>把 %1 和 %2 这两位做 %3 运算，结果放在 %1。</translation>
+    </message>
+    <message>
+        <source>Changes several bits of %1 at once: %2 (which ones, to what).</source>
+        <translation>一次改 %1 的几位：%2（改哪几位、改成什么）。</translation>
+    </message>
+    <message>
+        <source>Jumps to %1 if the bit %2 is set.</source>
+        <translation>如果 %2 这一位是 1，跳到 %1。</translation>
+    </message>
+    <message>
+        <source>Jumps to %1 if the bit %2 is not set.</source>
+        <translation>如果 %2 这一位是 0，跳到 %1。</translation>
+    </message>
+    <message>
+        <source>Jumps to %1 if the bit %2 is set, and clears it.</source>
+        <translation>如果 %2 这一位是 1，跳到 %1，并把它清零。</translation>
+    </message>
+    <message>
+        <source>Jumps to %1 if the bit %2 is not set, and sets it.</source>
+        <translation>如果 %2 这一位是 0，跳到 %1，并把它置 1。</translation>
+    </message>
+    <message>
+        <source>Goes on at %1.</source>
+        <translation>跳到 %1 继续。</translation>
+    </message>
+    <message>
+        <source>Goes on at the address in %1.</source>
+        <translation>跳到 %1 里存的地址继续。</translation>
+    </message>
+    <message>
+        <source>Runs the subroutine at %1 and comes back.</source>
+        <translation>调用 %1 处的子程序，执行完再回来。</translation>
+    </message>
+    <message>
+        <source>Runs the subroutine whose address is in %1 and comes back.</source>
+        <translation>调用 %1 里存的地址处的子程序，执行完再回来。</translation>
+    </message>
+    <message>
+        <source>Runs the interrupt routine %1.</source>
+        <translation>执行 %1 号中断程序。</translation>
+    </message>
+    <message>
+        <source>End of the subroutine: goes back to where it was called.</source>
+        <translation>子程序结束，回到调用它的地方。</translation>
+    </message>
+    <message>
+        <source>End of the interrupt routine.</source>
+        <translation>中断程序结束。</translation>
+    </message>
+    <message>
+        <source>Saves %1 on the stack.</source>
+        <translation>把 %1 存到栈上。</translation>
+    </message>
+    <message>
+        <source>Gets %1 back from the stack.</source>
+        <translation>从栈上取回 %1。</translation>
+    </message>
+    <message>
+        <source>Saves %1 on the stack and loads it with %2.</source>
+        <translation>把 %1 存到栈上，再装入 %2。</translation>
+    </message>
+    <message>
+        <source>Does nothing.</source>
+        <translation>什么也不做。</translation>
+    </message>
+    <message>
+        <source>The next instructions (%1) are not interrupted.</source>
+        <translation>接下来的 %1 条指令不会被中断打断。</translation>
+    </message>
+    <message>
+        <source>The next instructions (%1) use the extended registers.</source>
+        <translation>接下来的 %1 条指令使用扩展寄存器。</translation>
+    </message>
+    <message>
+        <source>The next instructions (%1) use data page %2.</source>
+        <translation>接下来的 %1 条指令从数据页 %2 读写。</translation>
+    </message>
+    <message>
+        <source>The next instructions (%1) use data segment %2.</source>
+        <translation>接下来的 %1 条指令从数据段 %2 读写。</translation>
+    </message>
+    <message>
+        <source>Tells the watchdog that the program is still running.</source>
+        <translation>告诉看门狗程序还在正常运行。</translation>
+    </message>
+    <message>
+        <source>Switches the watchdog off.</source>
+        <translation>关闭看门狗。</translation>
+    </message>
+    <message>
+        <source>End of the start-up.</source>
+        <translation>启动过程结束。</translation>
+    </message>
+    <message>
+        <source>Restarts the ECU.</source>
+        <translation>重启 ECU。</translation>
+    </message>
+    <message>
+        <source>Waits for the next interrupt.</source>
+        <translation>等下一个中断。</translation>
+    </message>
+    <message>
+        <source>Switches the processor off.</source>
+        <translation>关闭处理器。</translation>
+    </message>
+</context>
+<context>
+    <name>DisasmDlg</name>
+    <message>
+        <source>Address</source>
+        <translation>地址</translation>
+    </message>
+    <message>
+        <source>Bytes</source>
+        <translation>字节</translation>
+    </message>
+    <message>
+        <source>Instruction</source>
+        <translation>指令</translation>
+    </message>
+    <message>
+        <source>Meaning</source>
+        <translation>含义</translation>
+    </message>
+    <message>
+        <source>Nothing was found that leads here. It may be data and no program.</source>
+        <translation>没找到有程序会执行到这里，可能是数据，不是指令。</translation>
+    </message>
+    <message>
+        <source>Disassembly: %1</source>
+        <translation>反汇编：%1</translation>
+    </message>
+    <message>
+        <source>Back to where you came from</source>
+        <translation>回到刚才的位置</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>前进</translation>
+    </message>
+    <message>
+        <source>Address (22F26 or 0A:2F26) or name of a map, then Enter</source>
+        <translation>输入地址（22F26 或 0A:2F26）或表名，按回车</translation>
+    </message>
+    <message>
+        <source>Double click follows a call or jump, also in the list on the right. Grey lines may be data. Only for reading: nothing here changes the ROM.</source>
+        <translation>双击可以跟进调用和跳转，右边的列表也一样。灰色的行可能是数据。这里只能看，不会改动 ROM。</translation>
+    </message>
+    <message>
+        <source>%1, byte %2</source>
+        <translation>%1，第 %2 字节</translation>
+    </message>
+    <message>
+        <source>axis %1</source>
+        <translation>%1坐标</translation>
+    </message>
+    <message>
+        <source>axis</source>
+        <translation>坐标</translation>
+    </message>
+    <message>
+        <source>map</source>
+        <translation>表</translation>
+    </message>
+    <message>
+        <source> or </source>
+        <translation> 或 </translation>
+    </message>
+    <message>
+        <source>Finds the position on an axis</source>
+        <translation>在坐标上找位置</translation>
+    </message>
+    <message>
+        <source>Reads a map; which one is calculated</source>
+        <translation>查表，具体哪张由程序算出</translation>
+    </message>
+    <message>
+        <source>Finds the row: %1</source>
+        <translation>算出第几行：%1</translation>
+    </message>
+    <message>
+        <source>Finds the column: %1</source>
+        <translation>算出第几列：%1</translation>
+    </message>
+    <message>
+        <source>Reads the curve: %1</source>
+        <translation>查曲线：%1</translation>
+    </message>
+    <message>
+        <source>Reads the map: %1</source>
+        <translation>查表：%1</translation>
+    </message>
+    <message>
+        <source>%1 = %2 (raw)</source>
+        <translation>%1 = %2（原始值）</translation>
+    </message>
+    <message>
+        <source>value at %1</source>
+        <translation>%1 处的数</translation>
+    </message>
+    <message>
+        <source>from the table: %1</source>
+        <translation>从这张表读：%1</translation>
+    </message>
+    <message>
+        <source>address of: %1</source>
+        <translation>取地址：%1</translation>
+    </message>
+    <message>
+        <source>Map lookup</source>
+        <translation>查表程序</translation>
+    </message>
+    <message>
+        <source>Subroutine</source>
+        <translation>子程序</translation>
+    </message>
+    <message numerus="yes">
+        <source>Subroutine that reads %n map(s)</source>
+        <translation>
+            <numerusform>子程序，会查 %n 张表</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>▸ Routine that finds the position on an axis</source>
+        <translation>▸ 在坐标上找位置的程序</translation>
+    </message>
+    <message>
+        <source>▸ Routine that reads a map</source>
+        <translation>▸ 查表的程序</translation>
+    </message>
+    <message>
+        <source>▸ Start of a subroutine</source>
+        <translation>▸ 子程序开头</translation>
+    </message>
+    <message>
+        <source>No instruction was found that reads “%1”. The program may calculate its address, or it is not used in this version.</source>
+        <translation>没找到读“%1”的指令。可能是程序算出来的地址，也可能这个版本没用到它。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n place(s) in the program use “%1”. The first one is selected, all are listed on the right.</source>
+        <translation>
+            <numerusform>程序里有 %n 处用到“%1”。已选中第一处，全部列在右边。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>There is no program at %1, and nothing was found that reads it.</source>
+        <translation>%1 处不是程序，也没找到读它的指令。</translation>
+    </message>
+    <message>
+        <source>%1 is data. The selected instruction reads it.</source>
+        <translation>%1 处是数据，选中的这条指令会读它。</translation>
+    </message>
+    <message>
+        <source>“%1” is neither an address in this ROM nor the name of a map.</source>
+        <translation>“%1”既不是这个 ROM 里的地址，也不是表名。</translation>
+    </message>
+    <message>
+        <source>Used by the program: %1</source>
+        <translation>谁在用：%1</translation>
+    </message>
+    <message>
+        <source>looks it up</source>
+        <translation>查表</translation>
+    </message>
+    <message>
+        <source>reads it directly</source>
+        <translation>直接读取</translation>
+    </message>
+    <message>
+        <source>reads from it as a table</source>
+        <translation>按表读取</translation>
+    </message>
+    <message>
+        <source>loads this number, maybe its address</source>
+        <translation>用到这个数，可能是它的地址</translation>
+    </message>
+    <message>
+        <source>in %1</source>
+        <translation>在子程序 %1 里</translation>
+    </message>
+    <message>
+        <source>nothing found</source>
+        <translation>没找到</translation>
+    </message>
+    <message numerus="yes">
+        <source>Subroutine %1 is called %n time(s)</source>
+        <translation>
+            <numerusform>子程序 %1 被调用 %n 处</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Maps it reads (%1)</source>
+        <translation>这段子程序查的表（%1）</translation>
+    </message>
+    <message>
+        <source>Jumps to this line</source>
+        <translation>跳到这一行的</translation>
+    </message>
+    <message>
+        <source>Go to %1</source>
+        <translation>跳到 %1</translation>
+    </message>
+    <message>
+        <source>Open map: %1</source>
+        <translation>打开表：%1</translation>
+    </message>
+    <message>
+        <source>Show the data in the hexdump</source>
+        <translation>在十六进制视图里看这份数据</translation>
+    </message>
+    <message>
+        <source>Show this place in the hexdump</source>
+        <translation>在十六进制视图里看这条指令</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>复制</translation>
     </message>
 </context>
 </TS>

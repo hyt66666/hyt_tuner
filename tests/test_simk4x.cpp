@@ -6,6 +6,7 @@
 #include "checksummanager.h"
 #include "ecu/Simk4x.h"
 #include "ecu/Simk4xMaps.h"
+#include "ecu/Simk4xProgram.h"
 #include "ecu/Simk4xMover.h"
 #include "ecu/Simk4xNames.h"
 #include "ecu/SiemensNames.h"
@@ -241,6 +242,19 @@ void testMaps()
     CHECK(maps.size() == 8, "nothing else" << maps.size());
     CHECK(Simk4xMaps::find(d).isEmpty() && ols::MapAutoDetect::scan(d, 0).isEmpty(), "unknown program: no maps rather than wrong ones");
 
+    // The same program, seen from the maps
+    using How = Simk4xProgram::How;
+    const Simk4xProgram program(d, routines);
+    const auto uses = [&](int address) { QVector<How> h; for (const auto &u : program.usesOf(address, 1)) h.append(u.how); return h; };
+    CHECK(program.isValid() && uses(0xA000) == QVector<How>{How::Lookup} && uses(0xA400).size() == 3, "who reads a map" << uses(0xA400).size());
+    CHECK(program.usesOf(0xA000, 32).size() == 1 && uses(0xA001).isEmpty(), "only from the start");
+    CHECK(uses(0x8802).size() == 1 && uses(0xA280) == QVector<How>{How::Number}, "an axis found once for two maps; an address that is lost" << uses(0x8802).size() << uses(0xA280).size());
+    const int reader = program.usesOf(0xA000, 1).first().at;
+    CHECK(program.line(program.rowAt(reader)).target == map1 && program.lookupAt(reader)->addresses == QVector<int>{0xA000}, "the call itself");
+    CHECK(program.isRoutine(map1) && program.callers(map1).contains(reader) && program.routineOf(map1 + 2) == map1, "callers");
+    CHECK(program.rows()[program.rowAt(map1)].sure && !program.rows()[program.rowAt(reader)].sure, "called or not");
+    CHECK(program.rowAt(0x7FFFE) == -1 && !Simk4xProgram(QByteArray(0x80000, 'x')).isValid(), "nothing there");
+
     // Units
     const auto unit = [&](const QVector<MapInfo> &defined, const Simk4xMaps::Axis &a) { return Simk4xMaps::Units(d, maps, defined).of(a); };
     CHECK(unit({}, cold).scaling.unit == QString::fromUtf8("°C") && !unit({}, cold).sure, "temperature from round numbers" << unit({}, cold).scaling.unit);
@@ -288,6 +302,13 @@ void testMaps()
         if (round % 5 == 0) for (int i = 0x20000; i < 0x60000; ++i) x[i] = char(rnd.bounded(256));
         for (const auto &m : Simk4xMaps::find(x, routines))
             CHECK(m.address >= 0x8060 && m.address + m.bytes * m.columns.count * qMax(1, m.rows.count) <= 0x10000, "inside the calibration");
+        if (round % 4) continue;
+        const Simk4xProgram p(x, routines);
+        for (int i = 0, end = 0; i < p.rows().size(); ++i) {
+            const auto l = p.line(i);
+            CHECK(l.at >= end && (l.at < 0x8000 || l.at >= 0x10000), "one after the other");
+            end = l.at + l.length;
+        }
     }
 }
 

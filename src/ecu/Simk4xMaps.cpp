@@ -70,12 +70,13 @@ int valueAt(const QByteArray &rom, int at, int bytes)
 class Tracer {
 public:
     Tracer(const QByteArray &rom, const QVector<Routine> &routines);
-    QVector<Simk4xMaps::Map> run();
+    Simk4xMaps::Trace run();
 
 private:
     void findPages();
     void step(const Instruction &in, State &s);
     void lookup(const Routine &r, const State &s);
+    QVector<Simk4xMaps::Axis> axes(const Routine &r, const State &s) const;
     int  pointer(quint64 v) const;                   // file offset in the calibration or -1
     std::optional<Simk4xMaps::Axis> axis(int header, int bytes, quint16 input) const;
     int  file(quint32 cpu) const { return int(cpu & quint32(m_rom.size() - 1)); }
@@ -178,6 +179,18 @@ void Tracer::lookup(const Routine &r, const State &s)
     }
 }
 
+// The axes a routine for rows or columns may be called with.
+QVector<Simk4xMaps::Axis> Tracer::axes(const Routine &r, const State &s) const
+{
+    const Values &from = m_pool[s.reg[13]];
+    const quint16 input = from.size() == 1 && (from[0] & kVariable) ? quint16(from[0]) : quint16(0);
+    QVector<Simk4xMaps::Axis> out;
+    for (const quint64 v : m_pool[s.reg[12]])
+        if (const int at = pointer(v); at >= 0)
+            if (const auto a = axis(at, r.bytes, input)) out.append(*a);
+    return out;
+}
+
 void Tracer::step(const Instruction &in, State &s)
 {
     const int high = in.op >> 4, low = in.op & 15, n = in.arg >> 4, m = in.arg & 15;
@@ -213,28 +226,26 @@ void Tracer::step(const Instruction &in, State &s)
     // CALLS
     if (const Routine *r = m_routines.value(file(quint32(in.arg) << 16 | in.operand))) {
         if (r->role == Role::Rows || r->role == Role::Columns) {
-            const Values &from = m_pool[s.reg[13]];
-            const quint16 input = from.size() == 1 && (from[0] & kVariable) ? quint16(from[0]) : quint16(0);
-            Values axes;
-            for (const quint64 v : m_pool[s.reg[12]]) {
-                const int at = pointer(v);
-                const auto a = at < 0 ? std::nullopt : axis(at, r->bytes, input);
-                if (!a) continue;
-                qsizetype i = m_axes.indexOf(*a);
-                if (i < 0) { i = m_axes.size(); m_axes.append(*a); }
-                axes.append(quint64(i));
+            Values found;
+            for (const Simk4xMaps::Axis &a : axes(*r, s)) {
+                qsizetype i = m_axes.indexOf(a);
+                if (i < 0) { i = m_axes.size(); m_axes.append(a); }
+                found.append(quint64(i));
             }
-            std::sort(axes.begin(), axes.end());
-            axes.erase(std::unique(axes.begin(), axes.end()), axes.end());
-            (r->role == Role::Rows ? s.rows : s.columns) = m_pool.add(axes);
+            std::sort(found.begin(), found.end());
+            found.erase(std::unique(found.begin(), found.end()), found.end());
+            (r->role == Role::Rows ? s.rows : s.columns) = m_pool.add(found);
         }
     }
     forgetScratch();
 }
 
-QVector<Simk4xMaps::Map> Tracer::run()
+Simk4xMaps::Trace Tracer::run()
 {
-    if (m_routines.isEmpty()) return {};
+    Simk4xMaps::Trace out;
+    std::copy(std::begin(m_page), std::end(m_page), out.page);
+    if (m_routines.isEmpty()) return out;
+    for (auto r = m_routines.cbegin(); r != m_routines.cend(); ++r) out.routines.insert(r.key(), **r);
     const int size = int(m_code.size());
     QVector<State> before(size);
     QVector<bool> reached(size, false);
@@ -294,18 +305,27 @@ QVector<Simk4xMaps::Map> Tracer::run()
         if (goesOn) arrive(index(next), s);
     }
     // Now that all paths are known, see what each lookup reads.
-    for (int i = 0; i < size; ++i)
-        if (const Instruction &in = m_code[i]; in.op == 0xDA)
-            if (const Routine *r = m_routines.value(file(quint32(in.arg) << 16 | in.operand)))
-                if (r->role == Role::Curve || r->role == Role::Map) lookup(*r, before[i]);
-
-    QVector<Simk4xMaps::Map> out;
+    for (int i = 0; i < size; ++i) {
+        const Instruction &in = m_code[i];
+        const Routine *r = in.op == 0xDA ? m_routines.value(file(quint32(in.arg) << 16 | in.operand)) : nullptr;
+        if (!r) continue;
+        Simk4xMaps::Lookup l{in.at, r->role, r->bytes, {}, {}};
+        if (r->role == Role::Curve || r->role == Role::Map) {
+            lookup(*r, before[i]);
+            for (const quint64 v : m_pool[before[i].reg[12]])
+                if (const int at = pointer(v); at >= 0) l.addresses.append(at);
+        } else {
+            l.axes = axes(*r, before[i]);
+            for (const Simk4xMaps::Axis &a : std::as_const(l.axes)) l.addresses.append(a.address);
+        }
+        out.lookups.append(l);
+    }
     for (const Votes &v : std::as_const(m_found)) {
         double best = 0;
         const Simk4xMaps::Map *winner = nullptr;
         for (const auto &[map, weight] : v.maps)
             if (weight > best + 1e-9) { best = weight; winner = &map; }
-        if (winner) out.append(*winner);
+        if (winner) out.maps.append(*winner);
     }
     return out;
 }
@@ -401,7 +421,7 @@ quint64 Simk4xMaps::fingerprint(const QByteArray &rom, int from, int length)
     return i == from + length ? h : 0;
 }
 
-QVector<Simk4xMaps::Map> Simk4xMaps::find(const QByteArray &rom, const QVector<Routine> &routines)
+Simk4xMaps::Trace Simk4xMaps::trace(const QByteArray &rom, const QVector<Routine> &routines)
 {
     return Tracer(rom, routines).run();
 }

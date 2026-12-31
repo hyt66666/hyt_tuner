@@ -144,6 +144,8 @@ set(SOURCES
     src/ecu/Simk4x.cpp
     src/ecu/Simk4xMover.cpp
     src/ecu/Simk4xMaps.cpp
+    src/ecu/C167.cpp
+    src/ecu/Simk4xProgram.cpp
     src/ecu/Simk4xNames.cpp
     src/ecu/SiemensNames.cpp
     src/ecu/Simk4xFixes.cpp
@@ -268,6 +270,7 @@ set(SOURCES
     src/io/vag/FrfExtractor.cpp
     src/frfimportdlg.cpp
     src/valuesearchdlg.cpp
+    src/disasmdlg.cpp
     src/edit/MapFingerprint.cpp
     src/edit/FindSimilarMapsDlg.cpp
     src/io/winols/WinOlsCatalogReader.cpp
@@ -353,6 +356,9 @@ set(HEADERS
     src/ecu/Simk4x.h
     src/ecu/Simk4xMover.h
     src/ecu/Simk4xMaps.h
+    src/ecu/C167.h
+    src/ecu/Simk4xProgram.h
+    src/disasmdlg.h
     src/ecu/Simk4xNames.h
     src/ecu/SiemensNames.h
     src/ecu/Simk4xFixes.h
@@ -776,6 +782,8 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
     src/io/ols/MapAutoDetect.cpp
     src/ecu/Simk4x.cpp
     src/ecu/Simk4xMaps.cpp
+    src/ecu/C167.cpp
+    src/ecu/Simk4xProgram.cpp
     src/ecu/Simk4xNames.cpp
     src/ecu/SiemensNames.cpp
     src/ecu/Simk4xFixes.cpp
@@ -784,7 +792,7 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
 )
 target_include_directories(rx14_editcore PUBLIC src)
 target_link_libraries(rx14_editcore PUBLIC Qt6::Core Qt6::Gui)
-foreach(core batchedit axisedit changetransfer mapoverlay safetycheck tunereport customers mapdetect deflibrary mappurpose edittools romhistory)
+foreach(core batchedit axisedit changetransfer mapoverlay safetycheck tunereport customers mapdetect deflibrary mappurpose edittools romhistory disasm)
     add_executable(test_${core} tests/test_${core}.cpp tests/testutil.h)
     target_link_libraries(test_${core} PRIVATE rx14_editcore)
     add_test(NAME ${core} COMMAND test_${core})

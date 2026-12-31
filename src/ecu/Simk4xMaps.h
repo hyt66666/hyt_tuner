@@ -45,7 +45,24 @@ public:
     static quint64 fingerprint(const QByteArray &rom, int from, int length);
 
     // By address.  Empty if the ROM has none of the routines.
-    static QVector<Map> find(const QByteArray &rom, const QVector<Routine> &routines = knownRoutines());
+    static QVector<Map> find(const QByteArray &rom, const QVector<Routine> &routines = knownRoutines())
+    { return trace(rom, routines).maps; }
+
+    // The same with the places in the program it was seen at.
+    struct Lookup {
+        int  call = 0;                   // file offset of the instruction
+        Role role = Role::Rows;
+        int  bytes = 1;
+        QVector<int>  addresses;         // of the maps or axes it reads, several if the program chooses
+        QVector<Axis> axes;              // for Role::Rows and Role::Columns, in the same order
+    };
+    struct Trace {
+        QVector<Map>         maps;
+        QVector<Lookup>      lookups;    // by call
+        QHash<int, Routine>  routines;   // by file offset, those of this ROM
+        int page[4] = {-1, -1, -1, -1};  // file offset the data page pointers show, -1: not the calibration
+    };
+    static Trace trace(const QByteArray &rom, const QVector<Routine> &routines = knownRoutines());
 
     struct Unit {
         CompuMethod scaling;

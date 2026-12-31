@@ -46,6 +46,7 @@
 #include "kpimportdlg.h"
 #include "frfimportdlg.h"
 #include "valuesearchdlg.h"
+#include "disasmdlg.h"
 #include "createmapdlg.h"
 #include "mappropertiesdlg.h"
 #include "folderpropertiesdlg.h"
@@ -1605,6 +1606,7 @@ void MainWindow::buildLeftPanel()
         QAction *actPurpose = nullptr;
         QAction *actEditAxis      = nullptr;
         QAction *actShowLog       = nullptr;
+        QAction *actShowCode      = nullptr;
         QAction *actDeleteMap     = nullptr;
         Project *menuMapProject   = nullptr;
         MapInfo menuMap;
@@ -1656,6 +1658,8 @@ void MainWindow::buildLeftPanel()
                         actClearComment = menu.addAction(tr("Clear Comment"));
                     actEditAxis = menu.addAction(tr("Edit axis…"));
                     actShowLog  = menu.addAction(tr("Show log on this map…"));
+                    if (menuMapProject && DisasmDlg::isSupported(menuMapProject->currentData))
+                        actShowCode = menu.addAction(tr("Show the program that reads it…"));
                     if (MapPurpose::isOpen(menuMap))
                         actPurpose = menu.addAction(tr("Confirm purpose…"));
                     actMapProperties = menu.addAction(tr("Properties…"));
@@ -1818,6 +1822,10 @@ void MainWindow::buildLeftPanel()
         if (actShowLog && chosen == actShowLog) {
             openProject(menuMapProject);
             overlayLogOnMap(&menuMap);
+            return;
+        }
+        if (actShowCode && chosen == actShowCode) {
+            showDisassembly(menuMapProject, &menuMap);
             return;
         }
         if (actEditAxis && chosen == actEditAxis) {
@@ -3343,6 +3351,7 @@ void MainWindow::retranslateUi()
         v->goToAddress(addr);
     });
     m_menuFind->addAction(tr("Find &Value…"), this, &MainWindow::actFindValue);
+    m_menuFind->addAction(tr("&Disassembly…"), this, [this]() { showDisassembly(activeProject()); });
     m_menuFind->addAction(tr("Find &Bytes or Text…"), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_F),
                           this, [this]() { findBytes(); });
     m_menuFind->addAction(tr("&Next Change"), QKeySequence(Qt::Key_F7),
@@ -10131,6 +10140,26 @@ void MainWindow::actFindValue()
         emit pv->project()->dataChanged();
         pv->goToMap(m);
     });
+    dlg->show();
+}
+
+void MainWindow::showDisassembly(Project *project, const MapInfo *map)
+{
+    if (!project || project->currentData.isEmpty()) {
+        QMessageBox::information(this, tr("Disassembly"), tr("Open a project with ROM data first."));
+        return;
+    }
+    if (!DisasmDlg::isSupported(project->currentData)) {
+        QMessageBox::information(this, tr("Disassembly"),
+            tr("Only the program of Siemens SIMK4x ECUs can be read so far. This ROM is not one of them."));
+        return;
+    }
+    auto *dlg = new DisasmDlg(project->currentData, project->maps + project->autoDetectedMaps, project->displayName(), this);
+    dlg->setAttribute(Qt::WA_DeleteOnClose);
+    const QPointer<Project> owner(project);
+    connect(dlg, &DisasmDlg::hexRequested, this, [this, owner](uint32_t a) { if (owner) showOffset(owner, a); });
+    connect(dlg, &DisasmDlg::mapRequested, this, [this, owner](const MapInfo &m) { if (owner) openMapViewer(owner, m); });
+    if (map) dlg->showReaders(*map);
     dlg->show();
 }
 
