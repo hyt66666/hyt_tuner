@@ -666,6 +666,7 @@ private:
     void actExportXdf();
     void transferChanges();
     void combineVersions();
+    void fixDefinitions();                          // known mistakes of public definitions
     void findBytes();
     void jumpToChange(bool forward);
     void showOffset(Project *project, uint32_t offset);   // file offset, in the hex and 2D view

@@ -9,11 +9,13 @@
 #include "ecu/Simk4xMover.h"
 #include "ecu/Simk4xNames.h"
 #include "ecu/SiemensNames.h"
+#include "ecu/Simk4xFixes.h"
 #include "purpose/MapPurpose.h"
 #include "io/ols/MapAutoDetect.h"
 #include "ecudetector.h"
 #include "io/XdfIo.h"
 #include <QCoreApplication>
+#include <QFile>
 #include <QRandomGenerator>
 #include <QtEndian>
 
@@ -373,6 +375,82 @@ void testNames()
     CHECK(MapPurpose::guess(QByteArray(0x10000, 0), {open, before}, ByteOrder::LittleEndian, "SIMK4x").isEmpty(), "only one side");
 }
 
+static void testFixes()
+{
+    const auto linear = [](double a, double b, const char *unit) {
+        CompuMethod c; c.type = CompuMethod::Type::Linear; c.linA = a; c.linB = b; c.unit = QString::fromUtf8(unit); return c;
+    };
+    const auto table = [&](const char *name, int columns, int rows, int bytes, const CompuMethod &scaling) {
+        MapInfo m;
+        m.name = name;
+        m.address = m.rawAddress = 0x9000;
+        m.dimensions = {columns, rows};
+        m.dataSize = bytes;
+        m.cellDataType = bytes == 1 ? 1 : 3;
+        m.length = columns * rows * bytes;
+        m.scaling = scaling;
+        m.hasScaling = true;
+        return m;
+    };
+    const auto axis = [](int address, int count, int bytes, const CompuMethod &c, const char *input) {
+        AxisInfo a;
+        a.hasPtsAddress = true; a.ptsAddress = uint32_t(address); a.ptsCount = count; a.ptsDataSize = bytes; a.ptsDataType = bytes == 1 ? 1 : 3;
+        a.scaling = c; a.hasScaling = !c.unit.isEmpty(); a.inputName = QString::fromUtf8(input);
+        return a;
+    };
+    const QString degrees = QString::fromUtf8("°");
+
+    // -2 from a signed byte, 10 cycles instead of 10.0007, a threshold that is not negative
+    MapInfo add = table("ID_TPS_GRD_ADD_PUR_AT__TCO", 6, 1, 1, linear(23.5276, -1500, "°/s")),
+            cycles = table("ID_CYCNR_IS__N", 4, 1, 1, linear(0.0398431, 0.04, "")),
+            rough = table("IP_THD_ER_AT__N__MAF", 6, 10, 2, linear(-0.999969, -1, "")),
+            fan = table("Radiator Fan Duty Cycle Map", 6, 10, 2, {}),
+            limit = table("IP_LAM_MIN__TCO", 6, 1, 2, linear(0.000953674, -31.25, "%")),
+            dashpot = table("IP_ISAPWM_DHP__N__TPS", 5, 7, 1, linear(0.390625, 0, "PWM percent")),
+            mine = table("ID_CYCNR_IS_MINE__N", 4, 1, 1, linear(3, 0.04, "x")),
+            own = table("Fan", 6, 10, 2, {}),
+            speed = table("IP_TPS_CYCNR_AE__N_32__TPS_GRD", 6, 6, 1, linear(0.996078, 1, ""));
+    speed.xAxis = axis(0x8c00, 6, 1, linear(11.7176, 0, "°/s"), "TPS_GRD");
+    dashpot.xAxis = axis(0x8b05, 5, 1, linear(0.390625, 0, "%"), "%");
+    dashpot.yAxis = axis(0x8afd, 7, 1, linear(32, 0, "RPM"), "RPM");
+    MapInfo level = table("ID_TCO_LAM_MIN__TCO_ST", 6, 1, 1, linear(0.75, -48, "°C")), start = level;
+    level.xAxis = axis(0x8f70, 6, 2, {}, "TCO_ST");
+    start.xAxis = axis(0x8f70, 6, 1, linear(0.75, -48, "°C"), "TCO_ST");
+    QVector<MapInfo> maps{add, cycles, rough, fan, limit, dashpot, mine, own, level, start, speed};
+    const QStringList fixed = Simk4xFixes::apply(maps);
+    CHECK(fixed.size() == 9, "corrected" << fixed);
+    CHECK(maps[0].dataSigned && maps[0].scaling.toPhysical(0) == 0 && std::fabs(maps[0].scaling.toPhysical(-2) + 23.4352) < 1e-6, "signed");
+    CHECK(std::fabs(maps[1].scaling.toPhysical(250) - 10) < 1e-9, "cycles" << maps[1].scaling.toPhysical(250));
+    CHECK(maps[2].scaling.toPhysical(5600) == 5600, "threshold" << maps[2].scaling.toPhysical(5600));
+    CHECK(maps[3].name == "IP_THD_ER__N__MAF" && !maps[3].description.isEmpty() && SiemensNames::of(maps[3]) == maps[3].name, "not a fan" << maps[3].name);
+    CHECK(std::fabs(maps[4].scaling.toPhysical(32768)) < 1e-9 && std::fabs(maps[4].scaling.toPhysical(19661) + 20) < 0.01, "limits" << maps[4].scaling.toPhysical(19661));
+    CHECK(maps[5].xAxis.scaling.unit == degrees && maps[5].xAxis.scaling.toPhysical(128) == 60 && maps[5].scaling.unit == "%", "throttle" << maps[5].xAxis.scaling.unit);
+    CHECK(maps[5].xAxis.inputName != "%" && maps[5].yAxis.inputName != "RPM" && maps[5].yAxis.scaling.linA == 32, "axis names" << maps[5].xAxis.inputName);
+    CHECK(maps[6].scaling.linA == 3 && maps[6].scaling.unit == "x" && maps[7].name == "Fan", "own ones stay");
+    CHECK(maps[8].name != start.name && maps[8].xAxis.scaling.unit == "%" && maps[9].name == start.name, "fuel level" << maps[8].name);
+    CHECK(maps[10].xAxis.scaling.unit == QString::fromUtf8("°/s") && maps[10].scaling.toPhysical(39) == 39, "throttle speed" << maps[10].xAxis.scaling.unit);
+    for (const MapInfo &m : maps) CHECK(m.address == 0x9000 && m.length == m.dimensions.x * m.dimensions.y * m.dataSize, "place of" << m.name);
+    CHECK(Simk4xFixes::apply(maps).isEmpty(), "twice changes nothing");
+
+    // What they are for
+    const auto automatic = SiemensNames::purpose(rough, "zh"), manual = SiemensNames::purpose(maps[3], "zh");
+    CHECK(!automatic.title.isEmpty() && automatic.title != manual.title && automatic.text.left(10) == manual.text.left(10), "gearboxes" << automatic.title << manual.title);
+    CHECK(!SiemensNames::purpose(table("RPM Hard Limit", 1, 1, 1, {}), "zh").text.isEmpty(), "own name");
+    CHECK(!SiemensNames::purpose(maps[8], "zh").text.isEmpty() && SiemensNames::purpose(maps[8], "zh").title != SiemensNames::purpose(limit, "zh").title, "renamed");
+    CHECK(SiemensNames::purpose(own, "zh").title.isEmpty() && SiemensNames::purpose(rough, "xx").title.isEmpty() && SiemensNames::purpose(rough).title.isEmpty(), "no text");
+    QFile f(":/maps_zh.tsv");
+    CHECK(f.open(QIODevice::ReadOnly), "texts");
+    QSet<QString> seen;
+    const auto lines = QString::fromUtf8(f.readAll()).split('\n', Qt::SkipEmptyParts);
+    for (const QString &line : lines) {
+        if (line.startsWith('#')) continue;
+        const QStringList fields = line.split('\t');
+        CHECK(fields.size() == 3 && !fields[1].isEmpty() && !fields[2].isEmpty() && !seen.contains(fields[0]), "line" << line);
+        seen.insert(fields[0]);
+    }
+    for (const QString &key : std::as_const(seen)) if (key.startsWith('=')) CHECK(seen.contains(key.mid(1)), "text for" << key);
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
@@ -462,5 +540,6 @@ int main(int argc, char **argv)
     testMove();
     testMaps();
     testNames();
+    testFixes();
     return finish();
 }

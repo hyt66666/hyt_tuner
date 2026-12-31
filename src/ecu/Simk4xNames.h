@@ -47,6 +47,7 @@ public:
     struct Applied {
         int         sure = 0, resized = 0, group = 0;         // new definitions
         QStringList completed;                                // had no unit or axis yet
+        QStringList fixed;                                    // had one of the known mistakes
         int         unnamed = 0;                              // maps of this ROM without a name
         int         total() const { return sure + resized + group; }
     };

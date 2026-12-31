@@ -28,6 +28,12 @@ public:
     static QString explain(const QString &name, bool withAxes = true);
     static QString group(const QString &name);              // translated, for a folder
 
+    // What the map is for, in plain words: a short title and a few sentences.
+    // From resources/maps_<language>.tsv; empty if there is none in the language
+    // of the program.  Also knows the maps with a name of their own.
+    struct Purpose { QString title, text; };
+    static Purpose purpose(const MapInfo &m, QString language = {});
+
     static QStringList words(const QString &name);          // ISAPWM, DHP, AT
     static QStringList axes(const QString &name);           // N, TPS
 

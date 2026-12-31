@@ -6,6 +6,7 @@
 #include "SiemensNames.h"
 #include "io/ols/MapAutoDetect.h"
 
+#include <QFile>
 #include <QHash>
 #include <QRegularExpression>
 #include <cmath>
@@ -239,8 +240,8 @@ constexpr Scale kAxes[] = {
     {"TOIL", 1, 0.75, -48, "°C"},             {"MAF", 1, 5.4258, 0, "mg/stroke"},
     {"MAF", 2, 0.021194781, 0, "mg/stroke"},  {"MAF_KGH", 2, 0.25, 0, "kg/h"},
     {"MAF_FAC", 1, 0.0078125, 0, "×"},        {"MAF_ALTI", 1, 5.4258, 0, "mg/stroke"},
-    {"MAF_RATIO", 1, 0.00390625, 0, "×"},     {"TPS", 1, 0.46862745, 0, "°"},
-    {"TPS_VIM", 1, 0.390625, 0, "%"},         {"TPS_GRD", 1, 11.7176, 0, "°/s"},
+    {"MAF_RATIO", 1, 0.00390625, 0, "×"},     {"TPS", 1, 0.46875, 0, "°"},
+    {"TPS_VIM", 1, 0.46875, 0, "°"},         {"TPS_GRD", 1, 11.7176, 0, "°/s"},
     {"AMP", 2, 0.0829187, 0, "hPa"},          {"VB", 1, 0.1016, 0, "V"},
     {"VS", 1, 1, 0, "km/h"},                  {"GR_MT", 1, 1, 0, ""},
     {"T_AST", 2, 0.1, 0, "s"},                {"TI_MV", 2, 0.004, 0, "ms"},
@@ -325,6 +326,42 @@ QString SiemensNames::explain(const QString &name, bool withAxes)
     QStringList by;
     if (withAxes) for (const QString &a : axes(name)) by << (axis(a, 0).name.isEmpty() ? a : axis(a, 0).name);
     return by.isEmpty() ? s : tr("%1, by %2").arg(s, by.join(QStringLiteral(" × ")));
+}
+
+SiemensNames::Purpose SiemensNames::purpose(const MapInfo &m, QString language)
+{
+    if (language.isEmpty()) language = tr("en", "language of the file with the purposes of maps");
+    static QMutex mutex;                                         // also asked by worker threads
+    static QHash<QString, QHash<QString, Purpose>> files;
+    QMutexLocker locker(&mutex);
+    auto file = files.constFind(language);
+    if (file == files.cend()) {
+        QHash<QString, Purpose> all;
+        QFile f(QStringLiteral(":/maps_%1.tsv").arg(language));
+        if (f.open(QIODevice::ReadOnly)) {
+            const QStringList lines = QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'));
+            for (const QString &line : lines) {
+                const QStringList fields = line.split(QLatin1Char('\t'));
+                if (!line.startsWith(QLatin1Char('#')) && fields.size() >= 3) all.insert(fields[0], {fields[1], fields[2]});
+            }
+        }
+        file = files.insert(language, all);
+    }
+    if (file->isEmpty()) return {};
+    if (const auto own = file->constFind(m.name); own != file->cend()) return *own;
+    const QString name = of(m).section(QStringLiteral("__"), 0, 0);
+    if (name.isEmpty()) return {};
+    // One for the automatic, one for the manual gearbox: the same text, and which it is.
+    const auto with = [&](const QString &key, const char *gearbox) {
+        Purpose p = file->value(key);
+        const Purpose which = file->value(QLatin1String(gearbox));
+        if (p.title.isEmpty() || which.title.isEmpty()) return p;
+        return Purpose{which.title.arg(p.title), p.text + which.text};
+    };
+    if (file->contains(name)) return with(name, file->contains(QLatin1Char('=') + name) ? "@manual" : "");
+    QStringList parts = name.split(QLatin1Char('_'));
+    if (!parts.removeAll(QStringLiteral("AT"))) return {};
+    return with(parts.join(QLatin1Char('_')), "@automatic");
 }
 
 QString SiemensNames::group(const QString &name)

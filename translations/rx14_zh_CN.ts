@@ -4125,6 +4125,34 @@ Remember to save the project and export the ROM.</source>
 </context>
 <context>
     <name>MainWindow</name>
+    <message numerus="yes">
+        <source>Known mistakes of public definitions were corrected in %n of them.</source>
+        <translation>
+            <numerusform>其中 %n 个有公开定义里的已知错误，已经修正。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Fi&amp;x Known Definition Mistakes</source>
+        <translation>修正已知的定义错误(&amp;X)</translation>
+    </message>
+    <message>
+        <source>Fix Definitions</source>
+        <translation>修正定义</translation>
+    </message>
+    <message>
+        <source>Mistakes are only known for the definitions of Siemens SIMK4x ECUs.</source>
+        <translation>目前只收录了 Siemens SIMK4x 的定义错误。</translation>
+    </message>
+    <message>
+        <source>None of the known mistakes was found.</source>
+        <translation>没有发现已知的定义错误。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n definition(s) were corrected: names, units, scalings or axes. The ROM is unchanged.</source>
+        <translation>
+            <numerusform>修正了 %n 个定义的名字、单位、换算或坐标轴。ROM 没有改动。</numerusform>
+        </translation>
+    </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2446"/>
         <location filename="../src/mainwindow.cpp" line="2971"/>
@@ -8826,6 +8854,10 @@ Choose No for a customer: with the tables, anyone can copy your tune.</source>
 </context>
 <context>
     <name>MapEditorView</name>
+    <message>
+        <source>All cells have the same value here.</source>
+        <translation>这份 ROM 里整张表都是同一个值。</translation>
+    </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="286"/>
         <source>Map</source>
@@ -16531,7 +16563,51 @@ Maximum %4 at %5 s</source>
     </message>
 </context>
 <context>
+    <name>Simk4xFixes</name>
+    <message>
+        <source>Transmission oil temperature</source>
+        <translation>变速箱油温</translation>
+    </message>
+    <message>
+        <source>Mixture (lambda)</source>
+        <translation>混合气（λ）</translation>
+    </message>
+    <message>
+        <source>Share still to go</source>
+        <translation>剩余比例</translation>
+    </message>
+    <message>
+        <source>Air since the fuel cut-off</source>
+        <translation>断油后累计空气量</translation>
+    </message>
+    <message>
+        <source>Air mass flow</source>
+        <translation>进气流量</translation>
+    </message>
+    <message>
+        <source>Known as “Radiator Fan Duty Cycle Map”, which is wrong: it has the place, the size and the axes of the threshold for misfire detection.</source>
+        <translation>流传的定义叫它“Radiator Fan Duty Cycle Map”（风扇占空比表），是错的：位置、大小和坐标轴都是失火判断门槛。</translation>
+    </message>
+    <message>
+        <source>Its name in other versions does not fit here: the ECU looks it up with the fuel tank level.</source>
+        <translation>按别的版本搬来的名字在这里对不上：ECU 是用油箱液位查这张表的。</translation>
+    </message>
+    <message>
+        <source>Value from another map (unit unknown)</source>
+        <translation>另一张表算出来的值（单位不明）</translation>
+    </message>
+    <message>
+        <source>Air flow meter voltage</source>
+        <translation>空气流量计电压</translation>
+    </message>
+</context>
+<context>
     <name>SiemensNames</name>
+    <message>
+        <source>en</source>
+        <comment>language of the file with the purposes of maps</comment>
+        <translation>zh</translation>
+    </message>
     <message>
         <source>Basic ignition angle</source>
         <translation>基本点火提前角</translation>

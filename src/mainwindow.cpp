@@ -74,6 +74,7 @@
 #include "ecu/Simk4xMaps.h"
 #include "ecu/Simk4xMover.h"
 #include "ecu/Simk4xNames.h"
+#include "ecu/Simk4xFixes.h"
 #include "ecu/SiemensNames.h"
 #include "romparser.h"
 #include "mappackdlg.h"
@@ -3133,6 +3134,7 @@ void MainWindow::retranslateUi()
     m_menuProject->addSeparator();
     m_menuProject->addAction(m_actAddVersion);
     m_menuProject->addAction(m_actToggleHistory);
+    m_menuProject->addAction(tr("Fi&x Known Definition Mistakes"), this, [this]() { fixDefinitions(); });
     m_menuProject->addAction(tr("Com&bine Versions…"), this, [this]() { combineVersions(); });
     {
         // Sprint H — Open Version in new window submenu (dynamic).
@@ -5651,10 +5653,12 @@ void MainWindow::refreshProjectTreeNow()
             }
             // The words first: few people can read the abbreviations.
             const QString siemens = SiemensNames::of(m);
-            if (const QString text = SiemensNames::explain(siemens, false); !text.isEmpty())
+            const auto use = SiemensNames::purpose(m);
+            if (!use.title.isEmpty()) displayName = use.title + QStringLiteral("  ") + m.name;
+            else if (const QString text = SiemensNames::explain(siemens, false); !text.isEmpty())
                 displayName = m.name.startsWith(siemens, Qt::CaseInsensitive) ? text + QStringLiteral("  ") + m.name
                                                                              : m.name + QStringLiteral("  ") + text;
-            if (AppConfig::instance().showLongMapNames
+            if (AppConfig::instance().showLongMapNames && use.title.isEmpty()
                 && !m.description.isEmpty() && m.description != m.name)
                 displayName += "  " + m.description.simplified();      // one line per map
             if (changed)                displayName.prepend("\u25cf ");
@@ -5692,7 +5696,8 @@ void MainWindow::refreshProjectTreeNow()
             if (!isLargeProject) {
                 QString tip = m.name;
                 if (tx)  tip += "\n" + tx->translation;
-                if (!siemens.isEmpty()) tip += QLatin1Char('\n') + SiemensNames::explain(siemens);
+                if (!use.title.isEmpty()) tip += QLatin1Char('\n') + use.title + QLatin1Char('\n') + use.text;
+                else if (!siemens.isEmpty()) tip += QLatin1Char('\n') + SiemensNames::explain(siemens);
                 if (!m.description.isEmpty() && m.description != m.name)
                     tip += "\n\n" + m.description;
                 if (!purpose.reasons.isEmpty())
@@ -7299,8 +7304,10 @@ void MainWindow::openMapEditor(const QByteArray &romData, const MapInfo &map,
         connect(ov, &MapEditorView::purposeRequested, this, [this, ov, target = QPointer<Project>(project)] {
             if (target) confirmPurpose(target, ov->map());
         });
+        const QString use = SiemensNames::purpose(displayMap).title;
         const QString desc = displayMap.description.simplified();
-        QString title = desc.isEmpty() || desc == displayMap.name
+        QString title = !use.isEmpty() ? use + QStringLiteral("  \u2014  ") + displayMap.name
+                        : desc.isEmpty() || desc == displayMap.name
                           ? displayMap.name
                           : displayMap.name + QStringLiteral("  \u2014  ") + desc;
         ov->setWindowTitle(title);
@@ -10190,6 +10197,7 @@ void MainWindow::takeOverNames(Project &project, const QString &version, const Q
     if (result.resized) text << tr("%n of them have another size than in %1. Check their values before you change them.", "", result.resized).arg(version);
     if (result.group) text << tr("%n belong to a group whose members cannot be told apart. They are named after the group.", "", result.group);
     if (!result.completed.isEmpty()) text << tr("Missing units and axes were filled in for %n of your own definitions.", "", int(result.completed.size()));
+    if (!result.fixed.isEmpty()) text << tr("Known mistakes of public definitions were corrected in %n of them.", "", int(result.fixed.size()));
     if (result.unnamed) text << tr("%n map(s) stay without a name. What lies next to them tells what they are about.", "", result.unnamed);
     QMessageBox::information(this, tr("Import XDF"), text.join(QStringLiteral("\n\n")));
 }
@@ -10797,6 +10805,31 @@ void MainWindow::jumpToChange(bool forward)
             break;
         }
     statusBar()->showMessage(tr("Changed at 0x%1").arg(at, 6, 16, QLatin1Char('0')) + where, 8000);
+}
+
+void MainWindow::fixDefinitions()
+{
+    Project *project = activeProject();
+    if (!project) return;
+    const QByteArray &rom = project->originalData.isEmpty() ? project->currentData : project->originalData;
+    const QString title = tr("Fix Definitions");
+    if (!Simk4x::identify(rom).ok) {
+        QMessageBox::information(this, title, tr("Mistakes are only known for the definitions of Siemens SIMK4x ECUs."));
+        return;
+    }
+    const QStringList fixed = Simk4xFixes::apply(project->maps);
+    if (fixed.isEmpty()) {
+        QMessageBox::information(this, title, tr("None of the known mistakes was found."));
+        return;
+    }
+    project->modified = true;
+    emit project->dataChanged();
+    runMapAutoDetectOnImport(project);
+    QMessageBox box(QMessageBox::Information, title,
+                    tr("%n definition(s) were corrected: names, units, scalings or axes. The ROM is unchanged.", "", int(fixed.size())),
+                    QMessageBox::Ok, this);
+    box.setDetailedText(fixed.join(QLatin1Char('\n')));
+    box.exec();
 }
 
 void MainWindow::combineVersions()

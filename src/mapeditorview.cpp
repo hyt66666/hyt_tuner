@@ -6,6 +6,7 @@
 
 #include "mapeditorview.h"
 #include "ecu/SiemensNames.h"
+#include "edit/MapGrid.h"
 #include "mapcelldelegate.h"
 #include "bezel.h"
 #include "icons.h"
@@ -964,8 +965,9 @@ void MapEditorView::showMap(const QByteArray &romData, const MapInfo &map,
     }
 
     // Window title
-    QString display = map.description.isEmpty() ? map.name
-                    : QString("%1  —  %2").arg(map.name, map.description.simplified());
+    // What it is for says more than where the name comes from.
+    const QString use = SiemensNames::purpose(map).title, about = use.isEmpty() ? map.description.simplified() : use;
+    QString display = about.isEmpty() ? map.name : QString("%1  —  %2").arg(map.name, about);
     auto unitStr = [](const AxisInfo &ax) -> QString {
         if (ax.inputName.isEmpty() || ax.inputName == "NO_INPUT_QUANTITY") return {};
         QString s = ax.inputName;
@@ -1027,7 +1029,14 @@ bool MapEditorView::displaysMap(const MapInfo &map) const
 void MapEditorView::setPurpose(const MapPurpose::Guess &guess)
 {
     if (!MapPurpose::isOpen(m_map)) {                 // a name few people can read
-        const QString text = SiemensNames::explain(SiemensNames::of(m_map));
+        const auto purpose = SiemensNames::purpose(m_map);
+        QString text = purpose.title.isEmpty() ? SiemensNames::explain(SiemensNames::of(m_map))
+                                               : purpose.title + QStringLiteral("  ·  ") + purpose.text;
+        if (!text.isEmpty() && m_map.dimensions.x * m_map.dimensions.y > 1) {
+            const auto cells = mapgrid::load(m_data, m_map, m_byteOrder);
+            if (cells.isValid() && std::all_of(cells.v.cbegin(), cells.v.cend(), [&](double v) { return v == cells.v.first(); }))
+                text += QStringLiteral("  ·  ") + tr("All cells have the same value here.");
+        }
         m_purposeLabel->setText(text);
         m_purposeButton->hide();
         m_purposeBar->setVisible(!text.isEmpty());
@@ -1153,7 +1162,9 @@ void MapEditorView::previewScalingFormat(const QString &format)
 void MapEditorView::previewMapUpdate(const MapInfo &preview)
 {
     m_map = preview;
-    setWindowTitle(tr("%1 — %2").arg(m_map.name).arg(m_map.description.isEmpty() ? m_map.type : m_map.description.simplified()));
+    const QString use = SiemensNames::purpose(m_map).title;
+    setWindowTitle(!use.isEmpty() ? tr("%1 — %2").arg(use, m_map.name)
+                                  : tr("%1 — %2").arg(m_map.name).arg(m_map.description.isEmpty() ? m_map.type : m_map.description.simplified()));
     buildTable();
 }
 

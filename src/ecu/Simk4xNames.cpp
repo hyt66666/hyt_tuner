@@ -5,6 +5,7 @@
 
 #include "Simk4xNames.h"
 #include "SiemensNames.h"
+#include "Simk4xFixes.h"
 #include "edit/MapGrid.h"
 
 #include <QHash>
@@ -377,6 +378,7 @@ Simk4xNames::Applied Simk4xNames::apply(const QByteArray &rom, const QVector<Map
         }
         defined.append(m);
     }
+    out.fixed = Simk4xFixes::apply(defined);
     for (const Map &m : maps) out.unnamed += !named.contains(m.address) && !existing.contains(m.address);
     return out;
 }
