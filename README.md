@@ -58,6 +58,7 @@
 - Map pack import/export for sharing calibrations
 - Patch creation and management (`.rxpatch`)
 - **Disassembly window** (Siemens SIMK4x): instructions with plain explanations, follow calls, find the code that reads a map
+- **Mercedes ME9.7 recognition**: big-endian byte order, block checksums checked and corrected (two trailing check values are reported, not corrected)
 
 ### Project Management
 

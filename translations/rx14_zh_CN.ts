@@ -4126,6 +4126,10 @@ Remember to save the project and export the ROM.</source>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>The checksum has been corrected.</source>
+        <translation>校验和已修正。</translation>
+    </message>
+    <message>
         <source>&amp;Disassembly…</source>
         <translation>反汇编(&amp;D)…</translation>
     </message>
@@ -18019,6 +18023,33 @@ Maximum %4 at %5 s</source>
     <message>
         <source>Copy</source>
         <translation>复制</translation>
+    </message>
+</context>
+<context>
+    <name>BoschMe97</name>
+    <message>
+        <source>The checksum table of this ECU was not found.</source>
+        <translation>没有找到这款 ECU 的校验和表。</translation>
+    </message>
+    <message>
+        <source>%1: valid (%2)</source>
+        <translation>%1：正确（%2）</translation>
+    </message>
+    <message>
+        <source>%1: stored %2, should be %3</source>
+        <translation>%1：存的是 %2，应该是 %3</translation>
+    </message>
+    <message>
+        <source>None of the block sums is valid, so it is not certain that this file uses the known algorithm. Nothing was changed.</source>
+        <translation>所有分段校验都不对，无法确定这个文件用的是已知的算法，所以什么都没改。</translation>
+    </message>
+    <message>
+        <source>This file holds only the calibration, not the program code. It cannot bring back an ECU that no longer starts.</source>
+        <translation>这个文件只有标定数据，没有程序。电脑刷坏后，光靠它救不回来。</translation>
+    </message>
+    <message>
+        <source>The ECU stores two more check values at %1 (%2 and %3). What they cover is not known, so they are neither checked nor corrected here. Flash only with a tool that corrects the checksums of the ME9.7 itself.</source>
+        <translation>在 %1 处还有两个校验值（%2 和 %3），不知道它们管哪一段，所以这里既不检查也不修正。刷写时请用自己会修正 ME9.7 校验和的工具。</translation>
     </message>
 </context>
 </TS>

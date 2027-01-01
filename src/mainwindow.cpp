@@ -71,6 +71,7 @@
 #include "apiclient.h"
 #include "accountwidget.h"
 #include "ecudetector.h"
+#include "ecu/BoschMe97.h"
 #include "ecu/Simk4x.h"
 #include "ecu/Simk4xMaps.h"
 #include "ecu/Simk4xMover.h"
@@ -9378,6 +9379,13 @@ static ChecksumDllInfo checksumPickDll(Project* proj, QWidget* parent, const QSt
     return dlg.selectedDll();
 }
 
+// What the user should know about the file beyond its checksum, as paragraphs.
+static QString checksumRemarks(const QByteArray &rom)
+{
+    const QStringList remarks = BoschMe97::remarks(rom);
+    return remarks.isEmpty() ? QString() : QStringLiteral("\n\n") + remarks.join(QStringLiteral("\n\n"));
+}
+
 void MainWindow::actVerifyChecksum()
 {
     auto *proj = activeProject();
@@ -9393,7 +9401,8 @@ void MainWindow::actVerifyChecksum()
     switch (result) {
     case ChecksumResult::OK:
         QMessageBox::information(this, tr("Verify Checksum"),
-            tr("✓ Checksum OK\n\nECU: %1\nAlgorithm: %2\n\nAll checksum blocks are valid and match.").arg(proj->ecuType, dll.description));
+            tr("✓ Checksum OK\n\nECU: %1\nAlgorithm: %2\n\nAll checksum blocks are valid and match.").arg(proj->ecuType, dll.description)
+                + checksumRemarks(proj->currentData));
         statusBar()->showMessage(
             tr("Checksum OK — %1 (%2)").arg(proj->ecuType, dll.description), 5000);
         break;
@@ -9440,6 +9449,8 @@ void MainWindow::actCorrectChecksum()
         // confirmed user intent; no need for a follow-up "OK done" modal.
         statusBar()->showMessage(
             tr("Checksum corrected and verified — %1 (%2)").arg(proj->ecuType, dll.description), 5000);
+        if (const QString remarks = checksumRemarks(romCopy); !remarks.isEmpty())
+            QMessageBox::information(this, tr("Correct Checksum"), tr("The checksum has been corrected.") + remarks);
         break;
     case ChecksumResult::Unsupported:
         QMessageBox::information(this, tr("Correct Checksum"),
@@ -9547,14 +9558,15 @@ void MainWindow::runSafetyCheck()
         checksum = F{S::Warning, tr("The checksum could not be verified: %1").arg(err)};
         break;
     }
+    QVector<F> whole{checksum};
+    for (const QString &remark : BoschMe97::remarks(p->currentData)) whole << F{S::Warning, remark};
     if (p->maps.isEmpty()) {
-        SafetyCheckDlg dlg(p->originalData, p->currentData, {}, p->byteOrder,
-            {checksum, F{S::Warning, tr("The project has no maps, so no values can be checked")}},
-            false, this);
+        whole << F{S::Warning, tr("The project has no maps, so no values can be checked")};
+        SafetyCheckDlg dlg(p->originalData, p->currentData, {}, p->byteOrder, whole, false, this);
         dlg.exec();
         return;
     }
-    SafetyCheckDlg dlg(p->originalData, p->currentData, p->maps, p->byteOrder, {checksum}, false, this);
+    SafetyCheckDlg dlg(p->originalData, p->currentData, p->maps, p->byteOrder, whole, false, this);
     dlg.exec();
 }
 
@@ -9591,7 +9603,8 @@ bool MainWindow::confirmChecksumBeforeExport(Project *proj, QByteArray &data)
     box.setInformativeText(
         tr("ECU: %1\nAlgorithm: %2\n\n"
            "Correct the checksum before exporting? Flashing a ROM with an "
-           "invalid checksum can be rejected by the ECU.").arg(ecuName, dll.description));
+           "invalid checksum can be rejected by the ECU.").arg(ecuName, dll.description)
+        + checksumRemarks(data));
     QPushButton *correctBtn = box.addButton(tr("Correct && Export"), QMessageBox::AcceptRole);
     QPushButton *anywayBtn  = box.addButton(tr("Export Anyway"),     QMessageBox::DestructiveRole);
     box.addButton(QMessageBox::Cancel);

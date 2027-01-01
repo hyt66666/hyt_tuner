@@ -142,6 +142,7 @@ set(SOURCES
     src/communityupdatechecker.h
     src/ecudetector.cpp
     src/ecu/Simk4x.cpp
+    src/ecu/BoschMe97.cpp
     src/ecu/Simk4xMover.cpp
     src/ecu/Simk4xMaps.cpp
     src/ecu/C167.cpp
@@ -354,6 +355,7 @@ set(HEADERS
     src/aifunctionsdlg.h
     src/ecudetector.h
     src/ecu/Simk4x.h
+    src/ecu/BoschMe97.h
     src/ecu/Simk4xMover.h
     src/ecu/Simk4xMaps.h
     src/ecu/C167.h
@@ -694,6 +696,7 @@ endif()
 add_executable(test_mapdetect_corpus tests/test_mapdetect_corpus.cpp
     src/io/ols/MapAutoDetect.cpp
     src/ecu/Simk4x.cpp
+    src/ecu/BoschMe97.cpp
     src/ecu/Simk4xMaps.cpp
     src/edit/MapGrid.cpp
     src/mapvaluecodec.cpp
@@ -745,6 +748,7 @@ add_executable(test_checksum_correct tests/test_checksum_correct.cpp
     src/checksummanager.cpp
     src/checksummanager.h
     src/ecu/Simk4x.cpp
+    src/ecu/BoschMe97.cpp
 )
 target_include_directories(test_checksum_correct PRIVATE src)
 target_link_libraries(test_checksum_correct PRIVATE Qt6::Core)
@@ -781,6 +785,7 @@ add_library(rx14_editcore STATIC EXCLUDE_FROM_ALL
     src/datalog/MapOverlay.cpp
     src/io/ols/MapAutoDetect.cpp
     src/ecu/Simk4x.cpp
+    src/ecu/BoschMe97.cpp
     src/ecu/Simk4xMaps.cpp
     src/ecu/C167.cpp
     src/ecu/Simk4xProgram.cpp
@@ -807,6 +812,16 @@ add_executable(test_simk4x tests/test_simk4x.cpp tests/testutil.h resources/reso
 )
 target_link_libraries(test_simk4x PRIVATE rx14_editcore)
 add_test(NAME simk4x COMMAND test_simk4x)
+
+# ── Bosch ME9.7: recognition and block sums ───────────────────────────────
+add_executable(test_boschme97 tests/test_boschme97.cpp tests/testutil.h
+    src/ecudetector.cpp
+    src/checksummanager.cpp
+    src/checksummanager.h
+    src/io/ols/EcuAutoDetect.cpp
+)
+target_link_libraries(test_boschme97 PRIVATE rx14_editcore)
+add_test(NAME boschme97 COMMAND test_boschme97)
 
 add_test(NAME mapdetect_corpus COMMAND test_mapdetect_corpus)
 add_test(NAME checksum_plugins COMMAND test_checksum_plugins)

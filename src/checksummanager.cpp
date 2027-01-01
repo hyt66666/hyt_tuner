@@ -1,6 +1,7 @@
 #include "checksummanager.h"
 #include "checksums/BoschMED17.h"
 #include "checksums/IChecksumPlugin.h"
+#include "ecu/BoschMe97.h"
 #include "ecu/Simk4x.h"
 #include <QCoreApplication>
 #include <QDir>
@@ -23,6 +24,7 @@ ChecksumManager* ChecksumManager::s_instance = nullptr;
 
 // Built in on every platform; there is no vendor DLL with this number.
 static constexpr int kDevSimk4x = 900;
+static constexpr int kDevMe97 = 79;
 
 ChecksumManager* ChecksumManager::instance() {
     if (!s_instance)
@@ -447,6 +449,9 @@ ChecksumDllInfo ChecksumManager::autoDetect(const QByteArray& rom, const QString
     if (Simk4x::identify(rom).ok)
         for (const auto& dll : m_dlls)
             if (dll.devNum == kDevSimk4x) return dll;
+    if (BoschMe97::identify(rom).ok)
+        for (const auto& dll : m_dlls)
+            if (dll.devNum == kDevMe97) return dll;
 
     // 1. Scan ROM for an embedded ASCII ECU identifier.
     if (!rom.isEmpty()) {
@@ -753,6 +758,14 @@ ChecksumResult ChecksumManager::verify(const QByteArray& rom, const ChecksumDllI
         }
         return ChecksumResult::Unsupported;
     }
+    if (dll.devNum == kDevMe97 && BoschMe97::identify(rom).ok) {
+        switch (BoschMe97::verify(rom, &errorMsg)) {
+        case BoschMe97::Status::OK:       return ChecksumResult::OK;
+        case BoschMe97::Status::Mismatch: return ChecksumResult::Mismatch;
+        case BoschMe97::Status::Unknown:  break;
+        }
+        return ChecksumResult::Unsupported;
+    }
 #ifdef Q_OS_WIN
     // Windows: strictly use the battle-tested vendor DLL bridge
     if (isHelperAvailable() && isDllAvailable(dll))
@@ -818,6 +831,8 @@ ChecksumResult ChecksumManager::correctUnverified(QByteArray& rom, const Checksu
     }
     if (dll.devNum == kDevSimk4x)
         return Simk4x::correct(rom, &errorMsg) ? ChecksumResult::OK : ChecksumResult::Error;
+    if (dll.devNum == kDevMe97 && BoschMe97::identify(rom).ok)
+        return BoschMe97::correct(rom, &errorMsg) ? ChecksumResult::OK : ChecksumResult::Error;
 #ifdef Q_OS_WIN
     // Windows: strictly use the battle-tested vendor DLL bridge
     if (isHelperAvailable() && isDllAvailable(dll))

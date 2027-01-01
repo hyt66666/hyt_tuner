@@ -5,6 +5,7 @@
  */
 
 #include "ecudetector.h"
+#include "ecu/BoschMe97.h"
 #include "ecu/Simk4x.h"
 #include <cstring>
 #include <cctype>
@@ -101,6 +102,15 @@ ECUDetection detectECU(const QByteArray &romData)
         best.family     = QStringLiteral("SIMK4x");
         best.identifier = QStringLiteral("SIMK4x %1").arg(simk.software);
         best.byteOrder  = ByteOrder::LittleEndian;
+        best.confident  = true;
+        return best;
+    }
+
+    if (const auto me97 = BoschMe97::identify(romData); me97.ok) {
+        best.family     = QStringLiteral("ME9");
+        best.identifier = QStringLiteral("ME9.7 %1").arg(me97.software);
+        best.baseAddr   = BoschMe97::kBase;
+        best.byteOrder  = ByteOrder::BigEndian;
         best.confident  = true;
         return best;
     }

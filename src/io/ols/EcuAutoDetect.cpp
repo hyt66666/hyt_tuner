@@ -5,6 +5,7 @@
  */
 
 #include "EcuAutoDetect.h"
+#include "../../ecu/BoschMe97.h"
 #include "../../ecu/Simk4x.h"
 
 #include <QHash>
@@ -434,6 +435,21 @@ EcuDetectionResult EcuAutoDetect::detect(const QByteArray &data)
         r.confidence    = 100;
         r.idBlockOffset = simk.calibration;
         r.rawIdBlock    = data.mid(simk.calibration, 0x60);
+        return r;
+    }
+
+    if (const auto me97 = BoschMe97::identify(data); me97.ok) {
+        r.ok            = true;
+        r.family        = QStringLiteral("ME9");
+        r.ecuVariant    = QStringLiteral(".7");
+        r.ecuName       = QStringLiteral("ME9.7");
+        r.detector      = QStringLiteral("signature");
+        r.detectorName  = QStringLiteral("Calibration header");
+        r.swNumber      = me97.software;
+        r.swVersion     = QStringLiteral("%1 %2").arg(me97.program, me97.customer).trimmed();
+        r.confidence    = 100;
+        r.idBlockOffset = 0x1C2140;
+        r.rawIdBlock    = data.mid(0x1C2140, 0x70);
         return r;
     }
 
