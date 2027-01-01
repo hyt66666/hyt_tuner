@@ -166,6 +166,47 @@ int main(int argc, char **argv)
         CHECK(r.found > 0.3, "found without records" << r.found);
     }
 
+    // A blank map must not swallow the record stored right behind it.
+    {
+        Builder b{{}, true, QRandomGenerator(7), {}};
+        for (int i = 0; i < 12; ++i) {
+            b.map({Words, true, true, 0});
+            b.align();
+            b.word(10); b.word(20);
+            for (int k = 0; k < 10; ++k) b.word(k * 1280);
+            for (int k = 0; k < 20; ++k) b.word(1200 + k * 1300);
+            b.rom += QByteArray(2 * 10 * 20, '\0');
+        }
+        int wide = 0, known = 0;
+        for (const auto &m : ols::MapAutoDetect::scan(b.rom, 0)) {
+            wide += m.cellBytes == 4;
+            known += b.truth.contains(m.romAddress);
+        }
+        CHECK(wide == 0, "blank maps read as 32 bits" << wide);
+        CHECK(known >= 11, "maps behind blank ones" << known << "of" << b.truth.size());
+    }
+
+    // The low byte of a 16-bit count is no record of its own.
+    {
+        Builder b{{}, true, QRandomGenerator(8), {}};
+        for (int i = 0; i < 40; ++i) b.map({Bytes, true, true, 0});
+        b.align();
+        const int begin = b.rom.size();
+        for (int i = 0; i < 12; ++i) {
+            b.word(12); b.word(8);
+            for (int k = 0; k < 12; ++k) b.word(6000 + k * 1700 + k * k * 17);
+            for (int k = 0; k < 8; ++k) b.word(13107 + k * 430 + k * k * 5);
+            b.rom += QByteArray(2 * 12 * 8, '\xff');
+        }
+        int curves = 0, maps = 0;
+        for (const auto &m : ols::MapAutoDetect::scan(b.rom, 0)) {
+            if (int(m.romAddress) < begin) continue;
+            curves += m.height == 1;
+            maps += m.width == 12 && m.height == 8;
+        }
+        CHECK(curves == 0 && maps == 12, "blank maps" << maps << "of 12, read as curves" << curves);
+    }
+
     // Nothing there: nothing may be reported.
     {
         Builder b{{}, true, QRandomGenerator(99), {}};

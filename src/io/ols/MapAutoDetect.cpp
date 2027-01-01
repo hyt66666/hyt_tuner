@@ -169,6 +169,9 @@ void addWithCells(const Reader &r, Hit h, double headBits, double keepAbove, QVe
     if (width < 0 || (width == 2 && ok[1] && sm[1].perCell > 0)) width = 1;
     for (int i = 0; i < 3; ++i) {
         if (!ok[i]) continue;
+        // All 16-bit cells equal: a blank map.  Read as 32 bits it would run on
+        // into the next record and hide that one.
+        if (widths[i] == 4 && ok[1] && sm[1].flat) continue;
         h.cellBytes  = widths[i];
         h.cellSigned = sm[i].sgn;
         h.flat       = sm[i].flat;
@@ -193,14 +196,18 @@ QVector<Hit> scanWordRecords(const Reader &r, double keepAbove)
 
         // [nx][ny][x…][y…][cells]
         const int ny = r.u16(o + 2);
+        bool twoAxes = false;
         if (ny >= 3 && ny <= kMax && nx + ny >= 8) {
             h.ny = ny;
             h.xOff = o + 4;
             h.yOff = h.xOff + 2 * nx;
             h.cells = h.yOff + 2 * ny;
-            if (isAxis(r, h.xOff, nx, 2, &h.xSigned) && isAxis(r, h.yOff, ny, 2, &h.ySigned))
+            twoAxes = isAxis(r, h.xOff, nx, 2, &h.xSigned) && isAxis(r, h.yOff, ny, 2, &h.ySigned);
+            if (twoAxes)
                 addWithCells(r, h, 2 * kCount + axisBits(nx) + axisBits(ny), keepAbove, out);
         }
+        // Not a curve whose first x value happens to be ny.
+        if (twoAxes) continue;
 
         h.xOff = o + 2;
         if (!isAxis(r, h.xOff, nx, 2, &h.xSigned)) continue;
@@ -259,6 +266,8 @@ QVector<Hit> scanByteRecords(const Reader &r, double keepAbove)
                 }
             }
             // [nx][x…][cells]
+            // The low byte of a 16-bit count is left to scanWordRecords().
+            if (xb == 2 && (o & 1) && r.u16(o - 1) == nx) continue;
             if (isAxis(r, o + 1, nx, xb, &h.xSigned)) {
                 h.ny = 1;
                 h.xOff = o + 1;
